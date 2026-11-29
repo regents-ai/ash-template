@@ -14,7 +14,7 @@
     );
     --kf-field-light: var(--ash-signal);
     --kf-ease: cubic-bezier(.23, 1, .32, 1);
-    min-block-size: 100vh;
+    min-block-size: 100svh;
     padding-block-end: var(--space-8);
     background: var(--color-bg);
     color: var(--color-fg);

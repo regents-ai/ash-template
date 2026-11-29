@@ -46,13 +46,15 @@
   cursor: pointer;
 }
 
-.menu-lab__items button:hover,
 .menu-lab__items button:focus-visible {
   background: var(--color-surface);
-}
-
-.menu-lab__items button:focus-visible {
   outline: var(--rg-ring-width) solid var(--color-focus);
   outline-offset: calc(-1 * var(--rg-ring-width));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .menu-lab__items button:hover {
+    background: var(--color-surface);
+  }
 }
 }

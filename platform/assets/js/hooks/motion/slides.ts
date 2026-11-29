@@ -10,24 +10,26 @@
  * Moves in percent name both ends, so they stay a share of the panel's own
  * size instead of being converted to pixels.
  */
-import {createScope, spring, stagger} from "animejs"
+import {createScope, cubicBezier, stagger} from "animejs"
 import {BASE, EASE_OUT, SLOW, lastInputByPointer, play, rest, still} from "./shared"
 import type {Hook} from "../../hook_composition"
 
+const DRAWER_EASE = cubicBezier(0.32, 0.72, 0, 1)
+
 // The phone menu sits against the left edge, so its drawer comes from there.
 export const drawer = (el: Element) =>
-  play(el, {x: ["-100%", "0%"], ease: spring({bounce: 0.3, duration: 380})})
+  play(el, {x: ["-100%", "0%"], duration: SLOW, ease: DRAWER_EASE})
 
 export const sheet = (el: Element) =>
-  play(el, {y: ["100%", "0%"], ease: spring({bounce: 0.35, duration: 400})})
+  play(el, {y: ["100%", "0%"], duration: SLOW, ease: DRAWER_EASE})
 
 export const menu = (el: Element) =>
   play(el, {
-    y: {from: -6},
-    scale: {from: 0.9},
+    y: {from: -4},
+    scale: {from: 0.96},
     opacity: {from: 0},
-    duration: SLOW,
-    ease: "outBack(2.2)",
+    duration: 160,
+    ease: EASE_OUT,
   })
 
 // A list fades in and rises a little, its items one after another, in about

@@ -37,6 +37,11 @@ export function showingTheme(): Theme {
 // The homepage art is dark-only; this is not a change to visitor preference.
 const homeThemeLocked = () => window.location.pathname === "/"
 
+function activeBackground(fallback: string): string {
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--color-bg").trim()
+  return bg || fallback
+}
+
 /**
  * Live navigation keeps the document, so each page restates its theme: dark on
  * the homepage, the visitor's choice elsewhere, or none so the device decides.
@@ -44,12 +49,20 @@ const homeThemeLocked = () => window.location.pathname === "/"
 export function syncTheme(): void {
   const root = document.documentElement
   const theme = homeThemeLocked() ? "dark" : chosenTheme()
+  const prev = root.dataset.theme
+  const changing = prev !== theme
+  if (changing) root.dataset.themeSwitching = ""
   root.dataset.homeThemeLocked = String(homeThemeLocked())
   if (theme) root.dataset.theme = theme
   else delete root.dataset.theme
+  if (changing) {
+    void getComputedStyle(root).backgroundColor
+    delete root.dataset.themeSwitching
+  }
   document.querySelector('meta[name="color-scheme"]')?.setAttribute("content", theme ?? "dark light")
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => {
-    meta.content = themeColors[theme ?? (meta.media.includes("light") ? "light" : "dark")]
+    const mode = theme ?? (meta.media.includes("light") ? "light" : "dark")
+    meta.content = theme ? activeBackground(themeColors[mode]) : themeColors[mode]
   })
 }
 

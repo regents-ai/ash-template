@@ -35,9 +35,9 @@ export const GESTURE = {
   // Where a release lands: the speed carried on for 0.2 seconds.
   projectionMs: 0.2 * 1000,
   // How a thrown thing leaves, seeded with the speed it was thrown at.
-  release: {bounce: 0.2, duration: 500},
+  release: {bounce: 0.1, duration: 300},
   // How a thing not thrown far enough goes back.
-  snapBack: {duration: 300, ease: cubicBezier(0.32, 0.72, 0, 1)},
+  snapBack: {duration: 280, ease: cubicBezier(0.32, 0.72, 0, 1)},
   // The pointer moves the release speed is measured over.
   velocitySamples: 5,
   // How far a pointer moves along the axis before a press becomes a drag.

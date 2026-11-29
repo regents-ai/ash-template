@@ -259,8 +259,14 @@
   transition: opacity var(--duration-fast) var(--ease-out);
 }
 
-:is(.shell-tool, .shell-rail__section):is(:hover, :focus-visible) > .shell-tool__tip {
+:is(.shell-tool, .shell-rail__section):focus-visible > .shell-tool__tip {
   opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.shell-tool, .shell-rail__section):hover > .shell-tool__tip {
+    opacity: 1;
+  }
 }
 
 /* Unread count: the one filled mark in the bar. */

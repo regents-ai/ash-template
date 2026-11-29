@@ -11,10 +11,11 @@
  * going to be drawn; the hook (hooks/icon_sheet.ts) reads the page.
  */
 import {prepareShader} from "@vgpu/wgsl/prepare"
-import {draw, frame, init, storage, surface, type StorageBuffer} from "vgpu"
+import {draw, frame, storage, surface, type StorageBuffer} from "vgpu"
 
 import type {IslandRenderer} from "../canvas_island"
 import type {Rgb} from "../token_colour"
+import {pageDevice, release} from "../value_cards/shared_device"
 import {ICONS} from "./icons"
 import {fract} from "./loop"
 import {SHAPE_FLOATS, createSheet, type Box} from "./pen"
@@ -216,20 +217,23 @@ export async function createIconSheetRenderer(
   size: readonly [number, number],
   onDeviceLost: () => void,
 ): Promise<IconSheetRenderer> {
-  const gpu = await init()
   let disposed = false
-  // Disposing the device resolves the same promise, so only a picture still in use reports a loss.
-  void gpu.lost.then(() => {
+  const onLost = () => {
     if (!disposed) onDeviceLost()
-  })
+  }
+  const shared = await pageDevice.join(onLost)
+  const {gpu} = shared
+  let stage: ReturnType<typeof surface> | undefined
+  let store: StorageBuffer | undefined
+  let marks: ReturnType<typeof draw> | undefined
 
   try {
-    const stage = surface(gpu, canvas, {autoResize: false, alphaMode: "premultiplied", label: "icon-sheet"})
+    stage = surface(gpu, canvas, {autoResize: false, alphaMode: "premultiplied", label: "icon-sheet"})
     stage.resize([size[0], size[1]])
     const sheet = createSheet()
     // Room for every mark of a full sheet; a busier one makes room for twice as many.
-    let store: StorageBuffer = storage(gpu, 2048 * SHAPE_FLOATS * 4, "read")
-    const marks = draw(gpu, {
+    store = storage(gpu, 2048 * SHAPE_FLOATS * 4, "read")
+    marks = draw(gpu, {
       shader: prepareShader(iconSheetWgsl, "icon_sheet.wgsl"),
       geometry: {topology: "triangle-strip"},
       vertices: 4,
@@ -243,6 +247,9 @@ export async function createIconSheetRenderer(
       },
     })
     await marks.compile(stage)
+    const output = stage
+    const drawMarks = marks
+    let activeStore = store
 
     let read: (() => SheetScene) | undefined
     let current: SheetScene | undefined
@@ -257,7 +264,7 @@ export async function createIconSheetRenderer(
         read = next
       },
       resize(width, height) {
-        stage.resize([width, height])
+        output.resize([width, height])
       },
       step() {
         if (!read) return false
@@ -288,15 +295,18 @@ export async function createIconSheetRenderer(
           icon.draw(sheet.pen, scene.still ? icon.still : fract(clock / icon.period + index * SPREAD))
         }
         const data = sheet.data()
-        if (store.size < data.byteLength) {
-          store = storage(gpu, Math.max(data.byteLength, store.size * 2), "read")
-          marks.set({shapes: store})
+        if (activeStore.size < data.byteLength) {
+          const nextStore = storage(gpu, Math.max(data.byteLength, activeStore.size * 2), "read")
+          drawMarks.set({shapes: nextStore})
+          release(activeStore)
+          activeStore = nextStore
+          store = nextStore
         }
-        if (data.length) store.write(data)
+        if (data.length) activeStore.write(data)
         const {ink, quiet, accent, ground} = scene.colours
-        marks.set({
+        drawMarks.set({
           view: {
-            size: [stage.size[0], stage.size[1], stage.size[0] / Math.max(scene.width, 1), 0],
+            size: [output.size[0], output.size[1], output.size[0] / Math.max(scene.width, 1), 0],
             ink: rgba(ink),
             quiet: rgba(quiet),
             accent: rgba(accent),
@@ -305,8 +315,8 @@ export async function createIconSheetRenderer(
         })
         const count = sheet.count()
         frame(gpu, f => {
-          f.pass({target: stage, clear: [0, 0, 0, 0]}, pass => {
-            if (count > 0) pass.draw(marks, {instances: count})
+          f.pass({target: output, clear: [0, 0, 0, 0]}, pass => {
+            if (count > 0) pass.draw(drawMarks, {instances: count})
           })
         })
       },
@@ -316,12 +326,14 @@ export async function createIconSheetRenderer(
       dispose() {
         if (disposed) return
         disposed = true
-        stage.dispose()
-        gpu.dispose()
+        release(drawMarks, activeStore, output)
+        pageDevice.leave(shared, onLost)
       },
     }
   } catch (error) {
-    gpu.dispose()
+    disposed = true
+    release(marks, store, stage)
+    pageDevice.leave(shared, onLost)
     throw error
   }
 }

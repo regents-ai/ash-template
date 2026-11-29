@@ -371,10 +371,16 @@
   font: inherit;
 }
 
-.rooms-menu .rooms-menu__button:hover,
 .rooms-menu:has(:popover-open) .rooms-menu__button {
   color: var(--ash-ink);
   background: var(--ash-raised);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rooms-menu .rooms-menu__button:hover {
+    color: var(--ash-ink);
+    background: var(--ash-raised);
+  }
 }
 
 /* The heart fills the place held for it. The shared heart's own rule is outside

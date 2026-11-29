@@ -530,6 +530,8 @@ export type Painter = {
   readonly picture: Target
   /** Prepares every pipeline before the first frame. */
   compile(stage?: Target): Promise<void>
+  /** Frees every pipeline, target and buffer this painter created on the device. */
+  dispose(): void
 }
 
 export function createPainter(gpu: Gpu, scene: Scene): Painter {
@@ -633,6 +635,16 @@ export function createPainter(gpu: Gpu, scene: Scene): Painter {
       await blended.compile(layers)
       await finish.compile(picture)
       if (stage) await show.compile(stage)
+    },
+    dispose() {
+      solid.dispose()
+      edges.dispose()
+      blended.dispose()
+      finish.dispose()
+      show.dispose()
+      for (const resource of [layers, picture, words, solidIds, sortedIds]) {
+        if ("destroy" in resource && typeof resource.destroy === "function") resource.destroy()
+      }
     },
   }
 }

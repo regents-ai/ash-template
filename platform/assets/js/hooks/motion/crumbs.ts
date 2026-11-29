@@ -6,7 +6,7 @@
  * buttons through the kit's menu motion (`motion.ts`).
  */
 import {animate, utils} from "animejs"
-import {EASE_IN, EASE_OUT, FAST, SLOW, byPointer, play, still} from "./shared"
+import {EASE_OUT, FAST, SLOW, byPointer, play, still} from "./shared"
 import type {Hook} from "../../hook_composition"
 
 type Crumb = {name: string; ghost: HTMLElement; left: number; top: number}
@@ -62,7 +62,7 @@ function arrive(list: HTMLElement, before: Path) {
     utils.set(ghost, {position: "absolute", left: 0, top: 0, margin: 0, pointerEvents: "none"})
     const origin = ghost.getBoundingClientRect()
     utils.set(ghost, {x: crumb.left - origin.left, y: crumb.top - origin.top})
-    animate(ghost, {opacity: 0, duration: FAST, ease: EASE_IN, onComplete: () => ghost.remove()})
+    animate(ghost, {opacity: 0, duration: FAST, ease: EASE_OUT, onComplete: () => ghost.remove()})
   }
 }
 

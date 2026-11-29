@@ -61,6 +61,12 @@
   line-height: var(--type-label-line);
 }
 
-.code-card__copy .rg-button:is(:hover, :focus-visible) {
+.code-card__copy .rg-button:focus-visible {
   --rg-local-ink: var(--code-card-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .code-card__copy .rg-button:hover {
+    --rg-local-ink: var(--code-card-accent);
+  }
 }

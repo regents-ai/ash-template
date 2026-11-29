@@ -5,8 +5,8 @@
  *
  * The camera goes once round the scene at its resting tilt while everything in it plays
  * its loop once, so the last frame runs on into the first. Each frame is drawn by the
- * page's own painter (painter.ts) on a device of its own, so the picture on the page
- * carries on, and read back.
+ * page's own painter (painter.ts) into an offscreen target on the shared page device, so
+ * the picture on the page carries on, and read back.
  *
  * Every pixel the painter draws is one of the palette's colours, so the GIF's one colour
  * table is the palette as it is, with one more entry that marks a pixel unchanged since
@@ -14,9 +14,10 @@
  * scaled up by a whole number, every pixel a square.
  */
 import {GIFEncoder} from "gifenc"
-import {frame, init} from "vgpu"
+import {frame} from "vgpu"
 
-import {createPainter} from "./painter.ts"
+import {pageDevice} from "../value_cards/shared_device"
+import {createPainter, type Painter} from "./painter.ts"
 import type {Scene} from "./scene.ts"
 
 /** The loop: this many frames, each shown this many hundredths of a second (as a GIF counts time). */
@@ -78,11 +79,14 @@ export function createGif(palette: ArrayLike<number>, columns: number, rows: num
 
 /** Draws and encodes the loop of `scene`, telling `progress` the share done after each frame; stops at the next frame once `signal` is aborted. */
 export async function makeGif(scene: Scene, progress: (share: number) => void, signal: AbortSignal) {
-  const gpu = await init()
+  const onLost = () => {}
+  const shared = await pageDevice.join(onLost)
+  const {gpu} = shared
+  let painter: Painter | undefined
   try {
     signal.throwIfAborted()
     const {header} = scene
-    const painter = createPainter(gpu, scene)
+    painter = createPainter(gpu, scene)
     // The scene's own framing, whatever the page is zoomed to.
     const grid = painter.resize(...STAGE, 1)
     await painter.compile()
@@ -96,13 +100,14 @@ export async function makeGif(scene: Scene, progress: (share: number) => void, s
         target: header.camTarget,
         seconds: (i * header.loop) / FRAMES,
       }
-      frame(gpu, f => painter.encode(f, moment))
+      frame(gpu, f => painter!.encode(f, moment))
       gif.add(await painter.picture.color.read({mipLevel: 0, region: "all"}))
       progress((i + 1) / FRAMES)
     }
     signal.throwIfAborted()
     return gif.finish()
   } finally {
-    gpu.dispose()
+    painter?.dispose()
+    pageDevice.leave(shared, onLost)
   }
 }

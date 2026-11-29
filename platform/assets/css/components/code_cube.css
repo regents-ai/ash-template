@@ -264,9 +264,16 @@
   white-space: nowrap;
 }
 
-.code-card__link:is(:hover, :focus-visible) {
+.code-card__link:focus-visible {
   border-color: var(--code-card-accent);
   color: var(--code-card-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .code-card__link:hover {
+    border-color: var(--code-card-accent);
+    color: var(--code-card-accent);
+  }
 }
 
 @media (min-width: 48rem) {

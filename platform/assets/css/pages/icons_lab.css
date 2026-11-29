@@ -146,8 +146,14 @@
   transition: color var(--duration-base) var(--ease-out);
 }
 
-.icon-cell:is(:hover, :focus-visible) .icon-cell__word {
+.icon-cell:focus-visible .icon-cell__word {
   color: var(--color-fg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-cell:hover .icon-cell__word {
+    color: var(--color-fg);
+  }
 }
 
 /* Narrower cells set the number under the word, the letters a little closer, and the

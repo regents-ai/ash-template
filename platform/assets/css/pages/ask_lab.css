@@ -80,8 +80,10 @@
   text-decoration: none;
 }
 
-.ask-example:hover {
-  border-color: var(--color-fg-muted);
+@media (hover: hover) and (pointer: fine) {
+  .ask-example:hover {
+    border-color: var(--color-fg-muted);
+  }
 }
 
 .ask-example:focus-visible {

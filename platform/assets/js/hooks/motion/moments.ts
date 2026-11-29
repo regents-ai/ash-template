@@ -15,7 +15,7 @@ import {
   type Scope,
   type TextSplitter,
 } from "animejs"
-import {BASE, CLIPPED_CHAR, EASE_OUT, SLOW, play, still} from "./shared"
+import {BASE, CLIPPED_CHAR, EASE_OUT, FAST, SLOW, play, still} from "./shared"
 import {deny} from "./press"
 import type {Hook} from "../../hook_composition"
 
@@ -26,14 +26,14 @@ import type {Hook} from "../../hook_composition"
 // stagger remembers the items it measured.
 export const LAYOUTS: Record<string, () => LayoutAnimationParams> = {
   bounce: () => ({
-    ease: spring({bounce: 0.35, duration: 420}),
+    ease: spring({bounce: 0.12, duration: 280}),
     enterFrom: {opacity: 0},
-    leaveTo: {opacity: 0, transform: "scale(.9)", ease: "in(3)", duration: BASE},
+    leaveTo: {opacity: 0, transform: "scale(.96)", ease: "cubicBezier(0.23, 1, 0.32, 1)", duration: FAST},
   }),
   pop: () => ({
-    ease: spring({bounce: 0.45, duration: 360}),
+    ease: spring({bounce: 0.15, duration: 260}),
     enterFrom: {opacity: 0},
-    leaveTo: {opacity: 0, transform: "scale(.8)", ease: "in(3)", duration: BASE},
+    leaveTo: {opacity: 0, transform: "scale(.96)", ease: "cubicBezier(0.23, 1, 0.32, 1)", duration: FAST},
   }),
 }
 
@@ -77,9 +77,9 @@ export const MotionList = listHook(LAYOUTS)
 export type Roll = {clip: boolean; move: (up: boolean) => AnimationParams}
 
 export const ROLLS: Record<string, Roll> = {
-  roll: {clip: true, move: up => ({y: [up ? "100%" : "-100%", "0%"], duration: SLOW, ease: "outBack(1.4)"})},
+  roll: {clip: true, move: up => ({y: [up ? "100%" : "-100%", "0%"], duration: SLOW, ease: EASE_OUT})},
   // A balance that changed while the reader watches: the new digits flash in.
-  flash: {clip: false, move: () => ({opacity: [0, 1, 0.35, 1], scale: [1.35, 1], duration: SLOW * 3, ease: "outQuad"})},
+  flash: {clip: false, move: () => ({opacity: [0, 1, 0.35, 1], scale: [1.15, 1], duration: SLOW * 2, ease: EASE_OUT})},
 }
 
 // What a figure is worth, decimals included, so 1.75 to 2 rolls up.

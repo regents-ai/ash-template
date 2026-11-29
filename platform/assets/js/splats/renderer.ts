@@ -25,9 +25,10 @@
  * picture's view and moment, and a drag, a key, a zoom or home still moves it, landing at
  * once and stopping where it is left.
  */
-import {frame, init, surface} from "vgpu"
+import {frame, surface} from "vgpu"
 
 import type {IslandRenderer} from "../canvas_island"
+import {pageDevice} from "../value_cards/shared_device"
 import {TILT_LIMIT, ZOOM_LIMIT, viewFrom, type Grid, type Vec3} from "./camera.ts"
 import {createPainter} from "./painter.ts"
 import {loadScene, type Scene} from "./scene.ts"
@@ -98,30 +99,35 @@ export async function createSplatRenderer(
   onDeviceLost: () => void,
   file: string,
 ): Promise<SplatRenderer> {
-  // The scene downloads while the graphics card starts.
-  const [started, loaded] = await Promise.allSettled([init(), loadScene(file)])
+  let disposed = false
+  const onLost = () => {
+    if (!disposed) onDeviceLost()
+  }
+  // The scene downloads while the shared graphics device joins.
+  const [started, loaded] = await Promise.allSettled([pageDevice.join(onLost), loadScene(file)])
   if (started.status === "rejected") throw started.reason
-  const gpu = started.value
+  const shared = started.value
+  const {gpu} = shared
   if (loaded.status === "rejected") {
-    gpu.dispose()
+    disposed = true
+    pageDevice.leave(shared, onLost)
     throw loaded.reason
   }
   const scene = loaded.value
-  let disposed = false
-  // Disposing the device resolves the same promise, so only a picture still in use reports a loss.
-  void gpu.lost.then(() => {
-    if (!disposed) onDeviceLost()
-  })
+  let stage: ReturnType<typeof surface> | undefined
+  let painter: ReturnType<typeof createPainter> | undefined
 
   try {
     const {header} = scene
-    const stage = surface(gpu, canvas, {autoResize: false, alphaMode: "opaque", label: "splats"})
-    const painter = createPainter(gpu, scene)
+    stage = surface(gpu, canvas, {autoResize: false, alphaMode: "opaque", label: "splats"})
+    painter = createPainter(gpu, scene)
+    const output = stage
+    const drawPainter = painter
     let box = size
-    stage.resize([box[0], box[1]])
+    output.resize([box[0], box[1]])
     let zoomed = 1
-    let grid: Grid = painter.resize(box[0], box[1], zoomed)
-    await painter.compile(stage)
+    let grid: Grid = drawPainter.resize(box[0], box[1], zoomed)
+    await drawPainter.compile(output)
 
     let calm = false
     let held = false
@@ -154,7 +160,7 @@ export async function createSplatRenderer(
     // The share of a key's step owed that lands this frame.
     const settle = (owed: number, dt: number) => (Math.abs(owed) < 1e-4 ? owed : owed * ease(dt, KEY_SETTLE))
     const fit = () => {
-      grid = painter.resize(box[0], box[1], zoomed)
+      grid = drawPainter.resize(box[0], box[1], zoomed)
     }
     const target = (): Vec3 => {
       const [x, y, z] = header.camTarget
@@ -261,7 +267,7 @@ export async function createSplatRenderer(
       },
       resize(width, height) {
         box = [width, height]
-        stage.resize([width, height])
+        output.resize([width, height])
         fit()
         drawn = undefined
       },
@@ -307,7 +313,7 @@ export async function createSplatRenderer(
       present() {
         drawn = {turn, pitch, zoomed, aim}
         const moment = {yaw: header.camYaw - turn, pitch, target: target(), seconds}
-        frame(gpu, f => painter.encode(f, moment, stage))
+        frame(gpu, f => drawPainter.encode(f, moment, output))
       },
       settled() {
         return gpu.settled()
@@ -315,12 +321,16 @@ export async function createSplatRenderer(
       dispose() {
         if (disposed) return
         disposed = true
-        stage.dispose()
-        gpu.dispose()
+        drawPainter.dispose()
+        output.dispose()
+        pageDevice.leave(shared, onLost)
       },
     }
   } catch (error) {
-    gpu.dispose()
+    disposed = true
+    painter?.dispose()
+    stage?.dispose()
+    pageDevice.leave(shared, onLost)
     throw error
   }
 }

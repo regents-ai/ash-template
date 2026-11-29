@@ -130,8 +130,10 @@
   content: " \2192";
 }
 
-.harbour__isle:hover span {
-  text-decoration-thickness: 2px;
+@media (hover: hover) and (pointer: fine) {
+  .harbour__isle:hover span {
+    text-decoration-thickness: 2px;
+  }
 }
 
 .harbour__tag[hidden],
@@ -216,9 +218,16 @@
   content: "";
 }
 
-.harbour__legend a:is(:hover, :focus-visible, [aria-current="page"]) {
+.harbour__legend a:is(:focus-visible, [aria-current="page"]) {
   color: var(--color-fg);
   text-decoration: underline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .harbour__legend a:hover {
+    color: var(--color-fg);
+    text-decoration: underline;
+  }
 }
 
 .harbour__legend a[aria-current="page"] {

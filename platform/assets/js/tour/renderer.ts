@@ -6,10 +6,11 @@
  * itself.
  */
 import {prepareShader} from "@vgpu/wgsl/prepare"
-import {effect, frame, init, surface} from "vgpu"
+import {effect, frame, surface} from "vgpu"
 
 import type {IslandRenderer} from "../canvas_island"
 import {asLight, type Rgb} from "../theme_switch/light"
+import {pageDevice} from "../value_cards/shared_device"
 import type {Box} from "./place"
 import {tourWgsl} from "./shader"
 
@@ -36,19 +37,22 @@ export async function createTourRenderer(
   size: readonly [number, number],
   onDeviceLost: () => void,
 ): Promise<TourRenderer> {
-  const gpu = await init()
   let disposed = false
-  // Disposing the device resolves the same promise, so only a tour still on
-  // screen reports a loss.
-  void gpu.lost.then(() => {
+  const onLost = () => {
     if (!disposed) onDeviceLost()
-  })
+  }
+  const shared = await pageDevice.join(onLost)
+  const {gpu} = shared
+  let stage: ReturnType<typeof surface> | undefined
+  let shader: ReturnType<typeof effect> | undefined
 
   try {
-    const stage = surface(gpu, canvas, {autoResize: false, alphaMode: "premultiplied", label: "tour"})
+    stage = surface(gpu, canvas, {autoResize: false, alphaMode: "premultiplied", label: "tour"})
     stage.resize([size[0], size[1]])
-    const shader = effect(gpu, prepareShader(tourWgsl, "tour.wgsl"), {label: "tour.light"})
+    shader = effect(gpu, prepareShader(tourWgsl, "tour.wgsl"), {label: "tour.light"})
     await shader.compile(stage)
+    const output = stage
+    const pass = shader
 
     let picture: TourPicture | undefined
     let lit: {colours: TourPicture["colours"]; light: Rgb} | undefined
@@ -58,7 +62,7 @@ export async function createTourRenderer(
         picture = next
       },
       resize(width, height) {
-        stage.resize([width, height])
+        output.resize([width, height])
       },
       // The ring is moved by the page's own animation; there is nothing to ease here.
       step() {
@@ -66,11 +70,11 @@ export async function createTourRenderer(
       },
       present() {
         if (!picture) return
-        const [width, height] = stage.size
+        const [width, height] = output.size
         const scale = width / picture.width
         const {hole, run, colours} = picture
         if (lit?.colours !== colours) lit = {colours, light: asLight(colours.ring, colours.page)}
-        shader.set({
+        pass.set({
           params: {
             size: [width, height],
             scale,
@@ -81,7 +85,7 @@ export async function createTourRenderer(
             light: [lit.light[0], lit.light[1], lit.light[2], 1],
           },
         })
-        frame(gpu, current => current.pass({target: stage, clear: [0, 0, 0, 0]}, shader))
+        frame(gpu, current => current.pass({target: output, clear: [0, 0, 0, 0]}, pass))
       },
       settled() {
         return gpu.settled()
@@ -89,12 +93,16 @@ export async function createTourRenderer(
       dispose() {
         if (disposed) return
         disposed = true
-        stage.dispose()
-        gpu.dispose()
+        pass.dispose()
+        output.dispose()
+        pageDevice.leave(shared, onLost)
       },
     }
   } catch (error) {
-    gpu.dispose()
+    disposed = true
+    shader?.dispose()
+    stage?.dispose()
+    pageDevice.leave(shared, onLost)
     throw error
   }
 }
