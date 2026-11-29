@@ -288,6 +288,7 @@ defmodule AshTemplateWeb.Router do
     get "/sitemap.xml", PublicPagesController, :sitemap
     get "/robots.txt", PublicPagesController, :robots
     get "/llms.txt", PublicPagesController, :llms
+    get "/llms-full.txt", PublicPagesController, :llms_full
     get "/agents.md", PublicPagesController, :agents
     get "/skill.md", PublicPagesController, :skill_guide
     get "/agents/:agent/skill.md", PublicPagesController, :agent_skill_guide
@@ -455,6 +456,7 @@ defmodule AshTemplateWeb.Router do
       live "/docs", ShellLive, :docs
       live "/changelog", ShellLive, :changelog
       live "/about", ShellLive, :about
+      live "/contact", ShellLive, :contact
       live "/privacy", ShellLive, :privacy
       live "/terms", ShellLive, :terms
 

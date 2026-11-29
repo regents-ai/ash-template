@@ -26,6 +26,7 @@ defmodule AshTemplateWeb.RouteCatalog do
       %{route_id: :docs, label: "Documentation", path: "/docs"},
       %{route_id: :changelog, label: "Changelog", path: "/changelog"},
       %{route_id: :about, label: "About", path: "/about"},
+      %{route_id: :contact, label: "Contact", path: "/contact"},
       %{route_id: :privacy, label: "Privacy", path: "/privacy"},
       %{route_id: :terms, label: "Terms", path: "/terms"}
     ]
@@ -188,6 +189,8 @@ defmodule AshTemplateWeb.RouteCatalog do
     changelog:
       {:help, %{route_id: :changelog, destination: "/changelog", page_display_label: "Changelog"}},
     about: {:help, %{route_id: :about, destination: "/about", page_display_label: "About"}},
+    contact:
+      {:help, %{route_id: :contact, destination: "/contact", page_display_label: "Contact"}},
     privacy:
       {:help, %{route_id: :privacy, destination: "/privacy", page_display_label: "Privacy"}},
     terms: {:help, %{route_id: :terms, destination: "/terms", page_display_label: "Terms"}},
@@ -238,6 +241,8 @@ defmodule AshTemplateWeb.RouteCatalog do
     %{label: "Connect agent", path: "/agents"},
     %{label: "Documentation", path: "/docs"},
     %{label: "Changelog", path: "/changelog"},
+    %{label: "About", path: "/about"},
+    %{label: "Contact", path: "/contact"},
     %{label: "Privacy Policy", path: "/privacy"},
     %{label: "Terms of Use", path: "/terms"}
   ]

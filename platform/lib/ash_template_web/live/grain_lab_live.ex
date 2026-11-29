@@ -28,6 +28,11 @@ defmodule AshTemplateWeb.GrainLabLive do
           <a href={~p"/"}>Ash Template</a> / <a href={~p"/animations"}>Motion lab</a> / Grain
         </p>
         <h1>Grain</h1>
+        <p class="motion-lab__lede">
+          A banner of harbour water seen from above, under a heading. A slow swell and two
+          boats' wakes move beneath a fine grain that never moves, so the surface reads like a
+          print and stays calm enough to read the typography over.
+        </p>
       </header>
 
       <section
@@ -44,6 +49,16 @@ defmodule AshTemplateWeb.GrainLabLive do
           <h2 id="grain-title" class="grain-lab__title">Harbour</h2>
           <p class="grain-lab__line">Fine grain, slow wakes</p>
         </div>
+      </section>
+
+      <section class="motion-lab__head" aria-labelledby="grain-notes-title">
+        <h2 id="grain-notes-title">How it renders</h2>
+        <p class="motion-lab__lede">
+          The water runs inside a single GPU canvas island managed by the GrainWater hook and
+          draws only while visible in the viewport. The title and subtitle are real server-rendered
+          HTML text layered above the canvas, so when reduced motion is requested or scripts are
+          disabled, the banner gracefully falls back to the plain page ground with full readable copy.
+        </p>
       </section>
     </main>
     """

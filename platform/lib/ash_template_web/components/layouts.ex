@@ -48,6 +48,7 @@ defmodule AshTemplateWeb.Layouts do
       <nav class="regent-footer__links" aria-label="About Ash Template">
         <a href={@buy_regent} target="_blank" rel="noopener noreferrer">Buy $REGENT</a>
         <a href={~p"/about"}>About</a>
+        <a href={~p"/contact"}>Contact</a>
         <a href={~p"/docs"}>Developer docs</a>
         <span class="rg-tip">
           <button type="button" class="regent-footer__guide" popovertarget="footer-agent-guide">

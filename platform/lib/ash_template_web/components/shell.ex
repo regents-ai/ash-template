@@ -29,6 +29,7 @@ defmodule AshTemplateWeb.Components.Shell do
 
   @footer_links [
     {"Help", "/docs"},
+    {"Contact", "/contact"},
     {"API", "/openapi.json"},
     {"Changelog", "/changelog"},
     {"For agents", "/llms.txt"},
@@ -38,10 +39,10 @@ defmodule AshTemplateWeb.Components.Shell do
 
   # The Regents Products, each shown with the crown and its name.
   @regents_apps [
-    %{name: "Patchbay", url: "https://patchbay.help"},
-    %{name: "Autolaunch", url: "https://autolaunch.sh"},
-    %{name: "Techtree", url: "https://techtree.sh"},
-    %{name: "Keyfleet", url: "https://keyfleet.ai"},
+    %{name: "Patchbay", url: "https://regents.sh/patchbay"},
+    %{name: "Autolaunch", url: "https://regents.sh/autolaunch"},
+    %{name: "Techtree", url: "https://regents.sh/techtree"},
+    %{name: "Keyfleet", url: "https://regents.sh/keyfleet"},
     %{name: "$REGENT Staking", url: "https://regents.sh/stake"}
   ]
 

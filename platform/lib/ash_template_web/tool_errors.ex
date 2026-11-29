@@ -37,7 +37,7 @@ defmodule AshTemplateWeb.ToolErrors do
 
   @pair_first "Ask your person for a one-use code from Pair New Agent on their Agents page, " <>
                 "call pair_identity with it, then call this tool again. " <>
-                "Help: https://patchbay.help/errors/agent_not_paired"
+                "Help: https://regents.sh/patchbay/errors/agent_not_paired"
 
   @doc """
   Casts a hosted tool's `input` as its action takes it. Input it takes goes on to

@@ -52,7 +52,7 @@ defmodule AshTemplateWeb.HomeLive do
 
     #{@mission}
 
-    [Enter App](#{PublicDocuments.url("/app")}) · [WebMCP Tools](#{PublicDocuments.url("/llms.txt")}) · [Connect your agent from the command line](#{PublicDocuments.url("/agents")})
+    [Enter App](#{PublicDocuments.url("/app")}) · [WebMCP Tools](#{PublicDocuments.url("/llms.txt")}) · [Developer docs](#{PublicDocuments.url("/docs")}) · [Connect your agent from the command line](#{PublicDocuments.url("/agents")}) · [Contact](#{PublicDocuments.url("/contact")})
 
     ## Products
 
@@ -129,6 +129,8 @@ defmodule AshTemplateWeb.HomeLive do
             <.link id="home-agents-link" navigate={~p"/agents"}>
               Connect your agent from the command line
             </.link>
+            · <a id="home-docs-link" href={~p"/docs"}>Developer docs</a>
+            · <a id="home-contact-link" href={~p"/contact"}>Contact</a>
           </p>
         </main>
 

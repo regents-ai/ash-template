@@ -5,7 +5,7 @@ defmodule AshTemplateWeb.PublicDocuments do
 
   @directory Application.app_dir(:ash_template, "priv/public")
   @files Enum.map(
-           ~w(docs about changelog llms llms-showcase skill skills agents build-skill supported-host),
+           ~w(docs about contact changelog llms llms-showcase skill skills agents build-skill supported-host),
            &Path.join(@directory, &1 <> ".md")
          )
   for file <- @files, do: @external_resource(file)
@@ -18,7 +18,7 @@ defmodule AshTemplateWeb.PublicDocuments do
   @openapi @openapi_path |> File.read!() |> Jason.decode!()
   # The agents' pages join these when served (`documents/0`): which are shown is
   # read at runtime (AshTemplateWeb.AgentGuides).
-  @documents ~w(/ /docs /about /changelog /privacy /terms)
+  @documents ~w(/ /docs /about /contact /changelog /privacy /terms)
   # Listed in the sitemap only when the showcase is public (AshTemplateWeb.Showcase).
   @showcase_pages ~w(/showcase /showcase/privy /showcase/wallet /showcase/payments /showcase/funds /showcase/discussion /showcase/figures /showcase/grammar /showcase/grammar/verbs /showcase/grammar/layers /animations /animations/cube /animations/foil /animations/buttons /animations/twin-cube /animations/crown /animations/keyfleet /animations/header-footer /animations/harbour /animations/harbour/inn /animations/harbour/forge /animations/harbour/castle /animations/wonders /animations/swarm-city /animations/swarm-city/inn /animations/swarm-city/forge /animations/swarm-city/castle /animations/datascape /animations/frosted-glass /animations/menu /animations/parts /animations/value /animations/ask /animations/glow /animations/ink /animations/grain /animations/cards /animations/particles /animations/cells /animations/icons /animations/splats /animations/scenes /skills)
   @site_name "Ash Template"
@@ -143,6 +143,9 @@ defmodule AshTemplateWeb.PublicDocuments do
       {"Docs",
        "Start reading Ash Template without an account: the agent guide, public reads and the service description."},
     "/about" => {"About", "Ash Template, the people who run it and how to reach them."},
+    "/contact" =>
+      {"Contact",
+       "How to reach Regents Labs for Ash Template developer support, security reports, privacy requests, and legal notices."},
     "/changelog" => {"Changelog", "Changes to Ash Template, newest first."},
     "/privacy" =>
       {"Privacy Policy",
@@ -230,6 +233,23 @@ defmodule AshTemplateWeb.PublicDocuments do
 
   def llms, do: source("llms")
 
+  @doc "Full concatenated developer documentation and discovery index served at `/llms-full.txt`."
+  def llms_full do
+    origin = url("")
+
+    sections =
+      [
+        llms(),
+        "> Source: #{origin}/docs\n\n" <> source("docs"),
+        "> Source: #{origin}/about\n\n" <> source("about"),
+        "> Source: #{origin}/contact\n\n" <> source("contact"),
+        "> Source: #{origin}/agents.md\n\n" <> source("agents"),
+        "> Source: #{origin}/skill.md\n\n" <> source("skill")
+      ]
+
+    Enum.join(sections, "\n\n---\n\n")
+  end
+
   def agents, do: source("agents")
   def build_skill, do: source("build-skill")
 
@@ -304,11 +324,12 @@ defmodule AshTemplateWeb.PublicDocuments do
     @openapi
     |> Map.put("servers", [%{"url" => url("")}])
     |> Map.put("externalDocs", %{
-      "url" => url("/docs"),
+      "url" => url("/docs#versioning-and-deprecation"),
       "description" =>
         "Developer documentation: errors, rate limits, and the versioning and deprecation policy"
     })
-    |> put_in(["info", "contact", "url"], url("/about"))
+    |> put_in(["info", "contact", "url"], url("/contact"))
+    |> put_in(["info", "contact", "email"], "build@regents.sh")
     |> put_in(["info", "termsOfService"], url("/terms"))
   end
 
@@ -348,7 +369,7 @@ defmodule AshTemplateWeb.PublicDocuments do
     Expires: #{@released_at |> DateTime.shift(year: 1) |> DateTime.to_iso8601()}
     Preferred-Languages: en
     Canonical: #{url("/.well-known/security.txt")}
-    Policy: #{url("/about")}
+    Policy: #{url("/contact")}
     """
   end
 
@@ -385,10 +406,22 @@ defmodule AshTemplateWeb.PublicDocuments do
           "contactPoint" => [
             %{
               "@type" => "ContactPoint",
-              "contactType" => "privacy",
-              "email" => "build@regents.sh"
+              "contactType" => "developer and product support",
+              "email" => "build@regents.sh",
+              "url" => url("/contact")
             },
-            %{"@type" => "ContactPoint", "contactType" => "legal", "email" => "build@regents.sh"}
+            %{
+              "@type" => "ContactPoint",
+              "contactType" => "privacy",
+              "email" => "build@regents.sh",
+              "url" => url("/privacy")
+            },
+            %{
+              "@type" => "ContactPoint",
+              "contactType" => "legal",
+              "email" => "build@regents.sh",
+              "url" => url("/terms")
+            }
           ]
         },
         %{

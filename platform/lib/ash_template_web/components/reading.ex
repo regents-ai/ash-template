@@ -16,7 +16,7 @@ defmodule AshTemplateWeb.Components.Reading do
   alias AshTemplateWeb.Components.AgentMessage
   alias AshTemplateWeb.PublicDocuments
 
-  @pages [:agents, :agent, :docs, :changelog, :about, :privacy, :terms, :skills]
+  @pages [:agents, :agent, :docs, :changelog, :about, :contact, :privacy, :terms, :skills]
 
   @doc "The live actions that open a reading page."
   def pages, do: @pages

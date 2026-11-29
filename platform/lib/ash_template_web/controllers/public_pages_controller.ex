@@ -62,6 +62,8 @@ defmodule AshTemplateWeb.PublicPagesController do
 
   def llms(conn, _params), do: send_cached(conn, "text/plain", PublicDocuments.llms())
 
+  def llms_full(conn, _params), do: send_cached(conn, "text/plain", PublicDocuments.llms_full())
+
   def capabilities(conn, _params),
     do: send_cached(conn, "application/json", Jason.encode!(Capabilities.document()))
 
