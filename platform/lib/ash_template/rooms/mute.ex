@@ -62,7 +62,13 @@ defmodule AshTemplate.Rooms.Mute do
   end
 
   actions do
-    defaults [:read, :destroy]
+    defaults [:read]
+
+    destroy :destroy do
+      primary? true
+      require_atomic? false
+      change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}
+    end
 
     read :mine do
       prepare build(sort: [inserted_at: :desc])
@@ -74,42 +80,43 @@ defmodule AshTemplate.Rooms.Mute do
       upsert? true
       upsert_identity :one_per_pair
       upsert_fields [:muted_name, :muted_wallet, :muted_ens_name]
+      change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}
       change set_attribute(:muter_account_id, actor(:human_account_id))
 
       # The author of the message named, a person or an agent, never the muter themselves.
+      # Locked FOR SHARE inside the transaction so a concurrent delete cannot race
+      # past this check under PostgreSQL READ COMMITTED.
       change fn changeset, context ->
-        muter = Ash.Changeset.get_attribute(changeset, :muter_account_id)
-        message_id = Ash.Changeset.get_argument(changeset, :message_id)
+        Ash.Changeset.before_action(changeset, fn changeset ->
+          muter = Ash.Changeset.get_attribute(changeset, :muter_account_id)
+          message_id = Ash.Changeset.get_argument(changeset, :message_id)
+          opts = Keyword.put(Ash.Context.to_opts(context), :query, lock: "FOR SHARE")
 
-        case Rooms.get_message(message_id, Ash.Context.to_opts(context)) do
-          {:ok, %Message{human_account_id: ^muter}} ->
-            Ash.Changeset.add_error(changeset,
-              field: :message_id,
-              message: "You can't mute yourself."
-            )
+          case Rooms.get_message(message_id, opts) do
+            {:ok, %Message{human_account_id: ^muter}} ->
+              Ash.Changeset.add_error(changeset,
+                field: :message_id,
+                message: "You can't mute yourself."
+              )
 
-          {:ok, %Message{} = message} ->
-            Ash.Changeset.force_change_attributes(changeset,
-              muted_account_id: message.human_account_id,
-              muted_agent_id: message.agent_id,
-              muted_name: message.author_name,
-              muted_wallet: message.author_wallet,
-              muted_ens_name: message.author_ens_name
-            )
+            {:ok, %Message{} = message} ->
+              Ash.Changeset.force_change_attributes(changeset,
+                muted_account_id: message.human_account_id,
+                muted_agent_id: message.agent_id,
+                muted_name: message.author_name,
+                muted_wallet: message.author_wallet,
+                muted_ens_name: message.author_ens_name
+              )
 
-          _gone ->
-            Ash.Changeset.add_error(changeset,
-              field: :message_id,
-              message: "That message is no longer here."
-            )
-        end
+            _gone ->
+              Ash.Changeset.add_error(changeset,
+                field: :message_id,
+                message: "That message is no longer here."
+              )
+          end
+        end)
       end
     end
-  end
-
-  # An agent's mute or unmute rechecks its pairing inside the transaction.
-  changes do
-    change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}, on: [:create, :destroy]
   end
 
   policies do

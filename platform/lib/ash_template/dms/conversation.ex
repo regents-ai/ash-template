@@ -120,40 +120,48 @@ defmodule AshTemplate.Dms.Conversation do
       upsert? true
       upsert_identity :unique_pair
       upsert_fields []
+      upsert_condition expr(false)
+      return_skipped_upsert? true
+
+      change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}
 
       # Between the actor's person and the person who wrote the room message
       # named. A message an agent wrote as itself has no person to write to, and
-      # nobody writes to themselves.
+      # nobody writes to themselves. Locked FOR SHARE inside the transaction so
+      # a concurrent delete cannot race past this check under READ COMMITTED.
       change fn changeset, %{actor: actor} = context ->
-        me = Map.get(actor || %{}, :human_account_id)
-        message_id = Ash.Changeset.get_argument(changeset, :message_id)
+        Ash.Changeset.before_action(changeset, fn changeset ->
+          me = Map.get(actor || %{}, :human_account_id)
+          message_id = Ash.Changeset.get_argument(changeset, :message_id)
+          opts = Keyword.put(Ash.Context.to_opts(context), :query, lock: "FOR SHARE")
 
-        case Rooms.get_message(message_id, Ash.Context.to_opts(context)) do
-          {:ok, %Rooms.Message{human_account_id: nil}} ->
-            Ash.Changeset.add_error(changeset,
-              field: :message_id,
-              message: "An agent with no person wrote this, so there’s nobody to message."
-            )
+          case Rooms.get_message(message_id, opts) do
+            {:ok, %Rooms.Message{human_account_id: nil}} ->
+              Ash.Changeset.add_error(changeset,
+                field: :message_id,
+                message: "An agent with no person wrote this, so there’s nobody to message."
+              )
 
-          {:ok, %Rooms.Message{human_account_id: ^me}} ->
-            Ash.Changeset.add_error(changeset,
-              field: :message_id,
-              message: "That’s your own message."
-            )
+            {:ok, %Rooms.Message{human_account_id: ^me}} ->
+              Ash.Changeset.add_error(changeset,
+                field: :message_id,
+                message: "That’s your own message."
+              )
 
-          {:ok, %Rooms.Message{human_account_id: author}} ->
-            Ash.Changeset.force_change_attributes(changeset,
-              person_a: Kernel.min(me, author),
-              person_b: Kernel.max(me, author),
-              opened_by_id: me
-            )
+            {:ok, %Rooms.Message{human_account_id: author}} ->
+              Ash.Changeset.force_change_attributes(changeset,
+                person_a: Kernel.min(me, author),
+                person_b: Kernel.max(me, author),
+                opened_by_id: me
+              )
 
-          _gone ->
-            Ash.Changeset.add_error(changeset,
-              field: :message_id,
-              message: "That message is no longer here."
-            )
-        end
+            _gone ->
+              Ash.Changeset.add_error(changeset,
+                field: :message_id,
+                message: "That message is no longer here."
+              )
+          end
+        end)
       end
 
       change load([:other_person, :blocked, :last_body])
@@ -162,6 +170,7 @@ defmodule AshTemplate.Dms.Conversation do
     update :block do
       accept []
       require_atomic? false
+      change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}
       change {BlockSide, blocked: true}
       change load([:other_person, :blocked, :last_body])
     end
@@ -169,20 +178,15 @@ defmodule AshTemplate.Dms.Conversation do
     update :unblock do
       accept []
       require_atomic? false
+      change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}
       change {BlockSide, blocked: false}
       change load([:other_person, :blocked, :last_body])
     end
 
-    # Each new message moves it up; written by the message's own transaction.
+    # Each new message moves it up; written atomically by the message's own transaction.
     update :touch do
       accept [:last_message_at]
-      require_atomic? false
     end
-  end
-
-  # An agent's open, block or unblock rechecks its pairing inside the transaction.
-  changes do
-    change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}, on: [:create, :update]
   end
 
   policies do

@@ -17,8 +17,9 @@ defmodule AshTemplateWeb.ShellLive do
   alias AshTemplate.Actors.Human
   alias AshTemplate.Notes.Note
   alias AshTemplate.Points.Board
+  alias AshTemplate.Polls.Vote
   alias AshTemplate.PublicIdentity
-  alias AshTemplate.Rooms.{Message, Mute, Room}
+  alias AshTemplate.Rooms.{Like, Message, Mute, Room}
 
   alias AshTemplateWeb.{
     AccountLive,
@@ -263,6 +264,18 @@ defmodule AshTemplateWeb.ShellLive do
     {:noreply, socket}
   end
 
+  # A like or take-back by this account (including from a paired agent) updates
+  # the open room page's own liked state without exposing identity on public topics.
+  def handle_info(
+        %{topic: "likes:" <> _, payload: %{room: room, message_id: id, liked: liked?}},
+        socket
+      ) do
+    if on_room?(socket, room),
+      do: send_update(RoomsLive, id: "rooms", like_state: %{message_id: id, liked: liked?})
+
+    {:noreply, socket}
+  end
+
   # The person's own message, the assistant's reply as it starts and ends, and
   # each piece of the reply in between reach only the conversation on screen.
   def handle_info(%{topic: "chat:messages:" <> id, event: "piece", payload: piece}, socket) do
@@ -279,9 +292,12 @@ defmodule AshTemplateWeb.ShellLive do
 
   # A conversation started or named on any of the person's pages joins their
   # list, and renames the one on screen.
-  def handle_info(%{topic: "chat:conversations:" <> _, payload: conversation}, socket) do
+  def handle_info(
+        %{topic: "chat:conversations:" <> _, event: event, payload: conversation},
+        socket
+      ) do
     if socket.assigns.route_spec.route_id == :chat,
-      do: send_update(ChatLive, id: "chat", conversation_change: conversation)
+      do: send_update(ChatLive, id: "chat", conversation_change: {event, conversation})
 
     if on_conversation?(socket, conversation.id),
       do: {:noreply, assign(socket, :conversation, conversation)},
@@ -311,6 +327,15 @@ defmodule AshTemplateWeb.ShellLive do
   def handle_info(%{topic: "public:poll:" <> _id, payload: counted}, socket) do
     if socket.assigns.route_spec.route_id == :polls,
       do: send_update(PollsLive, id: "polls", counted: counted)
+
+    {:noreply, socket}
+  end
+
+  # A vote cast by this account (including from a paired agent) keeps the
+  # person's own choice on the open poll page in sync without exposing it publicly.
+  def handle_info(%{topic: "votes:" <> _, payload: vote}, socket) do
+    if socket.assigns.route_spec.route_id == :polls,
+      do: send_update(PollsLive, id: "polls", my_vote: vote)
 
     {:noreply, socket}
   end
@@ -493,6 +518,8 @@ defmodule AshTemplateWeb.ShellLive do
     Phoenix.PubSub.subscribe(AshTemplate.PubSub, "points:#{account.id}")
     Phoenix.PubSub.subscribe(AshTemplate.PubSub, Note.topic(account.id))
     Phoenix.PubSub.subscribe(AshTemplate.PubSub, Mute.topic(account.id))
+    Phoenix.PubSub.subscribe(AshTemplate.PubSub, Like.topic(account.id))
+    Phoenix.PubSub.subscribe(AshTemplate.PubSub, Vote.topic(account.id))
     Phoenix.PubSub.subscribe(AshTemplate.PubSub, Notification.topic(account.id))
     Phoenix.PubSub.subscribe(AshTemplate.PubSub, "chat:conversations:#{account.id}")
     Phoenix.PubSub.subscribe(AshTemplate.PubSub, Dms.topic(account.id))

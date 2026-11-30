@@ -479,7 +479,7 @@ defmodule AshTemplateWeb.NotesLive do
   end
 
   defp apply_change(socket, event, %Note{})
-       when event in ["pin", "unpin", "archive", "unarchive"],
+       when event in ["create", "pin", "unpin", "archive", "unarchive"],
        do: reread(socket)
 
   defp apply_change(socket, _event, %Note{id: id}), do: refresh(socket, id)
@@ -487,18 +487,19 @@ defmodule AshTemplateWeb.NotesLive do
   defp apply_change(socket, _event, %Decision{note_id: nil}), do: socket
   defp apply_change(socket, _event, %Decision{note_id: id}), do: refresh(socket, id)
 
-  # A note already on the page is updated where it stands; a new one goes on
-  # top. One deleted since the change leaves the page as it is.
+  # A note already on the page is updated in place without disturbing the
+  # composite `(archived_at, pinned_at, inserted_at, id)` sort order.
+  # One deleted since the change leaves the page as it is.
   defp refresh(socket, id) do
     case Notes.get_my_note(id, actor: socket.assigns.actor) do
       {:ok, %Note{archived_at: nil} = note} ->
         socket
-        |> stream_insert(:notes, shown(note), at: 0)
-        |> stream_insert(:note_links, shown(note), at: 0)
+        |> stream_insert(:notes, shown(note), update_only: true)
+        |> stream_insert(:note_links, shown(note), update_only: true)
 
       {:ok, %Note{} = note} ->
         socket
-        |> stream_insert(:notes, shown(note))
+        |> stream_insert(:notes, shown(note), update_only: true)
         |> stream_delete(:note_links, note)
 
       {:ok, nil} ->

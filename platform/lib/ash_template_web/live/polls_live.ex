@@ -76,6 +76,10 @@ defmodule AshTemplateWeb.PollsLive do
      )}
   end
 
+  def update(%{my_vote: %{poll_id: id, choice: choice}}, socket) do
+    {:ok, change(socket, :poll, &if(&1.id == id, do: %{&1 | my_choice: choice}, else: &1))}
+  end
+
   def update(%{tick: true}, socket),
     do: {:ok, socket |> assign(:clock, nil) |> closed() |> clock()}
 

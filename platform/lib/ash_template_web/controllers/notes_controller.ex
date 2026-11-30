@@ -9,6 +9,7 @@ defmodule AshTemplateWeb.NotesController do
 
   use AshTemplateWeb, :controller
 
+  alias AshTemplate.Agents.Operation
   alias AshTemplate.Notes
   alias AshTemplate.Notes.Note
   alias AshTemplateWeb.{FormErrors, NotesJSON}
@@ -73,13 +74,37 @@ defmodule AshTemplateWeb.NotesController do
   # A retry with the operation_id of a note already made answers that note (200).
   def create(conn, _params) do
     actor = conn.assigns.actor
+    operation_id = conn.body_params["operation_id"]
 
-    with {:ok, nil} <- earlier_note(conn.body_params["operation_id"], actor),
+    with {:ok, nil} <- earlier_note(operation_id, actor),
          {:ok, note} <- Notes.create_note(conn.body_params, actor: actor) do
       conn |> put_status(:created) |> json(%{note: NotesJSON.note(note)})
     else
-      {:ok, %Note{} = earlier} -> json(conn, %{note: NotesJSON.note(earlier)})
-      {:error, error} -> refuse_change(conn, error)
+      {:ok, %Note{} = earlier} ->
+        json(conn, %{note: NotesJSON.note(earlier)})
+
+      {:error, %Ash.Error.Invalid{} = error} ->
+        recover_pk_conflict(conn, error, operation_id, actor)
+
+      {:error, error} ->
+        refuse_change(conn, error)
+    end
+  end
+
+  defp recover_pk_conflict(conn, error, operation_id, actor) do
+    if Operation.pk_conflict?(error) do
+      case earlier_note(operation_id, actor) do
+        {:ok, %Note{} = earlier} ->
+          json(conn, %{note: NotesJSON.note(earlier)})
+
+        {:ok, nil} ->
+          refuse_change(conn, error)
+
+        {:error, read_error} ->
+          conn |> UnexpectedFailure.log(read_error) |> refuse("notes_unavailable")
+      end
+    else
+      refuse_change(conn, error)
     end
   end
 

@@ -15,6 +15,7 @@ defmodule AshTemplateWeb.ChatController do
   use AshTemplateWeb, :controller
 
   alias AshTemplate.Actors.Agent
+  alias AshTemplate.Agents.Operation
   alias AshTemplate.Chat
   alias AshTemplate.Chat.{Conversation, Message}
   alias AshTemplateWeb.FormErrors
@@ -92,10 +93,29 @@ defmodule AshTemplateWeb.ChatController do
            ) do
       conn |> put_status(:created) |> json(%{message: message(message)})
     else
-      {:ok, %Message{} = earlier} -> json(conn, %{message: message(earlier)})
-      {:error, %Ash.Error.Invalid{} = error} -> refuse(conn, "invalid_message", error)
-      {:error, %Ash.Error.Forbidden{}} -> refuse(conn, "agent_not_paired")
-      {:error, error} -> conn |> UnexpectedFailure.log(error) |> refuse("unavailable")
+      {:ok, %Message{} = earlier} ->
+        json(conn, %{message: message(earlier)})
+
+      {:error, %Ash.Error.Invalid{} = error} ->
+        recover_pk_conflict(conn, error, operation_id, actor)
+
+      {:error, %Ash.Error.Forbidden{}} ->
+        refuse(conn, "agent_not_paired")
+
+      {:error, error} ->
+        conn |> UnexpectedFailure.log(error) |> refuse("unavailable")
+    end
+  end
+
+  defp recover_pk_conflict(conn, error, operation_id, actor) do
+    if Operation.pk_conflict?(error) do
+      case earlier_send(operation_id, actor) do
+        {:ok, %Message{} = earlier} -> json(conn, %{message: message(earlier)})
+        {:ok, nil} -> refuse(conn, "invalid_message", error)
+        {:error, read_error} -> conn |> UnexpectedFailure.log(read_error) |> refuse("unavailable")
+      end
+    else
+      refuse(conn, "invalid_message", error)
     end
   end
 

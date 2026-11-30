@@ -55,4 +55,17 @@ defmodule AshTemplate.Agents.Operation do
   @spec fingerprint([String.t()]) :: String.t()
   def fingerprint(parts),
     do: :sha256 |> :crypto.hash(Jason.encode!(parts)) |> Base.encode16(case: :lower)
+
+  @doc """
+  Whether `error` is a primary-key unique violation on `:id` from a concurrent
+  write carrying the same `operation_id`.
+  """
+  @spec pk_conflict?(term()) :: boolean()
+  def pk_conflict?(%Ash.Error.Invalid{errors: errors}), do: Enum.any?(errors, &pk_conflict?/1)
+
+  def pk_conflict?(%Ash.Error.Changes.InvalidAttribute{field: :id, private_vars: vars})
+      when is_list(vars),
+      do: vars[:constraint_type] == :unique
+
+  def pk_conflict?(_error), do: false
 end

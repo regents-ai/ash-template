@@ -22,7 +22,8 @@ defmodule AshTemplate.Rooms.Like.CountLike do
     Ash.Changeset.after_action(changeset, fn _changeset, like -> count(like, opts[:by]) end)
   end
 
-  # A like given again was an update of the one already there.
+  # A like given again skips the upsert (or updates nothing), so it moves nothing.
+  defp count(%{__metadata__: %{upsert_skipped: true}} = like, _by), do: {:ok, like}
   defp count(%{__metadata__: %{upsert_action: :update}} = like, _by), do: {:ok, like}
 
   defp count(like, by) do

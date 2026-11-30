@@ -119,17 +119,22 @@ defmodule AshTemplateWeb.DmsLive do
   def handle_event(
         "older",
         _params,
-        %{assigns: %{paging: %{more?: true, cursor: cursor}}} = socket
+        %{assigns: %{paging: %{more?: true, cursor: cursor}, conversation: %{id: id}}} = socket
       ) do
-    %{conversation: conversation, actor: actor} = socket.assigns
+    actor = socket.assigns.actor
 
     {:noreply,
      socket
-     |> Read.now(:older, owner(socket), fn -> messages(conversation.id, actor, after: cursor) end)
+     |> Read.now(:older, owner(socket), fn -> messages(id, actor, after: cursor) end)
      |> show_older()}
   end
 
+  def handle_event("older", _params, socket), do: {:noreply, socket}
+
   # The shell reads the conversation again when the block is published.
+  defp change(%{assigns: %{conversation: nil}} = socket, _change, _retry),
+    do: {:noreply, assign(socket, :notice, "That conversation is no longer here.")}
+
   defp change(socket, change, retry) do
     case change.(socket.assigns.conversation, actor: socket.assigns.actor) do
       {:ok, _conversation} -> {:noreply, assign(socket, :notice, nil)}

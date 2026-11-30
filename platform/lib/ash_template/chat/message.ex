@@ -103,6 +103,7 @@ defmodule AshTemplate.Chat.Message do
         public? false
       end
 
+      change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}
       change AshTemplate.Agents.RequireOperationId
 
       change set_attribute(:id, arg(:operation_id)), where: [present(:operation_id)]
@@ -179,11 +180,6 @@ defmodule AshTemplate.Chat.Message do
     custom_indexes do
       index([:conversation_id, :inserted_at])
     end
-  end
-
-  # An agent's send rechecks its pairing inside the transaction.
-  changes do
-    change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}, on: [:create]
   end
 
   policies do

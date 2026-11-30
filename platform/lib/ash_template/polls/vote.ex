@@ -12,7 +12,8 @@ defmodule AshTemplate.Polls.Vote do
   use Ash.Resource,
     domain: AshTemplate.Polls,
     data_layer: AshPostgres.DataLayer,
-    authorizers: [Ash.Policy.Authorizer]
+    authorizers: [Ash.Policy.Authorizer],
+    notifiers: [Ash.Notifier.PubSub]
 
   alias AshTemplate.Polls.Vote.CastVote
 
@@ -65,13 +66,9 @@ defmodule AshTemplate.Polls.Vote do
       upsert_condition expr(false)
       return_skipped_upsert? true
 
+      change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}
       change CastVote
     end
-  end
-
-  # An agent's vote rechecks its pairing inside the transaction.
-  changes do
-    change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}, on: [:create]
   end
 
   policies do
@@ -85,4 +82,20 @@ defmodule AshTemplate.Polls.Vote do
       authorize_if expr(voter_id == ^actor(:human_account_id))
     end
   end
+
+  # Private per-account vote notice so a person's LiveView stays in sync with
+  # their paired agent's vote without exposing their choice on the public poll topic.
+  pub_sub do
+    module Phoenix.PubSub
+    name AshTemplate.PubSub
+    prefix "votes"
+    broadcast_type :broadcast
+
+    publish :cast, [:voter_id],
+      filter: &(!Ash.Resource.get_metadata(&1.data, :upsert_skipped)),
+      transform: &%{poll_id: &1.data.poll_id, choice: &1.data.choice}
+  end
+
+  @doc "The private topic every vote by `human_account_id` is published on."
+  def topic(human_account_id), do: "votes:#{human_account_id}"
 end

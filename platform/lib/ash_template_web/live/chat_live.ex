@@ -62,8 +62,11 @@ defmodule AshTemplateWeb.ChatLive do
 
   def update(%{piece: piece}, socket), do: {:ok, push_event(socket, "chat-piece", piece)}
 
-  def update(%{conversation_change: conversation}, socket),
+  def update(%{conversation_change: {"create", conversation}}, socket),
     do: {:ok, stream_insert(socket, :conversations, conversation, at: 0)}
+
+  def update(%{conversation_change: {_event, conversation}}, socket),
+    do: {:ok, stream_insert(socket, :conversations, conversation, update_only: true)}
 
   # The shell renders this with every update of its own, so the list is read
   # again only for a different person, and the messages only for a different
@@ -101,18 +104,24 @@ defmodule AshTemplateWeb.ChatLive do
     end
   end
 
-  def handle_event("older_messages", _params, %{assigns: %{messages_cursor: cursor}} = socket)
+  def handle_event(
+        "older_messages",
+        _params,
+        %{assigns: %{messages_cursor: cursor, conversation: %{id: conversation_id}}} = socket
+      )
       when is_binary(cursor) do
-    %{actor: actor, conversation: conversation} = socket.assigns
+    actor = socket.assigns.actor
 
     {:noreply,
      socket
-     |> Read.now(:older_messages, conversation.id, fn ->
-       Chat.message_history(conversation.id, actor: actor, page: [after: cursor])
+     |> Read.now(:older_messages, conversation_id, fn ->
+       Chat.message_history(conversation_id, actor: actor, page: [after: cursor])
        |> shown(&message/1)
      end)
      |> show_older_messages()}
   end
+
+  def handle_event("older_messages", _params, socket), do: {:noreply, socket}
 
   def handle_event("older_chats", _params, %{assigns: %{chats_cursor: cursor}} = socket)
       when is_binary(cursor) do

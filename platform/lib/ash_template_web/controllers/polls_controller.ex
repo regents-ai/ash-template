@@ -13,6 +13,7 @@ defmodule AshTemplateWeb.PollsController do
   use AshTemplateWeb, :controller
 
   alias AshTemplate.Actors.Agent
+  alias AshTemplate.Agents.Operation
   alias AshTemplate.Polls
   alias AshTemplate.Polls.Poll
   alias AshTemplateWeb.FormErrors
@@ -62,8 +63,9 @@ defmodule AshTemplateWeb.PollsController do
   # answers that poll (200), and starts nothing.
   def create(conn, _params) do
     actor = conn.assigns.actor
+    operation_id = conn.body_params["operation_id"]
 
-    with {:ok, nil} <- earlier_start(conn.body_params["operation_id"], actor),
+    with {:ok, nil} <- earlier_start(operation_id, actor),
          {:ok, poll} <-
            Polls.start_poll(
              Map.take(conn.body_params, ["question", "choices", "minutes", "operation_id"]),
@@ -71,9 +73,31 @@ defmodule AshTemplateWeb.PollsController do
            ) do
       conn |> put_status(:created) |> json(%{poll: present(poll)})
     else
-      {:ok, %Poll{} = earlier} -> json(conn, %{poll: present(earlier)})
-      {:error, %Ash.Error.Invalid{} = error} -> refuse(conn, "invalid_poll", error)
-      {:error, error} -> conn |> UnexpectedFailure.log(error) |> refuse("polls_unavailable")
+      {:ok, %Poll{} = earlier} ->
+        json(conn, %{poll: present(earlier)})
+
+      {:error, %Ash.Error.Invalid{} = error} ->
+        recover_pk_conflict(conn, error, operation_id, actor)
+
+      {:error, error} ->
+        conn |> UnexpectedFailure.log(error) |> refuse("polls_unavailable")
+    end
+  end
+
+  defp recover_pk_conflict(conn, error, operation_id, actor) do
+    if Operation.pk_conflict?(error) do
+      case earlier_start(operation_id, actor) do
+        {:ok, %Poll{} = earlier} ->
+          json(conn, %{poll: present(earlier)})
+
+        {:ok, nil} ->
+          refuse(conn, "invalid_poll", error)
+
+        {:error, read_error} ->
+          conn |> UnexpectedFailure.log(read_error) |> refuse("polls_unavailable")
+      end
+    else
+      refuse(conn, "invalid_poll", error)
     end
   end
 

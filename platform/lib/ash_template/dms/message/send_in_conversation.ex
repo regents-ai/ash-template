@@ -14,26 +14,33 @@ defmodule AshTemplate.Dms.Message.SendInConversation do
 
   @impl true
   def change(changeset, _opts, %{actor: actor} = context) do
-    me = Map.get(actor || %{}, :human_account_id)
-    id = Ash.Changeset.get_argument(changeset, :conversation_id)
+    changeset
+    |> Ash.Changeset.before_action(fn changeset ->
+      me = Map.get(actor || %{}, :human_account_id)
+      id = Ash.Changeset.get_argument(changeset, :conversation_id)
+      opts = Keyword.put(Ash.Context.to_opts(context), :query, lock: :for_update)
 
-    case Dms.get_conversation(id, Ash.Context.to_opts(context)) do
-      {:ok, %Conversation{person_a: a, person_b: b} = conversation} when me in [a, b] ->
-        changeset
-        |> Ash.Changeset.force_change_attributes(
-          conversation_id: conversation.id,
-          from_id: me,
-          to_id: if(me == a, do: b, else: a),
-          via_agent_id: acting_agent(actor)
-        )
-        |> Ash.Changeset.after_action(&touch(&1, &2, conversation))
+      case Dms.get_conversation(id, opts) do
+        {:ok, %Conversation{person_a: a, person_b: b} = conversation} when me in [a, b] ->
+          changeset
+          |> Ash.Changeset.force_change_attributes(
+            conversation_id: conversation.id,
+            from_id: me,
+            to_id: if(me == a, do: b, else: a),
+            via_agent_id: acting_agent(actor)
+          )
+          |> Ash.Changeset.set_context(%{dm_conversation: conversation})
 
-      _gone ->
-        Ash.Changeset.add_error(changeset,
-          field: :conversation_id,
-          message: "That conversation is no longer here."
-        )
-    end
+        _gone ->
+          Ash.Changeset.add_error(changeset,
+            field: :conversation_id,
+            message: "That conversation is no longer here."
+          )
+      end
+    end)
+    |> Ash.Changeset.after_action(fn changeset, message ->
+      touch(changeset, message, changeset.context.dm_conversation)
+    end)
   end
 
   defp acting_agent(%{role: :agent, agent_id: id}), do: id

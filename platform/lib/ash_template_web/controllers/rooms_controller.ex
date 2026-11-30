@@ -121,14 +121,38 @@ defmodule AshTemplateWeb.RoomsController do
   # that room (200), and starts nothing.
   def create(conn, _params) do
     actor = conn.assigns.actor
+    name = conn.body_params["name"]
 
-    with {:ok, nil} <- earlier_room(conn.body_params["name"], actor),
+    with {:ok, nil} <- earlier_room(name, actor),
          {:ok, room} <-
            Rooms.create_room(Map.take(conn.body_params, ["name", "topic"]), actor: actor) do
       conn |> put_status(:created) |> json(%{room: Room.public(room)})
     else
-      {:ok, %Room{} = earlier} -> json(conn, %{room: Room.public(earlier)})
-      {:error, error} -> refuse_room(conn, error)
+      {:ok, %Room{} = earlier} ->
+        json(conn, %{room: Room.public(earlier)})
+
+      {:error, %Ash.Error.Invalid{} = error} ->
+        recover_room_conflict(conn, error, name, actor)
+
+      {:error, error} ->
+        refuse_room(conn, error)
+    end
+  end
+
+  defp recover_room_conflict(conn, error, name, actor) do
+    if Room.name_taken?(error) do
+      case earlier_room(name, actor) do
+        {:ok, %Room{} = earlier} ->
+          json(conn, %{room: Room.public(earlier)})
+
+        {:ok, nil} ->
+          refuse(conn, "room_name_taken")
+
+        {:error, read_error} ->
+          conn |> UnexpectedFailure.log(read_error) |> refuse("rooms_unavailable")
+      end
+    else
+      refuse(conn, "invalid_room", error)
     end
   end
 

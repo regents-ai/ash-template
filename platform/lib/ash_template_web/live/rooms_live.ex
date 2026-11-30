@@ -113,6 +113,17 @@ defmodule AshTemplateWeb.RoomsLive do
   def update(%{change: {event, message}}, socket), do: {:ok, apply_change(socket, event, message)}
   def update(%{mutes_changed: true}, socket), do: {:ok, load(socket)}
 
+  def update(%{like_state: %{message_id: id, liked: liked?}}, socket) do
+    send_update(Heart, id: heart_id(id), liked: liked?)
+
+    liked =
+      if liked?,
+        do: MapSet.put(socket.assigns.liked, id),
+        else: MapSet.delete(socket.assigns.liked, id)
+
+    {:ok, assign(socket, :liked, liked)}
+  end
+
   # Who arrived and who left, worked out once on this machine
   # (`AshTemplateWeb.Presence`). A person already listed keeps their place. A
   # reader whose sign-in lapsed on this page no longer sees who is here.
@@ -230,7 +241,7 @@ defmodule AshTemplateWeb.RoomsLive do
 
       # Why it could not open, in the words the conversation gives.
       {:error, %Ash.Error.Invalid{} = error} ->
-        [%{message: why} | _] = FormErrors.details(error)
+        why = first_error_message(error, "That conversation couldn’t be opened. Try again.")
         {:noreply, assign(socket, :notice, why)}
 
       {:error, _failure} ->
@@ -254,7 +265,7 @@ defmodule AshTemplateWeb.RoomsLive do
       # Why it could not be saved, in the like's own words: the message is gone,
       # or the reader is going too quickly.
       {:error, %Ash.Error.Invalid{} = error} ->
-        [%{message: why} | _] = FormErrors.details(error)
+        why = first_error_message(error, "That like couldn’t be saved. Try again.")
         {:noreply, assign(socket, :notice, why)}
 
       {:error, _failure} ->
@@ -271,7 +282,7 @@ defmodule AshTemplateWeb.RoomsLive do
 
       # Why it could not be reported, in the words the report gives.
       {:error, %Ash.Error.Invalid{} = error} ->
-        [%{message: why} | _] = FormErrors.details(error)
+        why = first_error_message(error, "That report couldn’t be sent. Try again.")
         {:noreply, assign(socket, notice: why, reported?: false)}
 
       {:error, _failure} ->
@@ -320,6 +331,13 @@ defmodule AshTemplateWeb.RoomsLive do
 
   # A second press that arrives after the last page landed has nothing to read.
   def handle_event("more_rooms", _params, socket), do: {:noreply, socket}
+
+  defp first_error_message(error, fallback) do
+    case FormErrors.details(error) do
+      [%{message: why} | _] when is_binary(why) and why != "" -> why
+      _empty -> fallback
+    end
+  end
 
   # The account as it reads now, before each event and each background result
   # (`Session.check_component_lease/2`).

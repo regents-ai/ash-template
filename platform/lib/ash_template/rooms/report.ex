@@ -71,29 +71,37 @@ defmodule AshTemplate.Rooms.Report do
       upsert? true
       upsert_identity :one_per_reporter
       upsert_fields []
+      upsert_condition expr(false)
+      return_skipped_upsert? true
+      change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}
       change set_attribute(:reporter_id, actor(:human_account_id))
 
       # Only while the message is still here, and only when someone else wrote it.
+      # Locked FOR SHARE inside the transaction so a concurrent delete cannot race
+      # past this check under PostgreSQL READ COMMITTED.
       change fn changeset, context ->
-        reporter = Ash.Changeset.get_attribute(changeset, :reporter_id)
-        message_id = Ash.Changeset.get_attribute(changeset, :message_id)
+        Ash.Changeset.before_action(changeset, fn changeset ->
+          reporter = Ash.Changeset.get_attribute(changeset, :reporter_id)
+          message_id = Ash.Changeset.get_attribute(changeset, :message_id)
+          opts = Keyword.put(Ash.Context.to_opts(context), :query, lock: "FOR SHARE")
 
-        case Rooms.get_message(message_id, Ash.Context.to_opts(context)) do
-          {:ok, %Message{human_account_id: ^reporter}} ->
-            Ash.Changeset.add_error(changeset,
-              field: :message_id,
-              message: "You can't report your own message."
-            )
+          case Rooms.get_message(message_id, opts) do
+            {:ok, %Message{human_account_id: ^reporter}} ->
+              Ash.Changeset.add_error(changeset,
+                field: :message_id,
+                message: "You can't report your own message."
+              )
 
-          {:ok, %Message{}} ->
-            changeset
+            {:ok, %Message{}} ->
+              changeset
 
-          _gone ->
-            Ash.Changeset.add_error(changeset,
-              field: :message_id,
-              message: "That message is no longer here."
-            )
-        end
+            _gone ->
+              Ash.Changeset.add_error(changeset,
+                field: :message_id,
+                message: "That message is no longer here."
+              )
+          end
+        end)
       end
 
       change {LimitWrites,
@@ -101,11 +109,6 @@ defmodule AshTemplate.Rooms.Report do
               field: :message_id,
               message: "You've sent a lot of reports this hour. Try again later."}
     end
-  end
-
-  # An agent's report rechecks its pairing inside the transaction.
-  changes do
-    change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}, on: [:create]
   end
 
   policies do

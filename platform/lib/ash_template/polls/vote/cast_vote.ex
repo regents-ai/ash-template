@@ -32,10 +32,13 @@ defmodule AshTemplate.Polls.Vote.CastVote do
     poll_id = Ash.Changeset.get_argument(changeset, :poll_id)
     choice = Ash.Changeset.get_attribute(changeset, :choice)
 
-    # Anyone may read a poll; the vote itself was authorized.
+    # Anyone may read a poll; the vote itself was authorized. Lock FOR UPDATE
+    # inside the vote's transaction so concurrent poll endings/deletes serialize
+    # cleanly with the vote insert and `:count_vote` update.
     poll =
       Poll
       |> Ash.Query.filter(id == ^poll_id)
+      |> Ash.Query.lock(:for_update)
       |> Ash.read_one!(authorize?: false)
 
     cond do

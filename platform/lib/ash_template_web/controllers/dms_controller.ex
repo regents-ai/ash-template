@@ -13,6 +13,7 @@ defmodule AshTemplateWeb.DmsController do
   use AshTemplateWeb, :controller
 
   alias AshTemplate.Actors.Agent
+  alias AshTemplate.Agents.Operation
   alias AshTemplate.Dms
   alias AshTemplate.Dms.{Conversation, Message}
   alias AshTemplateWeb.FormErrors
@@ -88,18 +89,37 @@ defmodule AshTemplateWeb.DmsController do
     actor = conn.assigns.actor
 
     with_conversation(conn, id, fn conn, conversation ->
-      with {:ok, nil} <- earlier_send(conn.body_params["operation_id"], actor),
+      operation_id = conn.body_params["operation_id"]
+
+      with {:ok, nil} <- earlier_send(operation_id, actor),
            {:ok, message} <-
              Dms.send_dm(conversation.id, Map.take(conn.body_params, ["body", "operation_id"]),
                actor: actor
              ) do
         conn |> put_status(:created) |> json(%{message: message(message)})
       else
-        {:ok, %Message{} = earlier} -> json(conn, %{message: message(earlier)})
-        {:error, %Ash.Error.Invalid{} = error} -> refuse(conn, "invalid_message", error)
-        {:error, error} -> conn |> UnexpectedFailure.log(error) |> refuse("unavailable")
+        {:ok, %Message{} = earlier} ->
+          json(conn, %{message: message(earlier)})
+
+        {:error, %Ash.Error.Invalid{} = error} ->
+          recover_pk_conflict(conn, error, operation_id, actor)
+
+        {:error, error} ->
+          conn |> UnexpectedFailure.log(error) |> refuse("unavailable")
       end
     end)
+  end
+
+  defp recover_pk_conflict(conn, error, operation_id, actor) do
+    if Operation.pk_conflict?(error) do
+      case earlier_send(operation_id, actor) do
+        {:ok, %Message{} = earlier} -> json(conn, %{message: message(earlier)})
+        {:ok, nil} -> refuse(conn, "invalid_message", error)
+        {:error, read_error} -> conn |> UnexpectedFailure.log(read_error) |> refuse("unavailable")
+      end
+    else
+      refuse(conn, "invalid_message", error)
+    end
   end
 
   # A missing or malformed operation_id finds no earlier message; the send refuses it.

@@ -16,7 +16,8 @@ defmodule AshTemplate.Rooms.Like do
   use Ash.Resource,
     domain: AshTemplate.Rooms,
     data_layer: AshPostgres.DataLayer,
-    authorizers: [Ash.Policy.Authorizer]
+    authorizers: [Ash.Policy.Authorizer],
+    notifiers: [Ash.Notifier.PubSub]
 
   alias AshTemplate.Accounts.HumanAccount
   alias AshTemplate.Limits.LimitWrites
@@ -68,18 +69,22 @@ defmodule AshTemplate.Rooms.Like do
       upsert? true
       upsert_identity :one_per_liker
       upsert_fields []
+      upsert_condition expr(false)
+      return_skipped_upsert? true
+      change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}
       change set_attribute(:liker_id, actor(:human_account_id))
 
       change {LimitWrites, allowance: :like, address_allowance: :like_address, field: :message_id}
 
       # Filed under the room of the message named, while that message is still
-      # here. It is read inside the transaction, so a like past the allowance
-      # reads nothing.
+      # here. Locked FOR SHARE inside the transaction so a concurrent delete
+      # cannot race past this check under PostgreSQL READ COMMITTED.
       change fn changeset, context ->
         Ash.Changeset.before_action(changeset, fn changeset ->
           message_id = Ash.Changeset.get_attribute(changeset, :message_id)
+          opts = Keyword.put(Ash.Context.to_opts(context), :query, lock: "FOR SHARE")
 
-          case Rooms.get_message(message_id, Ash.Context.to_opts(context)) do
+          case Rooms.get_message(message_id, opts) do
             {:ok, %Message{room: room}} ->
               Ash.Changeset.force_change_attribute(changeset, :room, room)
 
@@ -100,14 +105,10 @@ defmodule AshTemplate.Rooms.Like do
     destroy :destroy do
       primary? true
       require_atomic? false
+      change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}
       change {LimitWrites, allowance: :like, address_allowance: :like_address, field: :message_id}
       change {CountLike, by: -1}
     end
-  end
-
-  # An agent's like, or one it takes back, rechecks its pairing inside the transaction.
-  changes do
-    change {RegentAgents.RequirePairing, repo: AshTemplate.Repo}, on: [:create, :destroy]
   end
 
   policies do
@@ -120,4 +121,23 @@ defmodule AshTemplate.Rooms.Like do
       authorize_if expr(liker_id == ^actor(:human_account_id))
     end
   end
+
+  # Private per-account like state delta so a person's LiveView stays in sync
+  # with their paired agent's likes without leaking who liked on the public room topic.
+  pub_sub do
+    module Phoenix.PubSub
+    name AshTemplate.PubSub
+    prefix "likes"
+    broadcast_type :broadcast
+
+    publish :like, [:liker_id],
+      filter: &(!Ash.Resource.get_metadata(&1.data, :upsert_skipped)),
+      transform: &%{room: &1.data.room, message_id: &1.data.message_id, liked: true}
+
+    publish :destroy, [:liker_id],
+      transform: &%{room: &1.data.room, message_id: &1.data.message_id, liked: false}
+  end
+
+  @doc "The private topic every like and take-back by `human_account_id` is published on."
+  def topic(human_account_id), do: "likes:#{human_account_id}"
 end
