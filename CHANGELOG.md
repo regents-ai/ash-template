@@ -13767,3 +13767,14 @@ For the template chief to release. No migration. No new package.
 - Defaulted `:inet6` socket options for `*.flympg.net` hosts in `AshTemplate.DatabaseConfig`
   (overridable via `ECTO_IPV6`) and added `EEF-CVE-2026-124283` and `EEF-CVE-2026-133555`
   to `security/required-fixes.json`.
+
+## 2026-11-30 — mdex 0.15.0
+
+- Moved `mdex` from `0.14.6` to `0.15.0` and `mdex_native` from `0.3.1` to `0.3.5` for
+  the eight security advisories published against `mdex` 0.14.6 on 30 Nov
+  (`CVE-2026-131906`, `CVE-2026-134915`, `CVE-2026-134916`, `CVE-2026-135699`,
+  `CVE-2026-136129`, `CVE-2026-136130`, `CVE-2026-136268`, `CVE-2026-137162`), which the
+  dependency audit in `make check` refuses on. Nothing else in `platform/mix.lock` moved;
+  `phoenix_live_view` stays at `1.2.14`.
+- All 175 committed Markdown files render to the same HTML before and after with every
+  option set the app uses (public documents, the chat answer and the plain wrapper).
