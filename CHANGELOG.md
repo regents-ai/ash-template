@@ -13779,3 +13779,13 @@ For the template chief to release. No migration. No new package.
   `phoenix_live_view` stays at `1.2.14`.
 - All 175 committed Markdown files render to the same HTML before and after with every
   option set the app uses (public documents, the chat answer and the plain wrapper).
+
+## 2026-11-30 — Rounded look in the frontend skill
+
+- `skills/ash-frontend` now prescribes the rounded look the founder set on 30 Nov and
+  design-system main carries from `9c49898`: corners from the one radius scale, soft
+  shadows for raised surfaces, padded panels, a solid primary button and the shared
+  rounded window. The cut-corner dialog shell and the primary button's corner marks are
+  no longer described.
+- Words only. This repository still pins the earlier design system; taking the new one
+  is its own change.

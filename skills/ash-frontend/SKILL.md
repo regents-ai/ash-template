@@ -36,12 +36,13 @@ the installed version.
 - **Contract addresses and transaction hashes** show the short form, then a copy icon
   and a diagonal arrow (up and to the right) that opens Basescan in a new tab, the three
   tight together, from the one shared component ("Addresses and transaction hashes").
-- **Dialogs** use the shared cut-corner shell: two cut corners with their accents and
-  two decorated square corners, the primary button's treatment at panel size. Never a
-  default square dialog ("Dialogs").
-- **Primary CTAs** use the site's primary colour and the shared CTA motion. Corner
-  marks and accents appear on hover and keyboard focus; hover never takes them away.
-  Two buttons side by side in a header never look the same: one primary, one secondary
+- **Corners are rounded, from the one radius scale** (founder, 30 Nov 2026): no cut
+  corners, corner marks or square boxes. Raised things take a hairline and a soft shadow;
+  nothing sits flush against its own edge or the screen's ("Shape and spacing").
+- **Dialogs** use the shared window shell: the largest radius, a hairline edge and the
+  large shadow. Never a hand-built or square dialog ("Dialogs").
+- **Primary CTAs** are a solid fill in the site's primary colour, one per view. Two
+  buttons side by side in a header never look the same: one primary, one secondary
   ("Shape and spacing").
 - **On-chain buttons**: signed out, the first press opens Privy's sign-in. Approve and
   the button it unlocks are the same size; once the approval succeeds, Approve turns
