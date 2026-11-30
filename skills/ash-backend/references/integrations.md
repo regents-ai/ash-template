@@ -34,6 +34,7 @@ listens. Choose by what the reaction needs:
 | Work on every record matching a condition, now or on a schedule | An AshOban trigger (`run_oban_trigger`, or the trigger's sweep) |
 | Tell open pages something changed, at most once, after commit | A notifier: `Ash.Notifier.PubSub` |
 | Every subscriber gets every event, in order, never skipping a failed one | The event-log recipe in [Oban recipes](../../elixir-stack/references/oban.md#ordered-delivery-to-subscribers-webhooks-event-feeds); a signal is not an ordered feed |
+| Receiving signed inbound webhooks safely across secret rotation and worker failures | `AshTemplate.WebhookQuarantine` (`webhook_quarantine` + `Oban.retry_all_jobs/2` dead-letter replay) in [Oban recipes](../../elixir-stack/references/oban.md#inbound-webhook-quarantine-and-dead-letter-replay) |
 
 An inline listener holds the emitter's connection and row locks until the emitter
 commits, so it may only do work whose size is fixed: reads of one row or one bounded

@@ -297,6 +297,43 @@ Oban's job table holds the attempt count, retry time and running state. The
 subscription table holds only the cursor, its settings and whether it is active.
 There are no lease, attempt or next-attempt columns.
 
+## Inbound webhook quarantine and dead-letter replay
+
+Sites that receive signed webhooks (Stripe, GitHub, Privy / Standard Webhooks)
+pair `RegentHttp.RawBodyReader` + an idempotent event table + Oban worker with
+two lightweight Postgres/Oban safeguards (`AshTemplate.WebhookQuarantine`,
+`mix webhooks.replay`, and `SiwaServer.Billing.WebhookQuarantine`):
+
+1. **Signature-failure quarantine (`webhook_quarantine` table).**
+   A rotated provider signing secret should never silently lose real events.
+   When signature verification fails, still answer `400` to the sender, and
+   record `(source, body_sha256, signature_header, raw_body, reason, received_at)`
+   only when:
+   - `raw_body` is bounded (`1..65_536` bytes, matching `Plug.Parsers`),
+   - `signature_header` is bounded (`<= 1_024` bytes) and syntactically matches
+     the provider's format (rejects missing headers and unauthenticated scanner
+     traffic before touching PostgreSQL),
+   - `(source, body_sha256)` is unique (`on_conflict: :nothing`), so provider
+     retries deduplicate to one row, and
+   - pending rows (`replayed_at IS NULL`) for `source` are capped (500 rows) so
+     crafted spam cannot exhaust disk.
+   Prune rows older than 14 days from an existing sweep job, and never log
+   `raw_body` or `signature_header`.
+2. **Replaying quarantined webhooks after fixing the secret.**
+   Re-verify each pending row against the updated signing secret using the
+   row's original `received_at` as the clock for the provider's replay-tolerance
+   window (a hook held for an hour after rotation was fresh when received).
+   Inside one transaction, stamp `replayed_at = now()` where `replayed_at IS NULL`
+   and feed the decoded payload into the same idempotent recorder (`event_id`
+   table + Oban insert) used by the live endpoint, so events the provider
+   already redelivered remain safe no-ops.
+3. **Explicit dead-letter replay (`Oban.retry_all_jobs/2`).**
+   Keep Oban's `pruner: [max_age: {7, :days}]` so discarded webhook jobs stay
+   inspectable for a week, and expose an explicit operator command
+   (`mix webhooks.replay --worker ... --dry-run` or a `Release` `eval` helper)
+   that retries `discarded` (and optionally `cancelled`) jobs scoped strictly
+   to that webhook worker with a bounded `--limit` and `--dry-run` preview.
+
 ## Seeing what happens
 
 Oban emits `:telemetry` events for job start, stop and exception; attach them to

@@ -159,6 +159,52 @@ defmodule AshTemplate.Release do
   end
 
   @doc """
+  Retries discarded Oban jobs for `worker` (`AshTemplate.WebhookQuarantine.replay_dead_letters/2`)
+  without starting queues or HTTP listeners. Pass `dry_run: true` first to see
+  how many dead-letter jobs match:
+
+      /app/bin/ash_template eval 'AshTemplate.Release.replay_webhook_dead_letters("MyApp.Workers.StripeNotice", dry_run: true)'
+  """
+  def replay_webhook_dead_letters(worker, opts \\ []) do
+    result =
+      with_serving_repo(fn repo ->
+        with_idle_oban(repo, fn ->
+          AshTemplate.WebhookQuarantine.replay_dead_letters(
+            worker,
+            Keyword.put(opts, :repo, repo)
+          )
+        end)
+      end)
+
+    IO.puts(inspect(result))
+    result
+  end
+
+  defp with_idle_oban(repo, fun) do
+    {:ok, _started} = Application.ensure_all_started(:oban)
+
+    case Oban.Registry.whereis(Oban) do
+      pid when is_pid(pid) ->
+        fun.()
+
+      nil ->
+        oban_opts =
+          @app
+          |> Application.fetch_env!(Oban)
+          |> Keyword.drop([:cron, :pruner, :lifeline])
+          |> Keyword.merge(repo: repo, queues: false, plugins: false)
+
+        {:ok, pid} = Oban.start_link(oban_opts)
+
+        try do
+          fun.()
+        after
+          Supervisor.stop(pid)
+        end
+    end
+  end
+
+  @doc """
   Prints every reported room message still in a room, most reported first: its
   id, room, how many reports and why, who wrote it and its first line, or
   `none`. Run as `/app/bin/room-reports`. It changes nothing.
