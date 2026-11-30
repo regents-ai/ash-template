@@ -1,8 +1,8 @@
 .DEFAULT_GOAL := help
-.PHONY: help check check-style check-platform check-required-fixes check-cli check-contracts release live-check readiness
+.PHONY: help check check-style check-platform check-required-fixes check-cli check-contracts check-concurrency release live-check readiness
 help:
 	@echo "Run make check for every self-contained gate (style, platform precommit, required-fixes, contracts)."
-	@echo "Run check-style, check-platform, check-required-fixes, check-cli or check-contracts for one component."
+	@echo "Run check-style, check-platform, check-required-fixes, check-cli, check-contracts or check-concurrency for one component."
 	@echo "Run make release to run every gate, then build the committed tree into an image and start it against a throwaway database."
 	@echo "Run make readiness to start the local server and check what the agent-readiness scorer looks for."
 
@@ -68,6 +68,10 @@ check-cli:
 # A site with contracts replaces this target with its Foundry checks under nice.
 check-contracts:
 	@echo "contracts/ is empty; add a Foundry project there and replace this target with its checks."
+
+# Runs real-commit PostgreSQL concurrency proofs against a fresh throwaway local database.
+check-concurrency:
+	scripts/check-concurrency.sh
 
 # The release checks and builds exactly the committed tree, so every change must
 # be committed first. A failing gate stops it before anything is built.

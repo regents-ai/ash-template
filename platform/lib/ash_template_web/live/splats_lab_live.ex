@@ -110,7 +110,7 @@ defmodule AshTemplateWeb.SplatsLabLive do
   @impl true
   def handle_params(params, _uri, socket) do
     scenes = socket.assigns.scenes
-    scene = Enum.find(scenes, &(&1.name == params["scene"])) || hd(scenes)
+    scene = Enum.find(scenes, &(&1.name == params["scene"])) || List.first(scenes)
     {:noreply, assign(socket, scene: scene)}
   end
 

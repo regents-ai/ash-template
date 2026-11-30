@@ -145,7 +145,7 @@ defmodule AshTemplateWeb.OnchainShowcaseLive do
             id="onchain-example"
             lease={nil}
             client_key={@client_key}
-            account={%{wallet_address: hd(@linked), wallet_addresses: @linked}}
+            account={%{wallet_address: List.first(@linked), wallet_addresses: @linked}}
             chain={@chain}
           />
         </section>

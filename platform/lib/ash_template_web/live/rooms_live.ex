@@ -893,8 +893,14 @@ defmodule AshTemplateWeb.RoomsLive do
         do: value.rooms,
         else: value.rooms ++ [open]
 
+    top =
+      case rooms do
+        [first | _] -> first.slug
+        [] -> nil
+      end
+
     socket
-    |> assign(rooms: %{read | value: nil}, rooms_page: value.page, top: hd(rooms).slug)
+    |> assign(rooms: %{read | value: nil}, rooms_page: value.page, top: top)
     |> stream(:rooms, rooms, reset: true)
   end
 

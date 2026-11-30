@@ -89,6 +89,8 @@ defmodule AshTemplate.Agents.Agent do
       upsert? true
       upsert_identity :unique_wallet_address
       upsert_fields [:last_seen_at]
+      upsert_condition expr(upsert_conflict(:last_seen_at) > last_seen_at)
+      return_skipped_upsert? true
       change set_attribute(:wallet_address, arg(:wallet_address))
       change set_attribute(:last_seen_at, &DateTime.utc_now/0)
     end

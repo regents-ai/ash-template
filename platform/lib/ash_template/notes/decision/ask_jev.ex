@@ -12,6 +12,8 @@ defmodule AshTemplate.Notes.Decision.AskJev do
 
   use Ash.Resource.Change
 
+  require Ash.Expr
+
   alias Ash.Error.Unknown.UnknownError
   alias AshTemplate.Actors.System
   alias AshTemplate.Notes.Labels
@@ -19,7 +21,9 @@ defmodule AshTemplate.Notes.Decision.AskJev do
 
   @impl true
   def change(changeset, _opts, _context) do
-    Ash.Changeset.before_action(changeset, fn changeset ->
+    changeset
+    |> Ash.Changeset.filter(Ash.Expr.expr(state == :pending))
+    |> Ash.Changeset.before_action(fn changeset ->
       pairing_id = changeset.data.pairing_id
 
       if pairing_id && not RegentAgents.Authority.active_episode?(AshTemplate.Repo, pairing_id) do
