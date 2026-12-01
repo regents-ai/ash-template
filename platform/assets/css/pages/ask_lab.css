@@ -1,7 +1,7 @@
 @layer regents-product {
 /* The ask bar lab (`/animations/ask`, `AshTemplateWeb.AskLabLive`): one field, and
-   under it the answer, drawn from a closed list of blocks. Every block is a flat
-   surface with a hairline edge, the same as the value cards. */
+   under it the answer, drawn from a closed list of blocks. Every block is a
+   rounded card with a hairline edge, the same as the value cards. */
 .motion-lab--ask {
   width: 100%;
   align-content: start;
@@ -12,15 +12,19 @@
   align-items: center;
   gap: var(--space-2);
   max-inline-size: 40rem;
-  padding-inline: var(--space-3);
-  border: var(--rg-rule-width) solid var(--hairline-strong);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-fg-muted);
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 
+/* The bar draws the field's one focus ring; the field inside draws none. */
 .ask-bar:focus-within {
-  outline: var(--rg-ring-width) solid var(--color-focus);
-  outline-offset: var(--rg-ring-offset);
+  border-color: var(--color-focus);
+  outline: 3px solid color-mix(in oklch, var(--color-focus) 28%, transparent);
+  outline-offset: 0;
 }
 
 /* The field takes the bar's room and no more: its own default width would push
@@ -29,10 +33,11 @@
   flex: 1;
   inline-size: 0;
   min-inline-size: 0;
-  padding-block: var(--space-2);
+  padding: 10px 0;
   border: 0;
   outline: 0;
   background: transparent;
+  box-shadow: none;
   color: var(--color-fg);
   font: inherit;
   font-size: var(--type-body-size);
@@ -46,8 +51,10 @@
 /* The "/" shortcut only means something with a keyboard to press it on. */
 .ask-bar__key {
   display: none;
-  padding-inline: var(--space-1);
-  border: var(--rg-rule-width) solid var(--hairline-strong);
+  padding-inline: 0.375rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-sunken);
   font: inherit;
   font-size: var(--type-label-size);
   line-height: var(--type-label-line);
@@ -72,18 +79,27 @@
   display: inline-flex;
   align-items: center;
   min-block-size: 2.75rem;
-  padding-inline: var(--space-3);
-  border: var(--rg-rule-width) solid var(--hairline-strong);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   color: var(--color-fg);
   font-size: var(--type-label-size);
   line-height: var(--type-label-line);
   text-decoration: none;
+  transition: background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .ask-example:hover {
-    border-color: var(--color-fg-muted);
+    background: var(--color-surface-hover);
   }
+}
+
+.ask-example:active {
+  transform: scale(var(--active-scale));
 }
 
 .ask-example:focus-visible {
@@ -130,8 +146,10 @@
   min-inline-size: 0;
   margin: 0;
   padding: var(--space-3);
-  border: var(--rg-rule-width) solid var(--hairline-strong);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .ask-block__label {
@@ -174,7 +192,7 @@
   justify-content: space-between;
   gap: var(--space-2);
   padding-block: var(--space-1);
-  border-block-end: var(--rg-rule-width) solid var(--hairline-strong);
+  border-block-end: 1px solid var(--hairline);
   color: var(--color-fg);
   font-size: var(--type-label-size);
   line-height: var(--type-label-line);

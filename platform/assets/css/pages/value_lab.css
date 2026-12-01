@@ -2,9 +2,10 @@
 /* The value card lab (`/animations/value`, `AshTemplateWeb.ValueLabLive`): cards
    with one figure each, on one GPU picture behind the whole grid (the `ValueLight`
    hook). Until that picture has drawn, and wherever it never does (less motion,
-   no WebGPU, off screen before it starts), each card is its flat surface with a
-   plain edge. Once it has drawn, the cards give their surface and edge to the
-   picture, which paints the same two colours and lights them round the pointer.
+   no WebGPU, off screen before it starts), each card is a rounded surface with a
+   hairline edge. Once it has drawn, the cards give their surface and edge to the
+   picture, which paints the same two colours at the same corner and lights them
+   round the pointer.
    The words always sit above it as real text. No container queries here: a rule
    that hid part of a card by the card's own width is what crashed the first
    version of this page at phone width. */
@@ -71,8 +72,10 @@
   gap: var(--space-1);
   min-inline-size: 0;
   padding: var(--space-3);
-  border: var(--rg-rule-width) solid var(--hairline-strong);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   transition:
     background-color var(--duration-base) var(--ease-out),
     border-color var(--duration-base) var(--ease-out);

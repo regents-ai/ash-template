@@ -52,7 +52,7 @@
   gap: var(--space-1);
   min-width: 0;
   padding-block: var(--space-2);
-  border-block-start: 1px solid var(--ash-raised);
+  border-block-start: 1px solid var(--hairline);
 }
 
 .notes-item h3 {
@@ -92,7 +92,7 @@
 .notes-notice {
   min-block-size: 1lh;
   margin: 0;
-  color: var(--ash-signal);
+  color: var(--color-error);
 }
 
 /* A note's label floats on the line above the note, at its end, centred on it:
@@ -122,7 +122,7 @@
   gap: 0 var(--space-1);
   margin: 0;
   padding-inline-start: var(--space-1);
-  background: var(--ash-ground);
+  background: var(--color-surface);
   white-space: normal;
   opacity: 0;
   visibility: hidden;

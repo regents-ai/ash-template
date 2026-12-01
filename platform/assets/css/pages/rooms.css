@@ -11,7 +11,8 @@
 /* The side's sections stand apart as the page's own do. */
 .rooms-side {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-3);
+  align-content: start;
   min-width: 0;
 }
 
@@ -27,7 +28,7 @@
   block-size: clamp(20rem, 60dvh, 42rem);
   overflow-y: auto;
   overscroll-behavior: none;
-  border-block-end: 1px solid var(--ash-raised);
+  border-block-end: 1px solid var(--hairline);
 }
 
 .rooms-scroller__inner {
@@ -54,15 +55,17 @@
   gap: 0 var(--space-1);
   align-items: start;
   padding: var(--space-1) var(--space-1) 0;
+  border-radius: var(--radius-md);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .rooms-message[data-continued] {
   padding-block-start: 0;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .rooms-message:hover {
-    background: var(--ash-raised);
+    background: var(--color-surface-hover);
   }
 }
 
@@ -71,8 +74,10 @@
   place-items: center;
   inline-size: 2.25rem;
   block-size: 2.25rem;
-  background: var(--ash-raised);
-  color: var(--ash-ink);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+  color: var(--color-fg-muted);
   font: var(--type-caption-size)/var(--type-caption-line) var(--font-family-ui);
 }
 
@@ -112,8 +117,9 @@
 
 .rooms-message__agent {
   padding: 0 var(--space-1);
-  border: 1px solid var(--ash-raised);
-  color: var(--ash-quiet);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+  color: var(--color-fg-muted);
   font: var(--type-caption-size)/var(--type-caption-line) var(--font-family-ui);
 }
 
@@ -125,7 +131,7 @@
 
 .rooms-message__meta time,
 .rooms-message__edited {
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
 }
@@ -179,7 +185,7 @@
 
 /* A message's menu button shows when the message is pointed at or reached by
    keyboard, while its menu is open, and always on a touch screen. */
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .rooms-menu {
     opacity: 0;
   }
@@ -200,10 +206,11 @@
   position-try-fallbacks: flip-block;
   min-inline-size: 10rem;
   margin: var(--space-1) 0;
-  padding: 0;
-  border: 1px solid var(--ash-quiet);
-  background: var(--ash-raised);
-  color: var(--ash-ink);
+  padding: 0.375rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-fg);
   box-shadow: var(--rg-layer-tip-shadow);
 }
 
@@ -218,8 +225,8 @@
 
 .rooms-menu__label {
   margin: 0;
-  padding: var(--space-1) var(--space-2) 0;
-  color: var(--ash-quiet);
+  padding: var(--space-1) 0.625rem 0.25rem;
+  color: var(--color-fg-muted);
   font-size: var(--type-label-size);
   line-height: var(--type-label-line);
 }
@@ -365,21 +372,24 @@
   min-block-size: 0;
   padding: 0;
   border: 0;
+  border-radius: var(--radius-md);
   background: transparent;
   cursor: pointer;
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
   font: inherit;
+  transition: background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
 }
 
 .rooms-menu:has(:popover-open) .rooms-menu__button {
-  color: var(--ash-ink);
-  background: var(--ash-raised);
+  color: var(--color-fg);
+  background: var(--color-surface-hover);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .rooms-menu .rooms-menu__button:hover {
-    color: var(--ash-ink);
-    background: var(--ash-raised);
+    color: var(--color-fg);
+    background: var(--color-surface-hover);
   }
 }
 
@@ -391,27 +401,22 @@
   min-block-size: 0;
 }
 
-/* The menu is a raised fill; its rows part with lines of the page's ground and
-   take that ground when pointed at. */
-
+/* The menu's rows are rounded and take the hover fill when pointed at. */
 .rooms-menu .rooms-menu__item {
-  min-block-size: 2.75rem;
-  padding: var(--space-1) var(--space-2);
+  min-block-size: 2.5rem;
+  padding: var(--space-1) 0.625rem;
   border: 0;
-  border-block-end: 1px solid var(--ash-ground);
+  border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
   font: inherit;
   text-align: start;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
-.rooms-menu .rooms-menu__item:last-child {
-  border-block-end: 0;
-}
-
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .rooms-menu .rooms-menu__item:hover {
-    background: var(--ash-ground);
+    background: var(--color-surface-hover);
   }
 }
 
@@ -420,8 +425,9 @@
   min-block-size: 2rem;
   padding: 0;
   border: 0;
+  border-radius: var(--radius-xs);
   background: transparent;
-  color: var(--ash-ink);
+  color: var(--color-link);
   font: inherit;
   text-decoration: underline;
 }
@@ -436,6 +442,10 @@
   .rooms-heart {
     inline-size: 2.75rem;
     block-size: 2.75rem;
+  }
+
+  .rooms-menu .rooms-menu__item {
+    min-block-size: 2.75rem;
   }
 
   .rooms-long .rooms-more {

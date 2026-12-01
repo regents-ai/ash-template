@@ -33,9 +33,9 @@
   gap: var(--space-1);
 }
 
+/* The chosen width takes the accent tint. */
 .cells-lab__widths [aria-pressed="true"] {
-  --rg-local-fill: var(--color-fg);
-  --rg-local-ink: var(--color-bg);
+  --rg-local-fill: var(--color-accent-tint);
 }
 
 .cells-lab__holders {

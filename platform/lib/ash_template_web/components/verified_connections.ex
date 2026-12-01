@@ -59,6 +59,7 @@ defmodule AshTemplateWeb.Components.VerifiedConnections do
           <P.button
             :if={@authenticated}
             type="button"
+            variant={if identity, do: "quiet", else: "secondary"}
             phx-click="request_verified_connection"
             phx-value-action={if identity, do: "unlink", else: "link"}
             phx-value-provider={entry.provider}
@@ -66,7 +67,12 @@ defmodule AshTemplateWeb.Components.VerifiedConnections do
             {if identity, do: "Disconnect", else: "Connect"}
           </P.button>
 
-          <P.button :if={!@authenticated} type="button" data-account-target="sign-in">
+          <P.button
+            :if={!@authenticated}
+            type="button"
+            variant="secondary"
+            data-account-target="sign-in"
+          >
             Sign in to connect
           </P.button>
         </li>

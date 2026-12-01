@@ -41,7 +41,7 @@
 
 .legal-page p,
 .legal-page li {
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
 }
 
 .legal-page p {
@@ -55,13 +55,13 @@
 }
 
 .legal-page a {
-  color: var(--ash-ink);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
 
 .legal-page strong {
-  color: var(--ash-ink);
+  color: var(--color-fg);
 }
 
 }

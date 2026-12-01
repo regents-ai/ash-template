@@ -7,8 +7,10 @@
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
   background: var(--harbour-haze);
+  box-shadow: var(--shadow-sm);
 }
 
 :root[data-theme="light"] .harbour {
@@ -84,8 +86,10 @@
   align-items: center;
   padding: 0.25rem 0.5rem;
   transform: translate(-50%, calc(-100% - 0.2rem));
-  border: 1px solid var(--color-fg);
-  background: var(--color-bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   color: var(--color-fg);
   font: 0.68rem/1.2 var(--font-family-ui);
   letter-spacing: var(--tracking-microlabel);
@@ -108,8 +112,10 @@
   gap: 0.15rem;
   padding: 0.45rem 0.7rem 0.5rem;
   transform: translate(-50%, calc(-100% - 0.2rem));
-  border: 1px solid var(--color-fg);
-  background: var(--color-bg);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -175,7 +181,7 @@
   justify-items: start;
   min-width: 0;
   padding-top: var(--space-2);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--hairline);
 }
 
 .harbour__islands span,
@@ -244,7 +250,7 @@
   gap: var(--space-3);
   align-items: center;
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--hairline);
 }
 
 .harbour-card__sail {
@@ -282,8 +288,23 @@
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-fg);
+  transition: background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.harbour-card__close:active {
+  transform: scale(var(--active-scale));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .harbour-card__close:hover {
+    background: var(--color-surface-hover);
+  }
 }
 
 .harbour-card__close svg {
@@ -308,7 +329,7 @@
 }
 
 .harbour-card__actions li + li {
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--hairline);
 }
 
 /* The last action leads. */

@@ -13,7 +13,7 @@
    for the flight and, on a dark page, the soft light round what is lit.
 
    Until the grains have drawn, and wherever they never do, the control is its
-   flat, square still face. Once they have, the still face gives its colours to
+   flat, rounded still face. Once they have, the still face gives its colours to
    the grains and only its focus ring stays. The grains are lit in the site's own
    light, the same by day and at night: Tangerine, a brand's own beam where it
    sets one (Techtree's green), and Patchbay's accent. */
@@ -122,7 +122,9 @@
   block-size: 100%;
 }
 
-/* The real controls. Each is the shape's own size and place, flat and square. */
+/* The real controls. Each is the shape's own size and place, flat and rounded as
+   the grains are: a pill track, a round knob and thumb, a round option and a
+   softly rounded box. */
 .particle-control {
   position: relative;
   grid-area: 1 / 1;
@@ -142,8 +144,10 @@
   block-size: var(--particle-unit);
   padding: 0;
   border: 1px solid var(--particle-face-line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-full);
   background: var(--particle-face-fill);
+  /* The shape's own height, not a bare button's 44px. */
+  min-height: 0;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -159,6 +163,7 @@
   inline-size: calc(0.78 * var(--particle-unit));
   block-size: calc(0.78 * var(--particle-unit));
   border: 1px solid var(--particle-face-ink);
+  border-radius: 50%;
   background: var(--particle-face-fill);
 }
 
@@ -182,6 +187,7 @@
 .particle-control--range::-webkit-slider-runnable-track {
   block-size: calc(0.2 * var(--particle-unit));
   border: 1px solid var(--particle-face-line);
+  border-radius: var(--radius-full);
   background: var(--particle-face-fill);
 }
 
@@ -191,18 +197,20 @@
   margin-block-start: calc(-0.36 * var(--particle-unit) - 1px);
   appearance: none;
   border: 1px solid var(--particle-face-ink);
-  border-radius: var(--radius);
+  border-radius: 50%;
   background: var(--particle-face-fill);
 }
 
 .particle-control--range::-moz-range-track {
   block-size: calc(0.2 * var(--particle-unit));
   border: 1px solid var(--particle-face-line);
+  border-radius: var(--radius-full);
   background: var(--particle-face-fill);
 }
 
 .particle-control--range::-moz-range-progress {
   block-size: calc(0.2 * var(--particle-unit));
+  border-radius: var(--radius-full);
   background: var(--particle-face-lit);
 }
 
@@ -210,7 +218,7 @@
   inline-size: var(--particle-unit);
   block-size: calc(0.92 * var(--particle-unit));
   border: 1px solid var(--particle-face-ink);
-  border-radius: var(--radius);
+  border-radius: 50%;
   background: var(--particle-face-fill);
 }
 
@@ -219,7 +227,7 @@
   appearance: none;
   margin: 0;
   border: 1px solid var(--particle-face-line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-sm);
   background: var(--particle-face-fill);
   background-clip: content-box;
   cursor: pointer;
@@ -235,6 +243,7 @@
   inline-size: calc(0.8 * var(--particle-unit));
   block-size: calc(0.8 * var(--particle-unit));
   padding: calc(0.21 * var(--particle-unit));
+  border-radius: 50%;
 }
 
 .particle-control--checkbox:checked,
@@ -264,8 +273,9 @@
   block-size: calc(0.2 * var(--particle-unit));
   appearance: none;
   border: 1px solid var(--particle-face-line);
-  border-radius: var(--radius);
+  border-radius: var(--radius-full);
   background: var(--particle-face-fill);
+  overflow: hidden;
 }
 
 .particle-control--progress::-webkit-progress-bar {
@@ -273,10 +283,12 @@
 }
 
 .particle-control--progress::-webkit-progress-value {
+  border-radius: var(--radius-full);
   background: var(--particle-face-lit);
 }
 
 .particle-control--progress::-moz-progress-bar {
+  border-radius: var(--radius-full);
   background: var(--particle-face-lit);
 }
 }

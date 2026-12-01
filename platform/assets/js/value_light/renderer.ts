@@ -1,6 +1,7 @@
 /**
  * Draws the value cards' surface with WebGPU through vgpu: every card on the
- * page in one picture, its fill and its edge, lit round the pointer. Loaded
+ * page in one picture, its fill and its edge, rounded at the cards' own corner
+ * (`--radius-lg`), lit round the pointer. Loaded
  * only once the picture is really going to be drawn. The hook (hooks/value_light.ts)
  * owns the light, moves it with Anime.js and hands a fresh scene over whenever it
  * changes; nothing here moves by itself.
@@ -40,7 +41,7 @@ struct Params {
   frame: vec4f,
   // The light's place (CSS pixels), how present, how lively.
   light: vec4f,
-  // How far into a breath; the rest unused.
+  // How far into a breath, then the cards' corner radius (CSS pixels); the rest unused.
   breath: vec4f,
   surface: vec4f,
   edge: vec4f,
@@ -50,15 +51,17 @@ struct Params {
 }
 @group(0) @binding(0) var<uniform> params: Params;
 
-fn sdBox(p: vec2f, half: vec2f) -> f32 {
-  let q = abs(p) - half;
-  return length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0);
+fn sdRoundBox(p: vec2f, half: vec2f, radius: f32) -> f32 {
+  let r = min(radius, min(half.x, half.y));
+  let q = abs(p) - half + vec2f(r);
+  return length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0) - r;
 }
 
 @fragment fn fs_main(@builtin(position) position: vec4f) -> @location(0) vec4f {
   let scale = params.frame.x;
   let rule = params.frame.y;
   let count = u32(params.frame.z);
+  let radius = params.breath.y;
   // This pixel's centre in CSS pixels, so every length below is a page length.
   let p = position.xy / scale;
 
@@ -69,7 +72,7 @@ fn sdBox(p: vec2f, half: vec2f) -> f32 {
     if (i >= count) { break; }
     let card = params.cards[i];
     let half = card.zw * 0.5;
-    let d = -sdBox(p - (card.xy + half), half);
+    let d = -sdRoundBox(p - (card.xy + half), half, radius);
     if (d > inside) {
       inside = d;
       span = min(card.z, card.w);
@@ -121,6 +124,8 @@ export async function createValueLightRenderer(
     await shader.compile(stage)
     const output = stage
     const pass = shader
+    // The cards' corner, read once from the page: the CSS cards round at the same token.
+    const radius = parseFloat(getComputedStyle(canvas).getPropertyValue("--radius-lg"))
 
     const cards = Array.from({length: CARD_SLOTS}, () => new Float32Array(4))
     let read: (() => ValueScene) | undefined
@@ -147,7 +152,7 @@ export async function createValueLightRenderer(
           params: {
             frame: [width / scene.width, scene.rule, count, 0],
             light: [light.x, light.y, light.on, light.energy],
-            breath: [light.breath, 0, 0, 0],
+            breath: [light.breath, radius, 0, 0],
             surface: rgba(colours.surface),
             edge: rgba(colours.edge),
             ink: rgba(colours.ink),

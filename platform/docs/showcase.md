@@ -18,8 +18,7 @@ includes working navigation and theme behavior but omits sign-in controls.
 Palette cards pair each site's light/dark colors with a real
 surface/text/primary preview. Four editable colors (background, surface, text
 and primary) are stored separately for each site/mode in browser storage; Reset
-affects only the selected palette. The Shimmer color picker overrides
-`--rg-shimmer-color` for the workshop document and resets on reload.
+affects only the selected palette.
 
 `Regent.Structure.capability_card/1` is the shared card, not workshop-specific
 HTML. Its API, together with every component's attributes and slots, the

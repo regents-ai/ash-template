@@ -2,6 +2,12 @@
 
 Changes to Ash Template, newest first.
 
+## 1 December 2026
+
+- **Look.** Rounded corners, soft shadows and padded cards on every page, in place of
+  the cut corners. The tab or filter you chose is a tinted pill, a box you type in shows
+  one ring, and each view has one main button.
+
 ## 22 November 2026
 
 - **Splats.** A new world, Throne: a ruined throne hall on a floating rock at night,

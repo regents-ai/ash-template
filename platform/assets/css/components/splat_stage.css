@@ -9,6 +9,7 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 3 / 2;
+  border-radius: var(--radius-lg);
   background: var(--palette-charcoal);
   cursor: grab;
   touch-action: pan-y;
@@ -149,7 +150,8 @@
 
 .splat-meta__kind {
   padding: 0 var(--space-1);
-  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
   color: var(--color-fg);
 }
 
@@ -169,6 +171,7 @@
    edges, so a page can line them up with its own. */
 .splat-traits {
   overflow-x: auto;
+  border-radius: var(--radius-md);
 }
 
 .splat-traits:focus-visible {
@@ -187,9 +190,13 @@
 .splat-traits th,
 .splat-traits td {
   padding: var(--space-1);
-  border-block-start: 1px solid var(--color-border);
   text-align: start;
   vertical-align: top;
+}
+
+/* A hairline between rows, none above the column names. */
+.splat-traits tbody td {
+  border-block-start: 1px solid var(--hairline);
 }
 
 /* On a phone the columns sit closer, so the four fit across. */
@@ -229,7 +236,7 @@
 }
 
 /* The shared button is unlayered and pads its label for words. A zoom button holds an
-   icon alone: a small square, a finger's width on a touch screen, with the icon in the
+   icon alone: as wide as it is tall, a finger's width on a touch screen, with the icon in the
    middle, so its size and padding are set here, equally unlayered. It sits on the
    scene's sky, which is the same in both themes, so it keeps one look too. */
 .rg-button.splat-zoom__button {

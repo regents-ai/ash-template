@@ -90,7 +90,7 @@
   overflow-wrap: anywhere;
 }
 
-/* The team's inbox (`AdminMessagesLive`). */
+/* The team's inbox (`AdminMessagesLive`): each message a card. */
 .admin-messages__list {
   display: grid;
   gap: var(--space-3);
@@ -103,7 +103,10 @@
   display: grid;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid var(--ash-quiet);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .admin-messages__meta {
@@ -114,7 +117,7 @@
 }
 
 .admin-messages__meta dt {
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
   font-size: var(--type-caption-size);
 }
 

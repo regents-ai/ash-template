@@ -18,25 +18,6 @@
   .rl-header-bar > .rl-header-links { margin-inline-start: auto; }
   .rl-header-links { display: flex; align-items: center; gap: var(--space-2); }
   .rl-header-links > a:not(.rg-button), .rl-header-links svg { display: inline-flex; width: 1.5rem; height: 1.5rem; }
-  .rl-token-menu { position: relative; z-index: var(--rg-layer-tip); }
-  .rl-token-menu > summary { display: flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; list-style: none; cursor: pointer; }
-  .rl-token-menu > summary::-webkit-details-marker { display: none; }
-
-  .rl-token-menu-panel { position: absolute; inset-block-start: 100%; inset-inline-end: 0; width: 12rem; padding-block-start: .75rem; }
-  .rl-token-menu-content { display: grid; padding: .5rem; background: var(--rl-panel, var(--color-surface)); color: var(--rl-ink, var(--color-fg)); border: 1px solid var(--rl-line, var(--hairline)); box-shadow: var(--rg-layer-tip-shadow); }
-  .rl-token-menu-content p { padding: .5rem .625rem; font-family: var(--font-family-title); }
-
-  .rl-token-menu :is(summary, a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-
-  /* The $REGENT heading doubles as the copy-the-contract-address control. */
-  .rl-token-copy { display: flex; justify-content: flex-start; width: 100%; min-height: 0; padding: .5rem .625rem; background: none; border: 0; color: inherit; font: inherit; font-family: var(--font-family-title); text-align: start; cursor: pointer; }
-  .rl-token-copy .rg-copy__idle { display: inline-flex; align-items: center; gap: .4rem; }
-  .rl-token-copy .rg-copy__copied { color: var(--color-success); }
-  .rl-token-copy__icon { display: inline-flex; opacity: .55; transition: opacity .15s ease; }
-  @media (hover: hover) and (pointer: fine) {
-    .rl-token-copy:hover .rl-token-copy__icon { opacity: 1; }
-  }
-  .rl-token-copy__icon svg { width: .95em; height: .95em; }
   /* The page is the datascape, fixed to the window, with one glass panel in the
      middle holding everything. A panel taller than the window scrolls the page while
      the picture stays put, and ends above the copyright at the window's foot; the
@@ -61,6 +42,7 @@
     inset-inline-end: max(1rem, env(safe-area-inset-right));
     inset-block-end: max(.75rem, env(safe-area-inset-bottom));
     padding: .125rem .5rem; pointer-events: none;
+    border-radius: var(--radius-sm);
     background: color-mix(in srgb, #020307 72%, transparent);
     color: var(--rl-ink); font-size: .75rem; line-height: 1.5;
   }
@@ -71,6 +53,7 @@
   .home__glass {
     --rg-panel-padding: var(--space-4);
     position: relative; display: grid; width: min(44rem, 100%); min-width: 0;
+    border-radius: var(--radius-xl);
     background: color-mix(in srgb, #070b14 56%, transparent);
     -webkit-backdrop-filter: blur(20px) saturate(150%); /* style-check: allow glass — Sean 12 Nov 2026 */
     backdrop-filter: blur(20px) saturate(150%); /* style-check: allow glass — Sean 12 Nov 2026 */
@@ -126,124 +109,52 @@
 
   @media (max-width: 47.99rem) {
     .rl-header-links { position: relative; gap: .25rem; }
-    .rl-token-menu { position: static; display: flex; align-items: center; align-self: stretch; }
     .rl-brand { font-size: .875rem; }
-    .home__glass { --rg-panel-padding: var(--space-2); }
+    .home__glass { --rg-panel-padding: var(--space-2); border-radius: var(--radius-lg); }
   }
 
   /* Touch screens: the header's presses are 44px square; the icons keep their size. */
   @media (hover: none), (pointer: coarse) {
-    .rl-header-links > a:not(.rg-button), .rl-token-menu > summary { width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; }
+    .rl-header-links > a:not(.rg-button) { width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; }
     .rl-brand { min-width: 2.75rem; min-height: 2.75rem; }
   }
 }
 
-/* Everything the home page lets a pointer press answers it: the brand dims, the
-   icons and plain links take the pointing blue, and outlined and menu buttons
-   take a faint wash of their own ink. Outside the layer, so they win over the
-   links' and buttons' own unlayered colours. */
-.rl-brand, .rl-header-links > a:not(.rg-button), .rl-token-menu > summary, .rl-hero-agents a { transition: color 140ms ease, opacity 140ms ease; }
-.rl-root .rg-button--secondary::before { transition: background-color 140ms ease; }
-.rg-button.rl-token-link::before { transition: background-color 140ms ease; }
-@media (hover: hover) {
+/* Everything the home page lets a pointer press answers it: the brand dims and the
+   icons and plain links take the pointing blue. Outside the layer, so they win
+   over the links' own unlayered colours. */
+.rl-brand, .rl-header-links > a:not(.rg-button), .rl-hero-agents a {
+  transition: color var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
   .rl-brand:hover { opacity: .72; }
-  :is(.rl-header-links > a:not(.rg-button), .rl-token-menu > summary, .rl-hero-agents a, .rl-token-copy):hover { color: var(--palette-powder-blue); }
-  .rl-root .rg-button--secondary:not(:disabled):hover::before { background-color: color-mix(in srgb, currentColor 10%, var(--rg-p-surface)); }
-  .rg-button.rl-token-link:hover::before { background-color: color-mix(in srgb, var(--rl-ink, var(--color-fg)) 8%, var(--rl-panel, var(--color-surface))); }
+  :is(.rl-header-links > a:not(.rg-button), .rl-hero-agents a):hover { color: var(--palette-powder-blue); }
 }
 
-.rg-button.rl-token-link {
-  --rg-cut-control: 0px;
-  --rg-p-accent: var(--rl-panel, var(--color-surface));
-  --rg-p-on-accent: var(--palette-tangerine-tango);
-  --rg-button-border-color: transparent;
-  --rg-shimmer-color: color-mix(in srgb, var(--palette-tangerine-tango) 40%, transparent);
-  --rg-shimmer-duration: 1.6s;
-  width: 100%; min-height: 2.75rem; padding: .625rem; border-radius: 0;
-  font-size: .875rem; font-weight: 400; white-space: nowrap;
-  justify-content: flex-start; text-align: start;
-}
-.rg-button.rl-token-link::after { content: none; }
+/* Enter App is the page's one filled button, taller and larger than WebMCP Tools
+   beside it, which is the shared secondary at the same height. */
+.rg-button.rl-hero-cta, .rg-button.rl-hero-secondary { min-height: 3.25rem; padding: .75rem 1.5rem; line-height: 1.5rem; }
+.rg-button.rl-hero-cta { font-size: 1.125rem; }
 
-/* Quiet, equally padded keys. The existing VGPU foil supplies the light;
-   the shared Anime.js press scales its paint and label, never its hit target. */
+/* The products: equal secondary keys whose VGPU foil supplies the light. The
+   shared press scales the foil with the paint and label, never the hit target. */
 .rg-button.rl-product-tab {
-  --rg-cut-control: 0px;
-  /* The tab is the foil's stacking root, as every shared button is. */
-  isolation: isolate;
-  --rg-p-accent: color-mix(in srgb, var(--rl-ink) 7%, var(--rl-bg));
-  --rg-p-on-accent: var(--rl-ink);
-  --rg-button-border-color: color-mix(in srgb, var(--rl-ink) 30%, transparent);
-  min-width: 0; min-height: 3.25rem; padding: .875rem .375rem;
-  border-radius: 0; font-size: .8125rem; line-height: 1.25;
+  isolation: isolate; min-width: 0; min-height: 3.25rem; padding: .875rem .375rem;
+  font-size: .8125rem; line-height: 1.25;
   font-weight: 400; letter-spacing: .06em; text-transform: uppercase;
   text-align: center; justify-content: center; white-space: nowrap; user-select: none;
   & .rl-product-tab__foil {
-    inset: 0; z-index: -1; opacity: 0;
+    inset: 0; z-index: -1; opacity: 0; overflow: hidden;
+    border-radius: calc(var(--radius-md) - 1px);
     transform: scale(var(--rg-press-scale, 1));
-    transition: opacity 140ms ease;
+    transition: opacity var(--duration-fast) var(--ease-out);
     /* Keep the material strongest at the edge and quiet underneath the label. */
     mask-image: linear-gradient(in oklch, #000, rgb(0 0 0 / .3) 35% 65%, #000);
   }
 }
-.rg-button.rl-product-tab::after { content: none; }
-/* Enter App is the page's one main action: taller and larger than the button beside
-   it, and ringed in the palette's colours, Tangerine through Powder Blue to Platinum,
-   along its cut corners. The ring lies just outside the fill, so the shared marks
-   that hover and focus bring in still show inside it, and its colours turn on hover
-   and focus. In dark the button itself is Platinum, so there the ring's Platinum
-   turns to the theme's button mark colour, as the shared marks do. Tangerine and
-   Powder Blue never blend straight into each other, which would pass through gold
-   and green: a neutral lies between them, Platinum, or in dark, where the button
-   is Platinum, the muted text colour. Agent Tools beside it is the shared bordered
-   square at the same height. */
-.rg-button.rl-hero-cta, .rg-button.rl-hero-secondary { min-height: 3.25rem; padding: .75rem 1.5rem; line-height: 1.5rem; }
-.rg-button.rl-hero-cta { --rl-cta-ring: 3px; --rl-cta-mid: var(--palette-platinum); --rl-cta-neutral: var(--palette-platinum); font-size: 1.125rem; }
-:root:is([data-theme="dark"], :not([data-theme])) .rg-button.rl-hero-cta { --rl-cta-mid: var(--color-button-mark); --rl-cta-neutral: var(--color-fg-muted); }
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme]) .rg-button.rl-hero-cta { --rl-cta-mid: var(--palette-platinum); --rl-cta-neutral: var(--palette-platinum); }
-}
-.rg-button.rl-hero-cta::after {
-  --rl-cta-cut: calc(var(--rg-cut-control) + .586 * var(--rl-cta-ring));
-  content: ""; position: absolute; inset: calc(-1px - var(--rl-cta-ring)); pointer-events: none;
-  background: linear-gradient(110deg in oklch,
-      var(--palette-tangerine-tango), var(--rl-cta-neutral) 12.5%, var(--palette-powder-blue) 25%,
-      var(--rl-cta-neutral) 37.5%, var(--rl-cta-mid) 50%, var(--rl-cta-neutral) 62.5%,
-      var(--palette-powder-blue) 75%, var(--rl-cta-neutral) 87.5%, var(--palette-tangerine-tango)) 0 50% / 200% 100%;
-  /* The outer cut shape, then the fill's own, so only the ring between them paints. */
-  clip-path: polygon(evenodd,
-    var(--rl-cta-cut) 0, 100% 0, 100% calc(100% - var(--rl-cta-cut)), calc(100% - var(--rl-cta-cut)) 100%, 0 100%, 0 var(--rl-cta-cut), var(--rl-cta-cut) 0,
-    calc(var(--rl-cta-ring) + var(--rg-cut-control)) var(--rl-cta-ring), calc(100% - var(--rl-cta-ring)) var(--rl-cta-ring),
-    calc(100% - var(--rl-cta-ring)) calc(100% - var(--rl-cta-ring) - var(--rg-cut-control)),
-    calc(100% - var(--rl-cta-ring) - var(--rg-cut-control)) calc(100% - var(--rl-cta-ring)),
-    var(--rl-cta-ring) calc(100% - var(--rl-cta-ring)), var(--rl-cta-ring) calc(var(--rl-cta-ring) + var(--rg-cut-control)),
-    calc(var(--rl-cta-ring) + var(--rg-cut-control)) var(--rl-cta-ring));
-  transform: scale(var(--rg-press-scale, 1));
-  transition: background-position 400ms ease;
-}
-.rg-button.rl-hero-cta:focus-visible::after { background-position: 100% 50%; }
 @media (hover: hover) and (pointer: fine) {
-  .rg-button.rl-hero-cta:hover::after { background-position: 100% 50%; }
-}
-.rg-button.rl-product-tab::before {
-  border: 1px solid var(--rg-button-border-color);
-  transition: background-color 140ms ease, border-color 140ms ease;
-}
-.rg-button.rl-product-tab:focus-visible {
-  outline: 2px solid var(--palette-powder-blue); outline-offset: 4px;
-  --rg-button-border-color: var(--palette-powder-blue);
-}
-@media (hover: hover) and (pointer: fine) {
-  .rg-button.rl-product-tab:hover {
-    --rg-p-accent: color-mix(in srgb, var(--rl-ink) 11%, var(--rl-bg));
-    --rg-button-border-color: color-mix(in srgb, var(--palette-powder-blue) 65%, transparent);
-  }
   .rl-product-tab[data-holo-ready="true"]:hover .rl-product-tab__foil { opacity: .65; }
   .rl-product-tab[data-holo-ready="true"]:active .rl-product-tab__foil { opacity: 1; }
-}
-.rg-button.rl-product-tab:active {
-  --rg-p-accent: color-mix(in srgb, var(--rl-ink) 17%, var(--rl-bg));
-  --rg-button-border-color: var(--palette-powder-blue);
 }
 /* A narrow panel lays the tabs out two to a row, Protocol across the last. */
 @container (max-width: 36rem) {
@@ -257,12 +168,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rl-product-tab__foil { display: none; }
-  .rg-button.rl-product-tab::before { transition: none; }
 }
 @media (forced-colors: active) {
   .rl-product-tab__foil { display: none; }
   .rg-button.rl-product-tab { border-color: ButtonText; color: LinkText; }
-  .rg-button.rl-product-tab:focus-visible { outline-color: Highlight; }
 }
 
 html[data-home-theme-locked="true"] [data-theme-switch] { display: none; }

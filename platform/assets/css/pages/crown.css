@@ -5,6 +5,8 @@
   position: relative;
   isolation: isolate;
   height: clamp(22rem, 62svh, 40rem);
+  overflow: hidden;
+  border-radius: var(--radius-lg);
   background: #0b0b0b;
 }
 }

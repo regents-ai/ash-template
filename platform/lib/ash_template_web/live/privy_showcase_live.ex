@@ -99,6 +99,7 @@ defmodule AshTemplateWeb.PrivyShowcaseLive do
           </dl>
           <P.button
             type="button"
+            variant="secondary"
             disabled={@mode != :configured}
             data-account-target={Shell.account_target(@account_control)}
           >

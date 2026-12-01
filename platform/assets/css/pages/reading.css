@@ -11,7 +11,16 @@
 }
 
 .reading__prose {
+  padding: var(--rg-panel-padding);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
   overflow-wrap: anywhere;
+}
+
+.reading__prose > :last-child {
+  margin-block-end: 0;
 }
 
 .reading__prose > :first-child {
@@ -35,7 +44,7 @@
 
 .reading__prose p,
 .reading__prose li {
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
 }
 
 .reading__prose p {
@@ -48,13 +57,13 @@
 }
 
 .reading__prose a {
-  color: var(--ash-ink);
+  color: var(--color-link);
   text-decoration: underline;
   text-underline-offset: 0.18em;
 }
 
 .reading__prose strong {
-  color: var(--ash-ink);
+  color: var(--color-fg);
   font-weight: 400;
 }
 
@@ -68,7 +77,8 @@
   margin: 0 0 var(--space-2);
   padding: var(--space-2);
   overflow-x: auto;
-  border: 1px solid var(--ash-raised);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
   white-space: pre;
   overflow-wrap: normal;
 }
@@ -81,9 +91,10 @@
   border-collapse: collapse;
 }
 
+/* Rows part with hairlines; columns stand apart by space alone. */
 .reading__prose :is(th, td) {
-  padding: var(--space-1);
-  border: 1px solid var(--ash-raised);
+  padding: var(--space-1) var(--space-2) var(--space-1) 0;
+  border-block-end: 1px solid var(--hairline);
   text-align: start;
   vertical-align: top;
   overflow-wrap: normal;
@@ -124,11 +135,12 @@
     display: grid;
     gap: var(--space-1);
     padding: var(--space-2);
-    border: 1px solid var(--ash-raised);
+    border: 1px solid var(--hairline);
+    border-radius: var(--radius-md);
   }
 
   .reading__prose tr + tr {
-    border-block-start: 0;
+    margin-block-start: var(--space-1);
   }
 
   .reading__prose td {
@@ -142,7 +154,7 @@
 
   .reading__prose td > span:first-child {
     display: block;
-    color: var(--ash-quiet);
+    color: var(--color-fg-muted);
   }
 }
 

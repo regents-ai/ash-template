@@ -1,12 +1,12 @@
 /* The light and dark theme switch (Shell.theme_toggle/1, hooks/theme_switch.ts).
 
    The button is the whole press. Inside it sits the still face the server draws,
-   a flat square track and a square knob with the moon or the sun in tiny square
-   blocks, and the canvas where the GPU draws the glass knob, the same blocks and
-   its light once a first frame has landed. Everything glassy is inside that
-   canvas; the still face is flat and square and is a whole working switch on its
-   own. The canvas never takes a press and reaches only above and below the
-   button, never past its sides, so it never lies over a neighbour and never
+   a flat pill track and a round knob with the moon or the sun in tiny square
+   blocks, and the canvas where the GPU draws the round glass knob, the same
+   blocks and its light once a first frame has landed. Everything glassy is inside
+   that canvas; the still face is flat and is a whole working switch on its own.
+   The canvas never takes a press and reaches only above and below the button,
+   never past its sides, so it never lies over a neighbour and never
    changes the size of anything round it.
 
    The knob's place is --theme-switch-p: 0 at night on the left, 1 by day on the
@@ -58,7 +58,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: var(--radius-full);
   background: transparent;
   color: var(--color-fg);
   cursor: pointer;
@@ -83,7 +83,7 @@
   width: calc(var(--theme-switch-lens) + var(--theme-switch-travel));
   height: var(--theme-switch-track);
   border: 1px solid var(--color-fg-muted);
-  border-radius: var(--radius);
+  border-radius: var(--radius-full);
   background: var(--color-bg);
 }
 
@@ -96,7 +96,7 @@
   width: var(--theme-switch-lens);
   height: var(--theme-switch-lens);
   border: 1px solid var(--color-fg);
-  border-radius: var(--radius);
+  border-radius: 50%;
   background: var(--color-surface);
   color: var(--color-fg);
   transform: translate(calc(var(--theme-switch-p) * var(--theme-switch-travel)), -50%);

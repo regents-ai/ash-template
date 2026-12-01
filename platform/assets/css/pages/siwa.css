@@ -42,16 +42,16 @@
 }
 
 .siwa-switch .rg-button {
-  --rg-local-ink: var(--ash-quiet);
+  --rg-local-ink: var(--color-fg-muted);
 }
 
 .siwa-switch .rg-button:focus-visible {
-  --rg-local-ink: var(--ash-ink);
+  --rg-local-ink: var(--color-fg);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .siwa-switch .rg-button:hover {
-    --rg-local-ink: var(--ash-ink);
+    --rg-local-ink: var(--color-fg);
   }
 }
 
@@ -67,7 +67,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Sites: one row a site, the whole row a link to it. */
+/* Sites: one row a site, the whole row a link to it, parted by hairlines. */
 .siwa-sites {
   display: grid;
   margin: 0;
@@ -76,7 +76,7 @@
 }
 
 .siwa-sites > li + li {
-  border-block-start: 1px solid var(--ash-raised);
+  border-block-start: 1px solid var(--hairline);
 }
 
 .siwa-sites__head {
@@ -92,7 +92,7 @@
   text-decoration: none;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .siwa-sites__row:hover .siwa-sites__name {
     text-decoration: underline;
     text-underline-offset: 0.2em;
@@ -123,7 +123,7 @@
 
 .siwa-sites__label {
   min-inline-size: 7rem;
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
   font-family: var(--font-family-ui);
   font-size: var(--type-label-size);
   line-height: var(--type-label-line);
@@ -140,7 +140,7 @@
   .siwa-sites__head {
     display: grid;
     padding-block-end: var(--space-1);
-    color: var(--ash-quiet);
+    color: var(--color-fg-muted);
     font-family: var(--font-family-ui);
     font-size: var(--type-label-size);
     line-height: var(--type-label-line);
@@ -215,7 +215,7 @@
 }
 
 .siwa-keys__row + .siwa-keys__row {
-  border-block-start: 1px solid var(--ash-raised);
+  border-block-start: 1px solid var(--hairline);
 }
 
 .siwa-keys__dates {
@@ -223,12 +223,14 @@
   min-width: 0;
 }
 
-/* A new key, shown once: the whole key wraps rather than running off the screen. */
+/* A new key, shown once, in a well inside its card: the whole key wraps rather
+   than running off the screen. */
 .siwa-reveal {
   display: grid;
   gap: var(--space-2);
-  padding: var(--container-padding);
-  border: 1px solid var(--ash-raised);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
 }
 
 .siwa-reveal__key {
@@ -239,13 +241,14 @@
   user-select: all;
 }
 
-/* The setup example keeps its lines and scrolls inside its own box. */
+/* The setup example keeps its lines and scrolls inside its own well. */
 .siwa-code {
   margin: 0;
-  padding: var(--container-padding);
+  padding: var(--space-2);
   max-inline-size: 100%;
   overflow: auto;
-  border: 1px solid var(--ash-raised);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
   font-family: var(--font-family-mono);
   font-size: var(--type-label-size);
   line-height: var(--type-label-line);
@@ -256,23 +259,16 @@
   overflow-wrap: normal;
 }
 
-/* Overview: a card for the period before it starts and for each figure of one. */
-.siwa-card {
-  padding: var(--space-3);
-  border: 1px solid var(--ash-raised);
-  background: var(--ash-ground);
-}
-
-/* Usage: the period's dates, then its agents, the fee and the cap, one card a
-   row on the narrowest phones. With room for two, the agents and their meter
-   take the whole row and the fee and the cap share the next; all three share
-   one once the panel is wide enough. */
+/* Usage: the period's dates, then its agents, the fee and the cap, each in a
+   well inside the card, one a row on the narrowest phones. With room for two,
+   the agents and their meter take the whole row and the fee and the cap share
+   the next; all three share one once the panel is wide enough. */
 .siwa-usage {
   container-type: inline-size;
 }
 
 .siwa-period {
-  color: var(--ash-ink);
+  color: var(--color-fg);
 }
 
 .siwa-stats {
@@ -306,10 +302,13 @@
   gap: var(--space-1);
   align-content: start;
   min-width: 0;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
 }
 
 .siwa-stat dt {
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
   font-family: var(--font-family-ui);
   font-size: var(--type-label-size);
   line-height: var(--type-label-line);
@@ -329,24 +328,28 @@
 }
 
 .siwa-stat__note {
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
 }
 
-/* The agents counted against the ones a period includes. */
+/* The agents counted against the ones a period includes: a rounded track
+   filled in the button colour as far as the share used. */
 .siwa-meter {
   display: block;
-  block-size: 4px;
+  block-size: 6px;
   margin-block-start: var(--space-1);
-  background: var(--ash-raised);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--hairline);
 }
 
 .siwa-meter > span {
   display: block;
   inline-size: var(--siwa-used);
   block-size: 100%;
-  background: var(--ash-ink);
+  border-radius: inherit;
+  background: var(--color-button);
 }
 
 /* A cap in dollars: the sign sits inside the field, before the amount. */
@@ -362,7 +365,7 @@
   inset-inline-start: var(--space-2);
   display: flex;
   align-items: center;
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
   pointer-events: none;
 }
 
@@ -400,7 +403,7 @@
 
 .siwa-agents__row + .siwa-agents__row,
 .siwa-invoices__row + .siwa-invoices__row {
-  border-block-start: 1px solid var(--ash-raised);
+  border-block-start: 1px solid var(--hairline);
 }
 
 .siwa-agents__agent,
@@ -411,7 +414,7 @@
 .siwa-agents__cell,
 .siwa-invoices__cell {
   min-width: 0;
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
 }
@@ -436,8 +439,8 @@
   .siwa-agents__head,
   .siwa-invoices__head {
     padding-block-end: var(--space-1);
-    border-block-end: 1px solid var(--ash-raised);
-    color: var(--ash-quiet);
+    border-block-end: 1px solid var(--hairline);
+    color: var(--color-fg-muted);
     font-family: var(--font-family-ui);
     font-size: var(--type-label-size);
     line-height: var(--type-label-line);

@@ -25,9 +25,10 @@
   display: grid;
   min-inline-size: 12rem;
   max-inline-size: calc(100vw - 2 * var(--rg-page-gutter));
-  padding: var(--space-1);
-  border: 1px solid var(--hairline-strong);
-  background: var(--color-surface-elevated, var(--color-surface));
+  padding: .375rem;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
   box-shadow: var(--rg-layer-tip-shadow);
 }
 
@@ -37,24 +38,26 @@
 
 .menu-lab__items button {
   min-block-size: 44px;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-1) .625rem;
   border: 0;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--color-fg);
   font: inherit;
   text-align: start;
   cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
 
 .menu-lab__items button:focus-visible {
-  background: var(--color-surface);
+  background: var(--color-surface-hover);
   outline: var(--rg-ring-width) solid var(--color-focus);
   outline-offset: calc(-1 * var(--rg-ring-width));
 }
 
 @media (hover: hover) and (pointer: fine) {
   .menu-lab__items button:hover {
-    background: var(--color-surface);
+    background: var(--color-surface-hover);
   }
 }
 }

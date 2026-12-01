@@ -22,6 +22,7 @@
   min-height: 46rem;
   padding: var(--space-3);
   overflow: hidden;
+  border-radius: var(--radius-lg);
   background: var(--world-cube-night);
   color: var(--world-cube-ink);
 
@@ -86,6 +87,7 @@
   align-items: center;
   padding: 0.75rem;
   border: 1px solid color-mix(in srgb, var(--world-cube-ink) 26%, transparent);
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--world-cube-ink) 9%, transparent);
   backdrop-filter: blur(18px) saturate(1.4); /* style-check: allow glass — Sean 12 Nov 2026 */
   transition: opacity 320ms ease-out, translate 320ms ease-out;
@@ -147,6 +149,7 @@
   height: 2.75rem;
   padding: 0;
   border: 1px solid color-mix(in srgb, var(--world-cube-ink) 30%, transparent);
+  border-radius: var(--radius-full);
   background: color-mix(in srgb, var(--world-cube-night) 55%, transparent);
   backdrop-filter: blur(18px); /* style-check: allow glass — Sean 12 Nov 2026 */
   color: var(--world-cube-ink);
@@ -283,6 +286,7 @@
   padding: 0.75rem 0.875rem;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--world-cube-ink) 32%, transparent);
+  border-radius: var(--radius-lg);
   /* Smoked glass: a sheen over a dark tint, so the words read over the brightest room. */
   background:
     linear-gradient(
@@ -441,6 +445,7 @@
     align-content: start;
     justify-items: start;
     padding: var(--space-4);
+    border-radius: var(--radius-lg);
   }
 
   .world-cube__world a {

@@ -1127,7 +1127,7 @@ defmodule AshTemplateWeb.SiwaLive do
     <section
       :if={is_nil(@usage)}
       id="siwa-period-panel"
-      class="account-panel siwa-card"
+      class="account-panel"
       aria-labelledby="siwa-period-title"
     >
       <div class="siwa-head">
@@ -1170,7 +1170,7 @@ defmodule AshTemplateWeb.SiwaLive do
         phx-hook="MotionCount"
         data-variant={Motion.standard("count")}
       >
-        <div class="siwa-card siwa-stat siwa-stat--wide">
+        <div class="siwa-stat siwa-stat--wide">
           <dt>Agents</dt>
           <dd>
             <P.figure
@@ -1184,14 +1184,14 @@ defmodule AshTemplateWeb.SiwaLive do
             </span>
           </dd>
         </div>
-        <div class="siwa-card siwa-stat">
+        <div class="siwa-stat">
           <dt>Fee</dt>
           <dd>
             <P.figure id="siwa-fee" class="siwa-stat__value" value={money(@usage["feeCents"])} />
             <span class="siwa-stat__note">So far, before tax</span>
           </dd>
         </div>
-        <div class="siwa-card siwa-stat">
+        <div class="siwa-stat">
           <dt>Cap</dt>
           <dd>
             <P.figure

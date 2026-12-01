@@ -17,7 +17,7 @@
   block-size: clamp(20rem, 60dvh, 42rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-block-end: 1px solid var(--ash-raised);
+  border-block-end: 1px solid var(--hairline);
 }
 
 /* A chat with no messages yet takes only the room its prompt needs. */
@@ -50,8 +50,8 @@
   max-inline-size: min(100%, 42rem);
 }
 
-/* The person's own messages sit to the right on a raised fill, the
-   assistant's to the left in a frame. */
+/* The person's own messages sit to the right on a tinted bubble, the
+   assistant's to the left on a framed one. */
 .chat-message[data-source="user"] {
   justify-self: end;
   justify-items: end;
@@ -59,21 +59,23 @@
 
 .chat-message__author {
   margin: 0;
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
 }
 
 .chat-message__body {
   min-width: 0;
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--ash-raised);
+  padding: 0.625rem var(--space-2);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   overflow-wrap: anywhere;
 }
 
 .chat-message[data-source="user"] .chat-message__body {
   border-color: transparent;
-  background: var(--ash-raised);
+  background: var(--color-accent-tint);
 }
 
 .chat-message__body > :first-child {
@@ -86,6 +88,9 @@
 
 .chat-message__body pre {
   overflow-x: auto;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
 }
 
 /* A reply being written arrives as plain text, its line breaks kept, until the

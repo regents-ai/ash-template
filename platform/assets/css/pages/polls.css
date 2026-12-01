@@ -1,12 +1,6 @@
 /* Polls. The start form wears the room start form's look (rooms.css); these
    are the parts only polls have. */
 
-.polls-new {
-  display: block;
-  padding: var(--space-1);
-  color: var(--ash-ink);
-}
-
 /* Each poll in the sidebar: its question, then whether it is open and how many
    voted, one line each, so every row keeps the same height. */
 /* The sidebar's own row rule lays its links out in a line; these two stack. */
@@ -36,7 +30,7 @@
 
 .polls-poll__meta {
   margin: 0;
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
   overflow-wrap: anywhere;
@@ -79,55 +73,78 @@
   list-style: none;
 }
 
+/* A choice is a sunken row; the person's own is tinted. */
 .polls-choice {
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--ash-raised);
+  padding: 0.625rem var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
   overflow-wrap: anywhere;
 }
 
-/* A choice to vote for is a control, so it has a control's edge. */
+/* A choice to vote for is a control, so it has a field's edge, and the chosen
+   one takes the focus colour. */
 label.polls-choice {
-  border-color: var(--ash-quiet);
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
   cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+label.polls-choice:has(:checked) {
+  border-color: var(--color-focus);
+  background: var(--color-accent-tint);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  label.polls-choice:hover {
+    background: var(--color-surface-hover);
+  }
+
+  label.polls-choice:has(:checked):hover {
+    background: var(--color-accent-tint);
+  }
 }
 
 .polls-choice[data-mine="true"],
 .polls-count[data-mine="true"] {
-  border-color: var(--ash-ink);
+  background: var(--color-accent-tint);
 }
 
-/* A closed poll's counts: along the foot of each choice a raised track, filled
-   in ink as far as its share of the votes. The words stay on the ground. */
+/* A closed poll's counts: under each choice's words a rounded track, filled as
+   far as its share of the votes (--share, a whole number out of 100). */
 .polls-count {
   position: relative;
   display: flex;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-1) var(--space-2) var(--space-2);
-  border: 1px solid var(--ash-raised);
+  padding: 0.625rem var(--space-2) calc(var(--space-2) + 6px);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
   overflow-wrap: anywhere;
 }
 
 .polls-count::before,
 .polls-count::after {
   position: absolute;
-  inset-block-end: 0;
-  inset-inline-start: 0;
-  block-size: 4px;
+  inset-block-end: 0.625rem;
+  inset-inline-start: var(--space-2);
+  block-size: 6px;
+  border-radius: var(--radius-full);
   content: "";
 }
 
 .polls-count::before {
-  inset-inline-end: 0;
-  background: var(--ash-raised);
+  inset-inline-end: var(--space-2);
+  background: var(--hairline);
 }
 
 .polls-count::after {
-  inline-size: var(--share);
-  background: var(--ash-ink);
+  inline-size: calc((100% - 2 * var(--space-2)) * var(--share) / 100);
+  background: var(--color-button);
 }
 
 .polls-count__votes {
@@ -138,16 +155,10 @@ label.polls-choice {
   margin: 0;
 }
 
-/* On touch screens the new poll link and each choice are at least 44px tall. */
+/* On touch screens each choice is at least 44px tall. */
 @media (hover: none), (pointer: coarse) {
-  .polls-new,
   label.polls-choice {
     min-block-size: 2.75rem;
-  }
-
-  .polls-new {
-    display: flex;
-    align-items: center;
   }
 }
 

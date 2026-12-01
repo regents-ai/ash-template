@@ -179,7 +179,7 @@ defmodule AshTemplateWeb.HomeLive do
           href={href}
           target={new_tab? && "_blank"}
           rel={new_tab? && "noopener noreferrer"}
-          class="rg-button rl-product-tab"
+          class="rg-button rg-button--secondary rg-button--no-arrow rl-product-tab"
           phx-hook="HolographicCard"
           data-holo-crown="false"
           data-holo-shine="0.65"

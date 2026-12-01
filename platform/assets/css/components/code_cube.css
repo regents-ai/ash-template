@@ -16,6 +16,7 @@
   min-height: 30rem;
   padding: var(--space-3);
   overflow: hidden;
+  border-radius: var(--radius-lg);
   background: #07080c;
   color: var(--code-cube-ink);
 }
@@ -79,13 +80,15 @@
   list-style: none;
 }
 
-/* Each face's button in the colours of its code: the border and the words in
-   its ink, the screen behind them a layer of its own. */
+/* Each face's button in the colours of its code: a rounded screen of its own,
+   edged and lettered in its ink. */
 .code-cube__face {
   --code-face-top: #001b08;
   --code-face-foot: #000502;
   --code-face-ink: #2ff07a;
   color: var(--code-face-ink);
+  border: 1px solid color-mix(in srgb, var(--code-face-ink) 45%, transparent);
+  border-radius: var(--radius-md);
   background: transparent;
   position: relative;
   isolation: isolate;
@@ -98,6 +101,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
+    border-radius: inherit;
     background: linear-gradient(180deg in oklch, var(--code-face-top), var(--code-face-foot));
   }
 }
@@ -258,6 +262,7 @@
   margin-inline-start: auto;
   padding: 0 0.75rem;
   border: 1px solid color-mix(in srgb, var(--code-card-accent) 45%, transparent);
+  border-radius: var(--radius-md);
   color: var(--code-card-ink);
   font: 0.75rem/1 var(--font-family-ui);
   text-decoration: none;
@@ -283,15 +288,23 @@
   }
 }
 
-/* The close button, in the card's colours. */
+/* The close button, a quiet press in the card's colours. */
 .code-card__close {
   color: var(--code-card-ink);
+  border: 0;
+  border-radius: var(--radius-md);
   background: transparent;
   display: grid;
   flex: none;
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .code-card__close:hover {
+    background: color-mix(in srgb, var(--code-card-ink) 10%, transparent);
+  }
 }
 
 .code-card__close svg {
@@ -327,7 +340,8 @@
   gap: 0.3rem;
   min-width: 0;
   padding: 0.75rem 0.875rem;
-  border-left: 2px solid var(--code-card-accent);
+  border: 1px solid color-mix(in srgb, var(--code-card-accent) 24%, transparent);
+  border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--code-card-ink) 5%, transparent);
 }
 
@@ -359,6 +373,7 @@
 .code-card__tool pre {
   padding: 0.5rem 0.75rem;
   overflow-x: auto;
+  border-radius: var(--radius-sm);
   background: rgb(0 0 0 / 0.4);
 }
 
@@ -370,17 +385,14 @@
 
 /* The shared frame's own rules sit outside any layer, so the card's colours on
    it, and its body's edge-to-edge padding, sit outside one too. The head stays
-   put and the list scrolls, clipped to the frame's cut corners. */
+   put and the list scrolls, inside the frame's rounded corners. */
 :root .code-card.rg-dialog {
-  --rg-dialog-fill: #0a0c11;
-  --rg-dialog-edge: color-mix(in srgb, var(--code-card-accent) 45%, #0a0c11);
-  --rg-dialog-cut-ink: var(--code-card-accent);
-  --rg-dialog-mark-ink: var(--code-card-accent);
+  border-color: color-mix(in srgb, var(--code-card-accent) 45%, #0a0c11);
+  background-color: #0a0c11;
   color: var(--code-card-ink);
 }
 
 .code-card .rg-dialog__body {
   padding: 0;
   overflow: hidden;
-  clip-path: polygon(var(--rg-dialog-cut) 0, 100% 0, 100% calc(100% - var(--rg-dialog-cut)), calc(100% - var(--rg-dialog-cut)) 100%, 0 100%, 0 var(--rg-dialog-cut));
 }

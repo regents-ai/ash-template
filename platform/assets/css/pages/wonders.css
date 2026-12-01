@@ -22,6 +22,7 @@
   overflow: hidden;
   aspect-ratio: 16 / 10;
   max-width: 100%;
+  border-radius: var(--radius-lg);
   background: #08090c;
   touch-action: pan-y;
   user-select: none;
@@ -77,8 +78,9 @@
   visibility: visible;
 }
 
+/* The chosen way of playing takes the accent tint. */
 .wonder__play [aria-pressed="true"] {
-  border-color: currentColor;
+  --rg-local-fill: var(--color-accent-tint);
 }
 
 /* The reading keeps a line of its own, so a longer or shorter reading never moves

@@ -98,7 +98,7 @@
     position: absolute; inset-inline-start: calc(100% * 214 / 714); inset-block-end: calc(100% * 54 / 913);
     padding: .25rem .5rem; background: rgb(22 22 22 / .82); color: var(--palette-platinum);
     font-family: var(--font-family-ui); font-size: .75rem; font-variant-numeric: tabular-nums;
-    border: 1px solid rgb(229 227 210 / .18);
+    border: 1px solid rgb(229 227 210 / .18); border-radius: var(--radius-sm);
     transition: transform 200ms var(--kf-ease), opacity 200ms var(--kf-ease);
   }
   /* Under a mouse the card waits a step back, with its price hidden. Pointing
@@ -119,7 +119,8 @@
   .kf-give__command {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--space-2);
     padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
-    border: 1px solid var(--hairline-strong); background: var(--color-surface);
+    border: 1px solid var(--hairline); border-radius: var(--radius-md);
+    background: var(--color-surface); box-shadow: var(--shadow-sm);
   }
   .kf-give__text { font-family: var(--font-family-mono); font-size: .875rem; line-height: 1.5; overflow-wrap: anywhere; }
 
@@ -191,7 +192,8 @@
   .kf-charter { padding: var(--rg-panel-padding); }
   .kf-charter__box {
     padding: clamp(1.5rem, 4vw, 3rem);
-    border: 1px solid var(--hairline-strong); background: var(--color-surface);
+    border: 1px solid var(--hairline); border-radius: var(--radius-lg);
+    background: var(--color-surface); box-shadow: var(--shadow-sm);
   }
   .kf-charter__box p {
     max-inline-size: 42ch; font-size: clamp(1.25rem, 1rem + 1.1vw, 1.875rem); line-height: 1.35;
@@ -199,7 +201,7 @@
   }
   .kf-charter__box p::before {
     content: ""; display: block; inline-size: .625rem; block-size: .625rem; margin-block-end: var(--space-3);
-    background: var(--ash-signal);
+    border-radius: var(--radius-full); background: var(--ash-signal);
   }
 
   /* The Regents Club: its hex field beside what it is and when it opens. */
@@ -209,7 +211,8 @@
   }
   .kf-club__map {
     position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 16 / 10; min-width: 0;
-    border: 1px solid var(--hairline-strong); background: var(--color-surface);
+    border: 1px solid var(--hairline); border-radius: var(--radius-lg);
+    background: var(--color-surface); box-shadow: var(--shadow-sm);
     & > .kf-field { z-index: -1; }
   }
   .kf-club__field {
@@ -220,31 +223,31 @@
   .kf-club__copy > h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.1; letter-spacing: -.03em; }
   .kf-club__line { color: var(--color-fg-muted); }
   .kf-club__who {
-    justify-self: start; padding: .125rem .5rem; border: 1px solid var(--hairline-strong);
-    color: var(--color-fg-muted); font-size: .8125rem;
+    justify-self: start; padding: .125rem .625rem; border-radius: var(--radius-full);
+    background: var(--color-surface-sunken); color: var(--color-fg-muted); font-size: .8125rem;
   }
   @media (min-width: 64rem) {
     .kf-club { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
   }
 
   /* What a fleet can use: three tiles across, two on a tablet, one on a
-     phone, ruled on a shared grid. A tile under the pointer takes the panel
-     fill; nothing moves. */
+     phone, each its own card. A tile under the pointer takes the hover fill;
+     nothing moves. */
   .kf-integrations { display: grid; gap: var(--space-4); padding: var(--rg-panel-padding); }
   .kf-integrations > h2 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.1; letter-spacing: -.03em; }
   .kf-integration-tiles {
-    display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none;
-    border-block-start: 1px solid var(--hairline); border-inline-start: 1px solid var(--hairline);
+    display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); margin: 0; padding: 0; list-style: none;
   }
   .kf-integration-tiles > li {
     display: grid; align-content: start; gap: var(--space-1); min-width: 0; padding: var(--space-3);
-    border-block-end: 1px solid var(--hairline); border-inline-end: 1px solid var(--hairline);
-    transition: background-color 150ms ease;
+    border: 1px solid var(--hairline); border-radius: var(--radius-lg);
+    background: var(--color-surface); box-shadow: var(--shadow-sm);
+    transition: background-color var(--duration-fast) var(--ease-out);
   }
   .kf-integration-tiles h3 { font-size: 1.25rem; line-height: 1.2; }
   .kf-integration-tiles p { color: var(--color-fg-muted); font-size: .9375rem; line-height: 1.45; }
   @media (hover: hover) and (pointer: fine) {
-    .kf-integration-tiles > li:hover { background-color: var(--color-surface); }
+    .kf-integration-tiles > li:hover { background-color: var(--color-surface-hover); }
   }
   @media (min-width: 40rem) {
     .kf-integration-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }

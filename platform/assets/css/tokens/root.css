@@ -1,5 +1,5 @@
-/* The product's whole visual vocabulary: the design system's spacing and type
-   scales, and five colours.
+/* The product's whole visual vocabulary: the design system's spacing, type,
+   radius and shadow scales, and five colours.
 
    Spacing: --space-0 to --space-8 (0, 8, 16, 24, 32, 40, 48, 56 and 64px). Every
    margin, padding and gap is one of them. Borders, outlines and the sizes of
@@ -10,14 +10,22 @@
    --type-code (14/20). One weight, so hierarchy comes from size, colour and room:
    page title, section, body, label, caption.
 
+   Shape: corners come from the design system's radius scale (--radius-xs to
+   --radius-full) and raised things from its shadow scale (--shadow-sm to
+   --shadow-lg); nothing is square or cut.
+
    Colour: the five below, and no gradients. Each clears 4.5:1 for text wherever
    it meets another, except where noted:
-     ground  the page, panels, inputs and cards
-     raised  rules, the hovered or chosen row, buttons and menus' fill
+     ground  the page
+     raised  rules and the support panels' fill
      ink     text, icons and the focus ring
-     quiet   secondary text and the edge of every control (4.9:1 on raised)
-     signal  errors, the current page's mark and counts; ground is its text
-             (ink on signal is 2.4:1, so it is never used) */
+     quiet   secondary text (4.9:1 on raised)
+     signal  counts and figures that carry value; ground is its text
+             (ink on signal is 2.4:1, so it is never used)
+
+   Cards, panels, menus and fields sit on the design system's surface, a step off
+   the ground in both themes, and the chosen row, success, warning, error and
+   notes take the design system's tints and status colours. */
 
 /* RegentUI states one colour scheme per product, at a weight that would
    otherwise decide the document's for it, so the shell's own statement is made
@@ -66,13 +74,12 @@
 
 /* The shared pieces (buttons, fields, notices, addresses, Points, the account
    pages) read the design system's colour roles; on the product's pages, and on
-   the guided tour's card over any page, every role is one of the five. */
+   the guided tour's card over any page, the page and text roles are the five
+   above. Surfaces and statuses stay the design system's. */
 #app-shell,
 .legal-root,
 .tour {
   --color-bg: var(--ash-ground);
-  --color-surface: var(--ash-ground);
-  --color-surface-elevated: var(--ash-ground);
   --color-border: var(--ash-raised);
   --color-fg: var(--ash-ink);
   --color-fg-muted: var(--ash-quiet);
@@ -81,10 +88,6 @@
   --color-accent-secondary: var(--ash-signal);
   --color-fg-on-accent: var(--ash-ink);
   --color-primary-shade: var(--ash-raised);
-  --color-success: var(--ash-ink);
-  --color-info: var(--ash-ink);
-  --color-warning: var(--ash-signal);
-  --color-error: var(--ash-signal);
   --color-focus: var(--ash-ink);
   --color-link: var(--ash-ink);
   --brand-accent: var(--ash-signal);
@@ -94,12 +97,9 @@
   --support-band-ink: var(--ash-ground);
   --support-panel-surface: var(--ash-raised);
   --support-panel-ink: var(--ash-ink);
-  --rg-button-border-color: var(--ash-signal);
-  --rg-button-mark-color: var(--ash-signal);
-  --rg-shimmer-color: var(--ash-signal);
   /* The account pages (`.rg-utility`) set the roles above from their own palette. */
   --utility-bg: var(--ash-ground);
-  --utility-surface: var(--ash-ground);
+  --utility-surface: var(--color-surface);
   --utility-ink: var(--ash-ink);
   --utility-muted: var(--ash-quiet);
   --utility-rule: var(--ash-raised);

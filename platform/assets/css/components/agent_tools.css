@@ -1,23 +1,26 @@
-/* How many tools agents see (`AgentTools.button`), which opens their list. A
-   phone shows only the count. */
+/* How many tools agents see (`AgentTools.button`), which opens their list: a
+   quiet press among the bottom bar's words. A phone shows only the count. */
 .agent-tools-button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
   min-height: 2.75rem;
   padding: 0 var(--space-1);
-  border: 1px solid var(--ash-quiet);
-  border-radius: 0;
+  border: 0;
+  border-radius: var(--radius-md);
   background: transparent;
-  color: var(--ash-ink);
+  color: var(--color-fg);
   font: inherit;
   white-space: nowrap;
   cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .agent-tools-button:hover {
-    background: var(--ash-raised);
+    background: var(--color-surface-hover);
   }
 }
 

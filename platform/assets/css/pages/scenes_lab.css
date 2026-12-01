@@ -26,8 +26,11 @@
 .scenes-lab__card {
   --scenes-lab-inset: var(--space-4);
   min-width: 0;
-  border: 1px solid var(--color-border);
+  overflow: hidden;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 @media (max-width: 36rem) {
@@ -36,8 +39,10 @@
   }
 }
 
+/* The stage sits inside the card's edge, rounded a step less than the card. */
 .scenes-lab__card .splat-stage {
-  border-block-end: 1px solid var(--color-border);
+  margin: var(--scenes-lab-inset) var(--scenes-lab-inset) 0;
+  border-radius: var(--radius-md);
 }
 
 /* Under the stage: the title and Download GIF, then the number and kind with the
@@ -107,8 +112,9 @@
 .scenes-lab__tags li {
   display: inline-flex;
   gap: var(--space-1);
-  padding: 2px var(--space-2);
-  background: var(--color-bg);
+  padding: 2px .625rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
 }
@@ -122,7 +128,7 @@
 .scenes-lab__traits {
   --splat-traits-inset: var(--scenes-lab-inset);
   margin-inline: calc(-1 * var(--scenes-lab-inset));
-  border-block: 1px solid var(--color-border);
+  border-block: 1px solid var(--hairline);
 }
 
 .scenes-lab__traits summary {
@@ -134,6 +140,13 @@
   font-size: var(--type-label-size);
   list-style: none;
   cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scenes-lab__traits summary:hover {
+    background: var(--color-surface-hover);
+  }
 }
 
 .scenes-lab__traits summary::-webkit-details-marker {

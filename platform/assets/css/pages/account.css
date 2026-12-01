@@ -1,10 +1,10 @@
 @layer regents-product {
-/* Utility pages use open sections and readable headings; room, not rules,
-   keeps the sections apart. */
+/* Utility pages: rounded cards on the surface, readable headings and quiet
+   separators inside them. */
 
 .account-page {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-3);
   min-width: 0;
   max-width: 64rem;
 }
@@ -13,9 +13,11 @@
   display: grid;
   gap: var(--space-2);
   min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  padding: var(--space-3);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
 }
 
 .account-page h2 {
@@ -28,7 +30,7 @@
 }
 
 .account-details dt {
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
   font-family: var(--font-family-ui);
   font-size: var(--type-label-size);
   line-height: var(--type-label-line);
@@ -38,7 +40,7 @@
 .account-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: var(--space-6) var(--space-5);
+  gap: var(--space-3);
   align-items: start;
 }
 
@@ -48,7 +50,7 @@
   line-height: var(--type-headline-line);
 }
 
-/* Details: rules go between rows only. */
+/* Details: hairlines go between rows only. */
 
 .account-details dl {
   display: grid;
@@ -63,7 +65,7 @@
 
 .account-details dl > div + div {
   padding-block-start: var(--space-2);
-  border-block-start: 1px solid var(--ash-raised);
+  border-block-start: 1px solid var(--hairline);
 }
 
 .account-details dd {
@@ -93,9 +95,9 @@
 
 /* Verified connections */
 
+/* One row a provider, parted by hairlines inside the card. */
 .verified-connections__list {
   display: grid;
-  gap: var(--space-1);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -106,8 +108,11 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: var(--space-2);
-  border: 1px solid var(--ash-raised);
+  padding-block: var(--space-2);
+}
+
+.verified-connections__list li + li {
+  border-block-start: 1px solid var(--hairline);
 }
 
 .verified-connections__list li > div {
@@ -117,16 +122,18 @@
 
 /* Only the text cell is quiet; the row's button keeps the shared button's ink. */
 .verified-connections__list li > div span {
-  color: var(--ash-quiet);
+  color: var(--color-fg-muted);
 }
 
 .verified-connections__notice {
-  padding-inline-start: var(--space-1);
-  border-inline-start: 2px solid var(--ash-ink);
+  padding: 0.75rem var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-info-tint);
 }
 
 .verified-connections__notice--error {
-  border-inline-start-color: var(--ash-signal);
+  background: var(--color-error-tint);
+  color: var(--color-error);
 }
 
 @media (max-width: 30rem) {
@@ -191,11 +198,11 @@
 
 /* With no live connection the pairing box's agents and its new-code button are
    disabled (AshTemplateWeb.LiveConnection), and look it: quiet words on a
-   raised fill. Unlayered, like the shared pairing box it adjusts. */
+   sunken fill. Unlayered, like the shared pairing box it adjusts. */
 .rg-account__choices:disabled .rg-account__choice,
 .rg-account__renew:disabled {
-  background: var(--ash-raised);
-  color: var(--ash-quiet);
+  background: var(--color-surface-sunken);
+  color: var(--color-fg-muted);
   cursor: default;
   pointer-events: none;
 }

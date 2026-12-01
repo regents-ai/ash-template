@@ -21,7 +21,7 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
   ]
 
   # Each layer of the drawing, pulled apart so every one shows: where it lies
-  # on the plane below it, its size, its cut corners (top-left, top-right,
+  # on the plane below it, its size, its corner radii (top-left, top-right,
   # bottom-right, bottom-left), how high it sits and which corner carries its
   # name. The plane is seen from above at an angle, so x runs down to the right
   # and y down to the left.
@@ -31,7 +31,7 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
       label: "Ground",
       at: {0, 0},
       size: {300, 300},
-      cuts: {0, 0, 0, 0},
+      round: {0, 0, 0, 0},
       z: 0,
       name_at: :left
     },
@@ -40,7 +40,7 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
       label: "Sheet",
       at: {30, 30},
       size: {240, 240},
-      cuts: {16, 16, 16, 16},
+      round: {24, 24, 24, 24},
       z: 60,
       name_at: :left
     },
@@ -49,7 +49,7 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
       label: nil,
       at: {50, 50},
       size: {200, 56},
-      cuts: {0, 0, 0, 0},
+      round: {16, 16, 16, 16},
       z: 110,
       name_at: :left
     },
@@ -58,7 +58,7 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
       label: nil,
       at: {50, 122},
       size: {200, 56},
-      cuts: {0, 0, 0, 0},
+      round: {16, 16, 16, 16},
       z: 110,
       name_at: :left
     },
@@ -67,7 +67,7 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
       label: "Cards",
       at: {50, 194},
       size: {200, 56},
-      cuts: {0, 0, 0, 0},
+      round: {16, 16, 16, 16},
       z: 110,
       name_at: :left
     },
@@ -76,7 +76,7 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
       label: "Panel",
       at: {230, 20},
       size: {60, 260},
-      cuts: {0, 0, 0, 0},
+      round: {24, 0, 0, 24},
       z: 160,
       name_at: :right
     },
@@ -85,7 +85,7 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
       label: "Window",
       at: {80, 80},
       size: {140, 140},
-      cuts: {16, 0, 16, 0},
+      round: {24, 24, 24, 24},
       z: 210,
       name_at: :left
     },
@@ -94,7 +94,7 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
       label: "Tip",
       at: {110, 110},
       size: {80, 36},
-      cuts: {0, 0, 0, 0},
+      round: {10, 10, 10, 10},
       z: 255,
       name_at: :right
     }
@@ -119,20 +119,15 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
   def handle_event("window_closed", _params, socket),
     do: {:noreply, assign(socket, window_open?: false)}
 
-  # Corners of the layer's outline on its plane, cut where it is cut, then seen
-  # from above at an angle and lifted by its height. Its name sits beside its
-  # left corner or its right one.
-  defp draw(%{at: {x, y}, size: {w, d}, cuts: {tl, tr, br, bl}, z: z, name_at: side} = layer) do
-    outline = [
-      {tl, 0},
-      {w - tr, 0},
-      {w, tr},
-      {w, d - br},
-      {w - br, d},
-      {bl, d},
-      {0, d - bl},
-      {0, tl}
-    ]
+  # The layer's outline on its plane, each corner rounded by its radius, then
+  # seen from above at an angle and lifted by its height. Its name sits beside
+  # its left corner or its right one.
+  defp draw(%{at: {x, y}, size: {w, d}, round: {tl, tr, br, bl}, z: z, name_at: side} = layer) do
+    outline =
+      corner(tl, tl, tl, 180) ++
+        corner(w - tr, tr, tr, 270) ++
+        corner(w - br, d - br, br, 0) ++
+        corner(bl, d - bl, bl, 90)
 
     seen = Enum.map(outline, fn {px, py} -> lift(x + px, y + py, z) end)
 
@@ -146,6 +141,18 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
       points: Enum.map_join(seen, " ", fn {sx, sy} -> "#{sx},#{sy}" end),
       name: %{x: corner_x + away, y: corner_y + 5, anchor: anchor}
     })
+  end
+
+  # A quarter circle round its centre, a quarter turn on from `from` degrees
+  # (the plane's y runs down, so the turn goes clockwise); a square corner is
+  # its one point.
+  defp corner(cx, cy, 0, _from), do: [{cx, cy}]
+
+  defp corner(cx, cy, radius, from) do
+    for step <- 0..6 do
+      angle = (from + step * 15) * :math.pi() / 180
+      {cx + radius * :math.cos(angle), cy + radius * :math.sin(angle)}
+    end
   end
 
   defp lift(x, y, z), do: {round(300 + (x - y) * 0.866), round(200 + (x + y) * 0.5 - z)}
@@ -180,11 +187,6 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
             >
               {label}
             </.link>
-            <span
-              class="grammar-tabs__ink"
-              data-ink
-              aria-hidden="true"
-            ></span>
           </nav>
         </div>
 
@@ -414,7 +416,7 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
                   </tr>
                   <tr role="row">
                     <th role="rowheader">Sheet</th><td role="cell" data-label="Edge">
-                      Light, four cut corners
+                      Light, rounded
                     </td><td role="cell" data-label="Fill">Surface</td><td
                       role="cell"
                       data-label="Arrives"
@@ -424,7 +426,7 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
                   </tr>
                   <tr role="row">
                     <th role="rowheader">Card</th><td role="cell" data-label="Edge">
-                      A rule between rows
+                      Light, rounded
                     </td><td role="cell" data-label="Fill">Surface</td><td
                       role="cell"
                       data-label="Arrives"
@@ -444,7 +446,7 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
                   </tr>
                   <tr role="row">
                     <th role="rowheader">Window</th><td role="cell" data-label="Edge">
-                      Firmer, two cut corners
+                      Firmer, most rounded
                     </td><td role="cell" data-label="Fill">Surface, over a shade</td><td
                       role="cell"
                       data-label="Arrives"

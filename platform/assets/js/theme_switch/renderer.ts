@@ -26,7 +26,7 @@ export type SwitchPicture = {
   height: number
   /** The track's box. */
   track: {x: number; y: number; width: number; height: number}
-  /** The glass lens's side. */
+  /** The round glass lens's diameter. */
   lens: number
   /** The blocks' grid, so many cells a side. */
   grid: number

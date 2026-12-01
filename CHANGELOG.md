@@ -13789,3 +13789,33 @@ For the template chief to release. No migration. No new package.
   no longer described.
 - Words only. This repository still pins the earlier design system; taking the new one
   is its own change.
+
+## 2026-12-01 — Rounded look
+
+- Moved `regent_ui` to design-system `c6156438`, four style-only commits after `86407cfe`:
+  rounded corners, soft shadows and tints in place of cut corners, the page frame without
+  rules, discussion labels as tinted pills, and one focus ring on a field in a sheet. No
+  component, attribute or class changed. `platform/mix.lock` moved for `regent_ui` alone.
+- Converted every site style, script and component off the names that library deleted
+  (bare `--radius`, the `--rg-cut-*` family, the button corner marks, the dialog cut,
+  `--rg-rule-width`, `--rg-shimmer-color`): none is left under `platform/`, and the
+  design system's style check is clean.
+- Surfaces and statuses come from the library again. `platform/assets/css/tokens/root.css`
+  no longer maps `--color-surface`, `--color-surface-elevated`, `--color-success`,
+  `--color-info`, `--color-warning` and `--color-error` onto the five `--ash-*` colours, so
+  a card sits on a surface a step off the page and a status has its own colour and tint.
+- Pages keep a gutter, cards are padded with a hairline and a soft shadow, the chosen tab
+  or filter is a tinted pill, a field shows one focus ring, hover applies only with a
+  mouse, and a press scales. A view has one filled button: the header's Sign in and the
+  account chip are secondary, as are Start room, the Privy showcase's second Connect
+  wallet and each row's Connect on `/account/connections`, where Disconnect is quiet.
+- The guided tour's spotlight, the theme switch's knob, the value cards' light and the
+  layers picture on `/showcase/grammar/layers` draw rounded shapes.
+- Removed with their last use: the showcase's shimmer colour control (markup, script,
+  styles and its sentence in `platform/docs/showcase.md`), the home page's token menu and
+  cut-ring styles, `.polls-new`, `.siwa-card`, the icons lab's corner-mark gradients, the
+  buttons lab's dark-mode mark rules and the grammar page's separate underline under its
+  tabs.
+- Left as they are: the shared library's own tabs and segmented control (an underline and
+  a filled segment, drawn by `regent_ui`), and the motion lab's Views demonstration, whose
+  travelling underline is the motion it shows.

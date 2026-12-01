@@ -173,7 +173,11 @@ defmodule AshTemplateWeb.PollsLive do
           <Primitives.notice :if={@polls.state in [:error, :stale]} tone="error">
             The polls couldn’t be loaded. Refresh the page to try again.
           </Primitives.notice>
-          <.link patch={~p"/polls"} class="polls-new" aria-current={is_nil(@poll_id) && "page"}>
+          <.link
+            patch={~p"/polls"}
+            class="shell-sidebar__new"
+            aria-current={is_nil(@poll_id) && "page"}
+          >
             Start a poll
           </.link>
           <ul
@@ -360,7 +364,7 @@ defmodule AshTemplateWeb.PollsLive do
             :for={%{choice: choice, votes: votes} <- @poll.value.totals}
             class="polls-count"
             data-mine={to_string(choice == @poll.value.my_choice)}
-            style={"--share: #{share(votes, @poll.value.votes_cast)}%"}
+            style={"--share: #{share(votes, @poll.value.votes_cast)}"}
           >
             <span class="polls-count__choice">{choice}</span>
             <span class="polls-count__votes"><.votes count={votes} /></span>

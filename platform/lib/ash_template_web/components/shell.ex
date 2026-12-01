@@ -472,6 +472,7 @@ defmodule AshTemplateWeb.Components.Shell do
       <Regent.Primitives.button
         :if={@account_control.kind == :sign_in}
         type="button"
+        variant="secondary"
         data-account-target="sign-in"
         disabled={!@enabled}
       >
@@ -481,6 +482,7 @@ defmodule AshTemplateWeb.Components.Shell do
         :if={@menu and @account_control.kind in [:signed_in, :preview]}
         id="account-chip"
         class="account-chip"
+        variant="secondary"
         arrow={false}
         popovertarget="account-menu"
       >
@@ -664,10 +666,11 @@ defmodule AshTemplateWeb.Components.Shell do
   right. A press, Enter or Space turns it, and the knob can be dragged; it
   settles on the nearer side when let go.
 
-  The server draws a still face: a flat square track and knob with the moon or
-  the sun, each a picture of tiny square blocks, placed for the theme showing. Once
-  the browser has drawn a first frame of the glass knob, with the same blocks
-  behind it and its light, on the canvas inside (`assets/js/hooks/theme_switch.ts`,
+  The server draws a still face: a flat pill track and round knob with the moon
+  or the sun, each a picture of tiny square blocks, placed for the theme showing.
+  Once the browser has drawn a first frame of the round glass knob, with the
+  same blocks behind it and its light, on the canvas inside
+  (`assets/js/hooks/theme_switch.ts`,
   `assets/js/theme_switch/`), that picture takes over. Without WebGPU, with Less
   motion on or in forced colours the still face stays, and it is a whole working
   switch on its own.
