@@ -13850,3 +13850,20 @@ For the template chief to release. No migration. No new package.
   (`platform/assets/js/site_buttons_lab.ts`); with a mouse nothing changes.
 - Found by Chainagent's browser walk, which still runs the lab's check; the template
   deleted its own with its tests. `make check` exit 0.
+
+## 2026-12-01 — Released v322: Buttons lab on a phone
+
+- v322 on template.regents.sh, live at 04:29Z, carries two commits after v321
+  (`bb4a0c36`): the buttons lab's frozen "Hover" on a phone (`a3f56e82`) and the v321
+  release record (`fad221c3`). No migration; no pin moved.
+- Rollback: v321 (`bb4a0c36`) image, `registry.fly.io/template-regents-sh:bb4a0c3`;
+  nothing to undo.
+- `make check` exit 0 on the tree that became `a3f56e82`. Live, signed out, after the
+  switch: `/capabilities.json` names `a3f56e82`; on a touch phone at 390 wide in light and
+  dark the lab's frozen "Hover" differs from the button at rest (its arrow sits 3px along
+  and its fill is the hover shade); `/`, `/animations/buttons`, `/showcase/grammar`,
+  `/polls` and `/changelog` at 1280 and 390 wide in light and dark, 20 pictures, every
+  page answers, none scrolls sideways and none writes a console error.
+- Released from a clean checkout of main under
+  `/Users/sean/Documents/regent/worktrees/ash-template/`, as v321 was.
+- Not exercised: signed-in pages, Safari, Firefox, a real phone.
