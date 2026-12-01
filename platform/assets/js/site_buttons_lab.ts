@@ -37,6 +37,9 @@ const applyBrands = (root: HTMLElement) => {
 
 // Each state a frozen specimen holds still, and the mark the specimen wears instead.
 const STATES = [[":hover", '[data-show="hover"]'], [":focus-visible", '[data-show="focus"]']] as const
+// The shared button answers a hover only where there is a mouse. A frozen specimen holds
+// its state on a phone too, so its copy of the rule drops that condition.
+const MOUSE_ONLY = /\(hover:\s*hover\)/
 
 /** A selector list's own selectors: split at its commas, not those inside `:is(…)` or `[…]`. */
 const splitSelectors = (list: string) => {
@@ -65,7 +68,7 @@ const mirrorStates = (): CSSStyleSheet => {
           .map(selector => STATES.reduce((shown, [state, show]) => shown.replaceAll(state, show), selector))
         if (held.length > 0) mirrored.push(wrap(`${held.join(", ")} { ${rule.style.cssText} }`))
       } else if (rule instanceof CSSMediaRule) {
-        walk(rule.cssRules, css => wrap(`@media ${rule.conditionText} { ${css} }`))
+        walk(rule.cssRules, MOUSE_ONLY.test(rule.conditionText) ? wrap : css => wrap(`@media ${rule.conditionText} { ${css} }`))
       } else if (rule instanceof CSSLayerBlockRule) {
         walk(rule.cssRules, css => wrap(`@layer ${rule.name} { ${css} }`))
       } else if (rule instanceof CSSSupportsRule) {

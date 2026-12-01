@@ -13840,3 +13840,13 @@ For the template chief to release. No migration. No new package.
   sessions' untracked `.claude/worktrees/` folder, and `scripts/deploy.sh` refuses a tree
   with any change.
 - Not exercised: signed-in pages, Safari, Firefox, a real phone.
+
+## 2026-12-01 — Buttons lab: Hover on a phone
+
+- The buttons lab (`/animations/buttons`) freezes its "Hover" specimen by repeating the
+  shared button's own hover rules. Since design-system `c6156438` those rules apply only
+  where there is a mouse, and the copy kept that condition, so on a phone the frozen
+  "Hover" looked the same as the button at rest. The copy now drops the condition
+  (`platform/assets/js/site_buttons_lab.ts`); with a mouse nothing changes.
+- Found by Chainagent's browser walk, which still runs the lab's check; the template
+  deleted its own with its tests. `make check` exit 0.
