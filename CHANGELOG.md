@@ -13893,3 +13893,23 @@ For the template chief to release. No migration. No new package.
 - The showcase's Typography panel and `skills/ash-frontend/references/ui-review.md` name
   the two faces. `platform/assets/css/scene_page.css` names a plain sans for the scene
   frame, which loads none of the site's fonts.
+
+## 2026-12-01 — Released v323: Sans interface, serif headings
+
+- v323 on template.regents.sh, live at 05:17Z, carries two commits after v322
+  (`a3f56e82`): the typeface move (`e85e1480`) and the v322 release record (`a78970d2`).
+  No migration. The `regent_ui` pin moved to design-system `2005cf81`.
+- Rollback: v322 (`a3f56e82`) image, `registry.fly.io/template-regents-sh:a3f56e8`;
+  nothing to undo.
+- `make check` exit 0 on the tree that became `e85e1480`. On a local copy, signed out, 68
+  pages at 1280 and 390 wide in light and dark, 272 pictures, none scrolls sideways.
+- Live, signed out, after the switch: `/capabilities.json` names `e85e1480`; the three
+  font files under `/fonts/regent-ui/` answer; `/`, `/showcase/grammar`, `/polls`,
+  `/rooms/general`, `/account`, `/app`, `/animations/value`, `/animations/buttons` and
+  `/changelog` at 1280 and 390 wide in light and dark, 36 pictures, every page answers,
+  none scrolls sideways and none writes a console error. Every text element on those nine
+  pages was read for its face: interface text is Geist Sans, headings and titles Geist
+  Serif, code Geist Mono, no weight outside 400, 500 and 600.
+- Released from a clean checkout of main under
+  `/Users/sean/Documents/regent/worktrees/ash-template/`, as v322 was.
+- Not exercised: signed-in pages, Safari, Firefox, a real phone.
