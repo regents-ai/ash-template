@@ -7,6 +7,8 @@ Changes to Ash Template, newest first.
 - **Look.** Rounded corners, soft shadows and padded cards on every page, in place of
   the cut corners. The tab or filter you chose is a tinted pill, a box you type in shows
   one ring, and each view has one main button.
+- **Type.** Buttons, menus, forms, tables and figures are set in Geist Sans. Headings
+  and titles keep Geist Serif.
 
 ## 22 November 2026
 

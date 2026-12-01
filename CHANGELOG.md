@@ -13867,3 +13867,29 @@ For the template chief to release. No migration. No new package.
 - Released from a clean checkout of main under
   `/Users/sean/Documents/regent/worktrees/ash-template/`, as v321 was.
 - Not exercised: signed-in pages, Safari, Firefox, a real phone.
+
+## 2026-12-01 — Sans interface, serif headings
+
+- Moved `regent_ui` to design-system `2005cf81`, three commits after `c6156438`: Geist
+  Sans for interface text, forms, tables and figures, with Geist Serif kept for headings
+  (Sean, 1 Dec, "2b Sans interface"), and a disclosure's title and an empty list's line as
+  interface text. `platform/mix.lock` moved for `regent_ui` alone. `mix regent_ui.assets`
+  copies two new font files, `Geist-Variable.woff2` and `Geist-Italic-Variable.woff2`.
+- Site styles follow the library's contract. Text that carried the title face but is not
+  a heading takes the interface face: the figure, stamp and numbered badge on
+  `/animations`, the Harbour's island links and the figure on the sign-in reference page.
+  The account page's section headings and the pairing dialog's heading take the title
+  face.
+- A heading that reads as a label (the capital line above a group, a part's name in a lab,
+  the line above a figure) takes the interface face through one rule outside the layers in
+  `platform/assets/css/app.css`: the library sets every heading's face outside the layers,
+  so a rule inside `regents-product` cannot change it. The duplicate heading block in the
+  same file is removed.
+- Weights come from the library: the site's own `font-weight` on `strong`, `b` and `th`
+  is removed, so they take the library's semibold and medium. Capital labels use
+  `--tracking-microlabel` in place of hand-written spacing.
+- Kept in Geist Serif on purpose: page, section, card and tile titles, the wordmarks and
+  the large display lines.
+- The showcase's Typography panel and `skills/ash-frontend/references/ui-review.md` name
+  the two faces. `platform/assets/css/scene_page.css` names a plain sans for the scene
+  frame, which loads none of the site's fonts.

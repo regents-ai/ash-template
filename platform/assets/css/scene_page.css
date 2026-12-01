@@ -15,6 +15,7 @@
    site's sandboxed frame the page has no origin, and the site's fonts answer only its
    own pages. */
 :root {
+  --font-family-sans: sans-serif;
   --font-family-serif: serif;
   --font-family-mono: monospace;
 }

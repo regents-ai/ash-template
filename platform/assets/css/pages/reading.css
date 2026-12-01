@@ -64,7 +64,6 @@
 
 .reading__prose strong {
   color: var(--color-fg);
-  font-weight: 400;
 }
 
 .reading__prose code {

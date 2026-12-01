@@ -22,7 +22,7 @@
 
 .account-page h2 {
   margin: 0;
-  font-family: var(--font-family-ui);
+  font-family: var(--font-family-title);
 }
 
 .account-page p {
@@ -183,7 +183,7 @@
 .shell-pairing-dialog h2 {
   margin: 0 0 var(--space-2);
   padding-inline-end: var(--space-6);
-  font-family: var(--font-family-ui);
+  font-family: var(--font-family-title);
   font-size: var(--type-headline-size);
   line-height: var(--type-headline-line);
 }

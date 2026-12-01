@@ -2,7 +2,7 @@
    site's own colours. Page layout lives in the product layer. */
 @layer regents-product {
 .sb { display: grid; gap: 3rem; min-width: 0; }
-.sb-index { color: var(--color-fg-muted); font: .6875rem/1.4 var(--font-family-ui); letter-spacing: .06em; text-transform: uppercase; }
+.sb-index { color: var(--color-fg-muted); font: .6875rem/1.4 var(--font-family-ui); letter-spacing: var(--tracking-microlabel); text-transform: uppercase; }
 .sb-notes { max-width: 52rem; padding-top: 1.5rem; border-top: 1px solid var(--hairline); color: var(--color-fg-muted); font-size: .875rem; }
 .sb-notes strong { color: var(--color-fg); }
 
@@ -18,7 +18,7 @@
 .sb-site-head { display: grid; gap: .5rem; }
 .sb-site-head h3 { font-size: 1.375rem; line-height: 1.2; }
 .sb-site-head p, .sb-col h4 { color: var(--color-fg-muted); font-size: .875rem; }
-.sb-col h4 { font: .6875rem/1.4 var(--font-family-ui); letter-spacing: .06em; text-transform: uppercase; }
+.sb-col h4 { font: .6875rem/1.4 var(--font-family-ui); letter-spacing: var(--tracking-microlabel); text-transform: uppercase; }
 .sb-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
 .sb-col { display: grid; align-content: start; gap: .75rem; min-width: 0; }
 
@@ -45,14 +45,14 @@
 .sb-context--form .sb-button { width: 100%; }
 .sb-context--panel p { color: var(--rg-panel-ink); font-family: var(--font-family-ui); }
 .sb-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
-.sb-panel-label { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; }
+.sb-panel-label { font-size: .75rem; letter-spacing: var(--tracking-microlabel); text-transform: uppercase; }
 .sb-context--header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
 .sb-preview-post { color: var(--color-fg) !important; font-size: 1rem !important; }
 .sb-context--preview .sb-button { justify-self: start; }
 
 .sb-specs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); gap: .5rem; margin: 0; padding: 0; list-style: none; }
 .sb-specs > li { display: grid; align-content: start; gap: .625rem; min-width: 0; padding: .875rem; border: 1px solid var(--hairline); border-radius: var(--radius-md); background: var(--color-surface); }
-.sb-spec-name { color: var(--color-fg-muted); font: .6875rem/1.4 var(--font-family-ui); letter-spacing: .06em; text-transform: uppercase; }
+.sb-spec-name { color: var(--color-fg-muted); font: .6875rem/1.4 var(--font-family-ui); letter-spacing: var(--tracking-microlabel); text-transform: uppercase; }
 .sb-spec-body { display: grid; justify-items: start; gap: .375rem; min-width: 0; }
 .sb-site:is([data-site="regents"], [data-site="autolaunch"]) .sb-spec-body { justify-items: stretch; }
 .sb-reason, .sb-spec-note { font-size: .8125rem; overflow-wrap: anywhere; }

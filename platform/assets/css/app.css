@@ -104,16 +104,21 @@ a {
   color: currentColor;
 }
 
-/* Every title consumes the canonical upright Pixel Square face. */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-family-title);
-  font-weight: 400;
-  font-synthesis: none;
+/* The shared base sets every heading in the title face, outside the layers. A heading
+   that reads as a label, not a title (the line above a figure, a group's name, a
+   capital kicker), takes the interface face, and says so outside the layers too. */
+:is(
+  .rl-overline,
+  .sb-col h4,
+  .particle-lab__group h3,
+  .parts-lab__part h2,
+  .ask-block__label,
+  .icons-lab__title,
+  .splats-lab__title,
+  .value-lab__title,
+  .value-card__label
+) {
+  font-family: var(--font-family-ui);
 }
 
 /* Native controls; actual application actions use Regent.Primitives. In the

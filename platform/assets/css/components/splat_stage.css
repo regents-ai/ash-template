@@ -163,7 +163,6 @@
 
 .splat-rarity b {
   color: var(--color-fg);
-  font-weight: inherit;
 }
 
 /* Every trait, one to a row. The table scrolls in its own box when it is wider than
@@ -213,7 +212,6 @@
 
 .splat-traits th {
   color: var(--color-fg-muted);
-  font-weight: 400;
 }
 
 .splat-traits :is(th, td):first-child {

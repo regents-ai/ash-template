@@ -58,7 +58,7 @@
 
   .kf-eyebrow {
     color: var(--color-fg-muted); font-size: .8125rem;
-    letter-spacing: .14em; text-transform: uppercase;
+    letter-spacing: var(--tracking-microlabel); text-transform: uppercase;
   }
 
   /* The hero. Wide: the headline and the instruction in the left half, the

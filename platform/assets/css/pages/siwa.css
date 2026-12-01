@@ -321,7 +321,7 @@
 }
 
 .siwa-stat__value {
-  font-family: var(--font-family-title);
+  font-family: var(--font-family-ui);
   font-size: var(--type-headline-size);
   line-height: var(--type-headline-line);
   overflow-wrap: anywhere;

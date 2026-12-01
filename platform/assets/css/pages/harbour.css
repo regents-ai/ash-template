@@ -121,7 +121,7 @@
 }
 
 .harbour__isle strong {
-  font: 400 1.05rem/1.1 var(--font-family-title);
+  font: var(--font-weight-regular) 1.05rem/1.1 var(--font-family-title);
 }
 
 .harbour__isle span {
@@ -204,7 +204,7 @@
 
 .harbour__islands a {
   color: var(--color-fg);
-  font: 400 1.1rem/1.1 var(--font-family-title);
+  font: 1.1rem/1.1 var(--font-family-ui);
 }
 
 .harbour__crew {

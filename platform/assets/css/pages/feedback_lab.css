@@ -20,7 +20,7 @@
 .flair-study--chat { grid-column: 1 / -1; }
 .flair-study header { display: grid; gap: .75rem; }
 .flair h3 { font-size: 1.375rem; line-height: 1.2; text-wrap: balance; }
-.flair-index { color: var(--color-fg-muted); font: .6875rem/1.4 var(--font-family-ui); letter-spacing: .06em; text-transform: uppercase; }
+.flair-index { color: var(--color-fg-muted); font: .6875rem/1.4 var(--font-family-ui); letter-spacing: var(--tracking-microlabel); text-transform: uppercase; }
 .flair-study > p:not(.flair-receipt), .flair-material-head > p, .flair-edge-content > p:not(.flair-state-label) { color: var(--color-fg-muted); }
 .flair .flair-spec { margin-top: auto; padding-top: 1rem; font: .6875rem/1.6 var(--font-family-ui); color: var(--color-fg-muted); }
 .flair-touch { display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; padding-block: 1.5rem; }
