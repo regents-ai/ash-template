@@ -13819,3 +13819,24 @@ For the template chief to release. No migration. No new package.
 - Left as they are: the shared library's own tabs and segmented control (an underline and
   a filled segment, drawn by `regent_ui`), and the motion lab's Views demonstration, whose
   travelling underline is the motion it shows.
+
+## 2026-12-01 — Released v321: Rounded look
+
+- v321 on template.regents.sh, live at 03:12Z, carries seven commits after v320
+  (`7590ae44`): the rounded look above (`bb4a0c36`), the frontend skill's rounded-look text
+  (`9e3d6600`), mdex 0.15.0 with its two record commits (`7c63c637`, `4952f897`,
+  `ef958fe2`), and the two concurrency hardening passes over rooms, direct messages, polls,
+  notes and chat (`95e200fa`, `938b2c7a`). No migration; no Points setting changed; the
+  library pin moved to design-system `c6156438`.
+- Rollback: v320 (`7590ae44`) image, `registry.fly.io/template-regents-sh:7590ae4`; nothing
+  to undo.
+- `make check` exit 0 on the tree that became `bb4a0c36`. Before the release, on a local
+  copy, signed out: all 68 pages at 1280 and 390 wide in light and dark, 272 pictures, none
+  scrolling sideways. Live, signed out, after the switch: `/capabilities.json` names
+  `bb4a0c36`; 16 pages at both widths and themes, 64 pictures, every page answers, none
+  scrolls sideways and none writes a console error.
+- Released from a clean checkout of main under
+  `/Users/sean/Documents/regent/worktrees/ash-template/`: this checkout holds other
+  sessions' untracked `.claude/worktrees/` folder, and `scripts/deploy.sh` refuses a tree
+  with any change.
+- Not exercised: signed-in pages, Safari, Firefox, a real phone.
