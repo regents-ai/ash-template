@@ -13913,3 +13913,15 @@ For the template chief to release. No migration. No new package.
 - Released from a clean checkout of main under
   `/Users/sean/Documents/regent/worktrees/ash-template/`, as v322 was.
 - Not exercised: signed-in pages, Safari, Firefox, a real phone.
+
+## 2026-12-01 — v323: clipped text read after the release
+
+- Sans letters are wider than the serif's, and a page that does not scroll sideways can
+  still clip text inside a small box. After v323 went out, every box whose content is
+  larger than the box was listed on a local copy of `0e709a0e`, signed out, on 68 pages at
+  1280 and 390 wide, in the shipped type and again with the serif switched back in the
+  page. Three differ beyond a pixel or two, none a visible fault: the showcase's two-line
+  card description cuts one line sooner by design, a row in the local-only wallet lab is
+  8px taller than its label, and the buttons lab's stacked label reaches 3px past its
+  line. The side rail's hover labels are 3px wider on every page that has the rail.
+- No file changed; live stays v323 (`e85e1480`).
