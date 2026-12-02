@@ -18,7 +18,7 @@ Regents Labs' own products now run in the unified [`regents.sh`](https://regents
   - **WebMCP** browser tools (`navigator.modelContext`) and live tool catalog (`/capabilities.json`).
   - **SIWA (Sign-In With Agent)** cryptographic HTTP signatures (RFC 9421), pairing codes, and Hello Cards.
   - **Discovery & Markdown negotiation:** `/llms.txt`, `/openapi.json`, `/api-contract.openapiv3.yaml`, `Accept: text/markdown` on public pages, and **Agent Skills Discovery v0.2.0** (`/.well-known/agent-skills/index.json`).
-- **Design system, Motion & WebGPU:** Shared `regent_ui` component kit (`/showcase`), Anime.js v4 LiveView motion hooks (`/animations`), and WebGPU / Gaussian splat islands (`/animations/splats`).
+- **Design system, Motion & WebGPU:** Shared `regent_ui` component kit (`/showcase`), Anime.js 5 LiveView motion hooks (`/animations`), and WebGPU / Gaussian splat islands (`/animations/splats`).
 - **Optional Web3 & Payments:** Privy wallet sign-in, ENS resolution, Base / Ethereum chain reads, and x402 USDC payment verification.
 - **16 Reusable Engineering Skills (`skills/`):** Curated AI coding skills covering Ash domains, LiveView, Postgres concurrency, security, WebMCP, Anime.js, WebGPU islands, and Gaussian splat scenes.
 

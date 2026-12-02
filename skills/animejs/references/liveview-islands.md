@@ -2,6 +2,9 @@
 
 How Anime.js runs inside a Phoenix LiveView hook in Regent's Ash apps. Everything marked
 **(lab)** was reproduced in a browser against phoenix_live_view 1.2.11 and animejs 4.5.0.
+On 2 Dec 2026 the template's lab pages were played again on animejs 5.0.0 and
+phoenix_live_view 1.2.14 and compared with 4.5.0 frame by frame: the kit moves the same,
+apart from the changes in [moving-to-5.md](moving-to-5.md).
 
 ## Ownership
 
@@ -24,15 +27,13 @@ How Anime.js runs inside a Phoenix LiveView hook in Regent's Ash apps. Everythin
 
 | App | Hooks | Language | animejs |
 | --- | --- | --- | --- |
-| regents, keyfleet, the template | `platform/assets/js/hooks/*.ts`, named export, listed in `app.ts` `hooks` | TS, strict, `skipLibCheck` | pinned `4.5.0` in `platform/package.json` |
-| autolaunch | `platform/assets/js/hooks/*.ts` | TS | not installed |
-| patchbay | `platform/assets/js/hooks/motion/*.js` | JS; no TS gate | pinned `4.5.0` in `platform/assets/package.json` |
-| techtree | `app.js` / `assets/js/hooks/*.js` | JS; no TS gate | not installed |
+| the template, chainagent | `platform/assets/js/hooks/*.ts`, the kit in `hooks/motion/`, named export, listed in `app.ts` `hooks` | TS, strict, `skipLibCheck` | pinned `5.0.0` in `platform/package.json` |
+| regents, keyfleet, autolaunch | the same | the same | pinned `4.5.0` in `platform/package.json`; moves to 5.0.0 |
+| patchbay, techtree | the same | the same | pinned `4.5.0` in `platform/assets/package.json`; moves to 5.0.0 |
 
-- Adding the dependency: exact pin `"animejs": "4.5.0"` in the app's `package.json`
-  (`platform/` for autolaunch, `platform/assets/` for techtree), install with
-  `npm`, commit the lockfile. Adding TypeScript islands to techtree or patchbay changes
-  their pipeline; ask first.
+- The pin is exact, `"animejs": "5.0.0"`, in the app's `package.json` (`platform/`, or
+  `platform/assets/` for patchbay and techtree); install with `npm` and commit the lockfile.
+  A site on 4.5.0 moves with [moving to 5](moving-to-5.md).
 - Import named functions from `"animejs"`; the esbuild `--bundle` build tree-shakes them.
   Keep `app.js` at or under 175 KiB gzip.
 - Type the hook's `this` the house way (see `hooks/infinite_scroll.ts`): a local type with
@@ -285,9 +286,8 @@ destroyed(this: QueueHook) { this.layout?.revert() },
 ```
 
 Reorders glide, inserted items fade in (`enterFrom`), and neighbours of a removed item slide
-over. An entrance is opacity only (`enterFrom: {opacity: 0}`): a translate or scale in
-`enterFrom` leaves `translate: none` written on the item once it settles (lab, Patchbay).
-A sideways row that gets new items at its start must not use `scroll-snap`: the browser
+over. The kit's entrance is opacity only (`enterFrom: {opacity: 0}`): a new item appears
+where it lands. A sideways row that gets new items at its start must not use `scroll-snap`: the browser
 keeps the old snapped item in view and the new one lands out of view (Patchbay).
 
 The removed item itself disappears immediately: LiveView deletes the node before

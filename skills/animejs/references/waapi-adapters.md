@@ -1,6 +1,6 @@
-# Anime.js v4: `waapi.animate()` and adapters (Three.js + custom)
+# Anime.js 5: `waapi.animate()` and adapters (Three.js + custom)
 
-Reference for the two ways Anime.js 4.5.0 reaches beyond its own requestAnimationFrame engine. `waapi.animate()` hands DOM animations to the browser's Web Animations API (small, can run on the compositor, DOM-only, fewer controls). Adapters teach the JS engine (`animate()`, `createTimeline()`, `utils.set()`, `utils.get()`) to drive objects that have no plain numeric properties, with a built-in Three.js adapter and a public API for writing your own. Facts below were checked against `dist/modules/**/*.d.ts` and the shipped JS of 4.5.0; behaviour marked "verified" was exercised in Chrome 152 or Node with three r180.
+Reference for the two ways Anime.js 5.0.0 reaches beyond its own requestAnimationFrame engine. `waapi.animate()` hands DOM animations to the browser's Web Animations API (small, can run on the compositor, DOM-only, fewer controls). Adapters teach the JS engine (`animate()`, `createTimeline()`, `utils.set()`, `utils.get()`) to drive objects that have no plain numeric properties, with a built-in Three.js adapter and a public API for writing your own. Facts below were checked against `dist/modules/**/*.d.ts` and the shipped JS of 5.0.0; behaviour marked "verified" was exercised against 4.5.0 in Chrome 152 or Node with three r180; recheck it on 5.0.0 when it matters.
 
 ## Import map
 
@@ -146,11 +146,11 @@ JS-only (docs "JS" badge; not available to `waapi.animate()`): JavaScript object
 | `iterations` (`.../iterations`) | `loop` | `iterations: 1` = `loop: 0`; `3` = `2`; `Infinity` = `Infinity`/`true`. Accepts `Number` 0..Infinity or `Boolean` |
 | `direction` (`.../direction`) | `reversed` + `alternate` | `'normal'` = neither; `'reverse'` = `reversed`; `'alternate'` = `alternate`; `'alternate-reverse'` = both. Docs call the first value `'forward'`; the runtime emits `'normal'` |
 | `easing` (`.../easing`) | `ease` | Accepts Anime.js ease names/functions plus native CSS easing strings; default `'out(2)'` not `'linear'` |
-| `finished` (`.../finished`) | `then(callback?)` | Returns a `Promise` that settles on completion; callback gets the animation |
+| `finished` (`.../finished`) | `then(callback?)` | Returns a `Promise` that settles on completion with the callback's result; callback gets the animation |
 | per-element `.animate()` calls | one call for many targets | Each target/property becomes its own native `Animation` in `animation.animations` |
 | `fill` | always `'both'` internally | Final state kept by committing inline styles on finish (or by `persist`) |
 
-`then()` details (verified): the callback receives the animation with `then` temporarily set to `null`; the promise resolves to `undefined`, so `await anim.then()` gives nothing back. Types: the callback parameter is `this & { then: null }`, which TypeScript collapses to `never`; use the captured variable:
+`then()` details (5.0.0 source, shared with `Timer`): the promise resolves to what the callback returns, waits when that is a promise or another animation, and rejects when the callback throws. With no callback it resolves to the animation itself. The callback receives the animation typed `Omit<this, 'then'>`. It never settles after `cancel()`.
 
 ```ts
 const fade = waapi.animate(el, { opacity: 0, duration: 200 });
@@ -165,7 +165,7 @@ fade.revert();
 | `targets` | `DOMTarget[]` | Resolved elements |
 | `animations` | `Animation[]` | Native animations, one per target and property; emptied by `cancel()` |
 | `controlAnimation` | `Animation` | The longest native animation, used for `currentTime` |
-| `duration` | `number` | Longest `delay + duration * iterations`; `Infinity` when looping forever |
+| `duration` | `number` (read-only) | Longest `delay + duration * iterations`, in the time unit; `Infinity` when looping forever. Assigning throws a `TypeError` |
 | `currentTime` | `number` (get/set) | Time in ms; setting seeks every native animation |
 | `progress` | `number` (get/set) | `currentTime / duration`, 0..1 |
 | `speed` | `number` (get/set) | Playback rate of every native animation |
@@ -188,7 +188,7 @@ fade.revert();
 | `revert()` | `this` | `cancel()` then restore the inline styles captured at creation |
 | `commitStyles()` | `this` | Types only: write current animated values to inline style |
 | `forEach(cb \| methodName)` | `this` | Types only: run a callback, or call a named method, on every native `Animation` |
-| `then(callback?)` | `Promise` | See above |
+| `then(callback?)` | `Promise<Awaited<T>>` | See above |
 
 Timeline and scroll integration: `createTimeline().sync(waapiAnim, position?)` drives a WAAPI animation from a timeline (`timeline/timeline-methods/sync`); `autoplay: onScroll(...)` links it to scroll.
 
@@ -234,7 +234,7 @@ Since 4.5.0. An adapter maps property names to a getter and a setter on some obj
 | --- | --- | --- |
 | `name` | `string` | Property name used in animation params |
 | `getter` | `(t: any) => any` | Current value (number or a string such as a CSS color); used for implicit `from`, `utils.get`, and revert |
-| `setter` | `(target: any, value: number, tween: any) => void` | Receives the interpolated number. For color and complex (multi-number string) tweens `value` is `undefined`; read `tween._numbers` (colors: `[r, g, b, a]` with rgb 0–255) |
+| `setter` | `(target: any, value: number, tween: Tween) => void` | Receives the interpolated number. For color and complex (multi-number string) tweens `value` is `undefined`; read `tween._numbers` (colors: `[r, g, b, a]` with rgb 0–255) |
 | `gate` (opt) | `(t: any) => boolean` | Restrict this name to a subset of the detected targets |
 
 `TargetAdapterEntry = { get, set, gate? }` is what resolvers return.
@@ -311,7 +311,7 @@ CSS variables on non-DOM targets resolve against `document.documentElement`, and
 
 | Name | Maps to | Notes |
 | --- | --- | --- |
-| `opacity` | `material.opacity`; every entry of an array material | Sets `visible = false` at 0. Needs `material.transparent = true` to show. Not on lights. Objects without a material store it privately |
+| `opacity` | `material.opacity`; every entry of an array material | Hides the object at 0 (see the visibility toggle). Needs `material.transparent = true` to show. Not on lights. Objects without a material store it privately |
 | `color` | `material.color` (on lights: `light.color`) | Any color value |
 
 Other built-in mappings:
@@ -339,7 +339,7 @@ Other built-in mappings:
 - `skewX`: shear of y by x, `tan(skewX)`. `skewY`: shear of x by y. `skewZ`: shear of z by x. Applied after position/rotation/scale, skipped when 0.
 - `transformOrigin*` moves the pivot used by rotation and skew, like the CSS property, in the geometry's units. `transformOrigin` takes a 3-token `'x y z'` string (arrays of two strings animate between origins).
 - Implementation: the first skew/origin write replaces that object's `updateMatrix` with a wrapper that applies the shear after the normal compose. The wrapper stays for the object's lifetime.
-- Visibility toggle: writing `opacity`, `scale` or any scale axis to 0 through the adapter sets `visible = false`; a non-zero value sets it back to `true`. Direct writes (`mesh.scale.x = 0`) do not toggle it.
+- Visibility toggle (5.0.0 source): writing `opacity`, `scale` or any scale axis to 0 through the adapter sets `visible = false` and marks the object as hidden by the adapter. Only such an object shows again, once scale and opacity are both above 0; one hidden by `mesh.visible = false` or a `visible` tween stays hidden. Writing `visible: true` while scale or opacity is 0 leaves it hidden until both leave 0. Reading `visible` through the adapter gives `true` for an object the adapter hid. Direct writes (`mesh.scale.x = 0`) do not toggle it.
 
 ### Materials and uniforms `adapters/threejs-adapter/materials-and-uniforms`
 
@@ -408,7 +408,7 @@ Covered above and in the list below: rotation order, `transparent` for opacity f
 5. A new `waapi.animate()` on the same element and property cancels the older native animation (after committing its current value). If that leaves the older `WAAPIAnimation` with nothing running, its `onComplete` fires and its `then()` resolves early (verified). Do not treat `onComplete` as "played to the end".
 6. `cancel()` never resolves `then()` or calls `onComplete`, and a call with zero matched targets never resolves either. Do not `await` a WAAPI animation in teardown code without a guard.
 7. `WAAPIAnimation.revert()` leaves a linked `onScroll()` observer alive (the JS `animate()` version reverts it). Revert the observer yourself or use a `Scope`.
-8. `then()` resolves to `undefined`, and in TypeScript its callback argument is `never`; keep a reference to the animation.
+8. `then()` resolves to the callback's result, or to the animation when there is no callback.
 9. After a normal (non-`persist`) completion, the native animations are cancelled and the final values sit in the inline `style` attribute. Calling `reverse()`, `seek()` and similar methods on a finished animation acts on cancelled native animations and is unreliable (the docs warn about this); set `persist: true` to keep controlling a finished animation.
 10. `persist: true` animations never complete: no `onComplete`, `then()` stays pending, and native animations keep running (filling) until `cancel()`/`revert()`.
 11. An unknown ease string silently becomes `'linear'`; no warning.
@@ -417,11 +417,11 @@ Covered above and in the list below: rotation order, `transparent` for opacity f
 14. Three.js opacity fades need `material.transparent = true`, or the mesh stays fully opaque.
 15. Material writes are shared: animating `metalness` or `color` on one mesh changes every mesh using that material. Clone the material per mesh to scope it.
 16. `Group` has no material, so intermediate `opacity`/`color` values do nothing to children, but `opacity: 0` still sets `group.visible = false` and hides the whole subtree at once (verified). To fade a subtree, target its meshes.
-17. Two copies of `three` in the bundle break the adapter's `instanceof Object3D` checks silently; targets from the other copy get plain property writes.
+17. The adapter recognises targets by three's own flags (`isObject3D`, `isMaterial`, `isUniformNode`, ...), so an object from a second copy of `three` still matches; the adapter still imports `three` for its colours and matrices, so keep one copy in the bundle.
 18. The first matching target adapter owns a target. A custom adapter registered after the Three.js adapter cannot add names to `Object3D` through `registerTargetAdapter`; it has to use `registerPropertyResolver` (and only for names the Three.js adapter does not already map).
 19. Reverting an animation of `scene.background` from `null` or a texture leaves a black `Color`, not the original value (verified).
 20. Instanced proxies flush only in `onBeforeRender`; a mesh that is not rendered (culled, removed, render loop stopped) keeps a stale `instanceMatrix` until `commitChanges(mesh)`.
-21. Types defect in 4.5.0: `adapters/three/adapter.d.ts` references an undeclared `TargetAdapterEntry`, and `engine.d.ts` / `text/split.d.ts` use the `NodeJS` namespace. `tsc` with `skipLibCheck: false` fails on these even in correct code; use `skipLibCheck: true` (or install `@types/node` for the `NodeJS` part).
+21. Types: `engine.d.ts` and `text/split.d.ts` use the `NodeJS` namespace (`NodeJS.Timeout`). `tsc` with `skipLibCheck: false` and no `@types/node` fails on them even in correct code; use `skipLibCheck: true` or install `@types/node`.
 
 ## Lifecycle and cleanup
 

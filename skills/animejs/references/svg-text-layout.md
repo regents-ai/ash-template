@@ -1,6 +1,6 @@
-# Anime.js v4: SVG, Text and Layout
+# Anime.js 5: SVG, Text and Layout
 
-Reference for the three "helper" families of Anime.js 4.5.0: SVG utilities (`morphTo`, `createDrawable`, `createMotionPath`), text utilities (`splitText` / `TextSplitter`, plus `scrambleText`), and the auto-layout engine (`createLayout` / `AutoLayout`). Use it when writing or reviewing code that draws strokes, morphs shapes, moves things along a path, splits text into animatable spans, scrambles text, or animates between two DOM layouts (reorder, show/hide, reparent, grid/flex switches). Everything here was checked against the 4.5.0 `.d.ts` files and the shipped ESM source; where the docs and the types differ, the types win and the difference is noted. Fetch any live page with `uv run scripts/animejs_docs.py <path>`.
+Reference for the three "helper" families of Anime.js 5.0.0: SVG utilities (`morphTo`, `createDrawable`, `createMotionPath`), text utilities (`splitText` / `TextSplitter`, plus `scrambleText`), and the auto-layout engine (`createLayout` / `AutoLayout`). Use it when writing or reviewing code that draws strokes, morphs shapes, moves things along a path, splits text into animatable spans, scrambles text, or animates between two DOM layouts (reorder, show/hide, reparent, grid/flex switches). Everything here was checked against the 5.0.0 `.d.ts` files and the shipped ESM source; where the docs and the types differ, the types win and the difference is noted. Fetch any live page with `uv run scripts/animejs_docs.py <path>`.
 
 Imports (all three families are in the main entry and have subpath modules):
 
@@ -12,7 +12,7 @@ Imports (all three families are in the main entry and have subpath modules):
 
 `text.split()` still exists but is deprecated (logs a warning); use `splitText()`.
 
-Types note: the 4.5.0 declarations reference `NodeJS.Timeout` (`TextSplitter.resizeTimeout`) and `NodeJS.Immediate` (engine). A browser-only TS project with `skipLibCheck: false` and no `@types/node` fails with "Cannot find namespace 'NodeJS'". Either keep `skipLibCheck: true` or add a one-line ambient shim: `declare namespace NodeJS { type Timeout = ReturnType<typeof setTimeout>; type Immediate = number }`.
+Types note: the 5.0.0 declarations reference `NodeJS.Timeout` (`TextSplitter.resizeTimeout` and `engine.reqId`). A browser-only TS project with `skipLibCheck: false` and no `@types/node` fails with "Cannot find namespace 'NodeJS'". Either keep `skipLibCheck: true` or add a one-line ambient shim: `declare namespace NodeJS { type Timeout = ReturnType<typeof setTimeout> }`.
 
 ---
 
@@ -298,11 +298,11 @@ Usage recipes in the docs (`layout/usage/<page>`): `specifying-a-root` (one layo
 
 Default animated properties: `opacity`, `fontSize`, `color`, `backgroundColor`, `borderRadius`, `border`, `filter`, `clipPath`. Keys used in the constructor's `enterFrom` / `leaveTo` / `swapAt` are added automatically.
 
-Also accepted by the types (undocumented on the settings page): `id` (timeline id; also becomes `layout.id`), `playbackEase`, every Timer parameter (`loop`, `alternate`, `reversed`, `autoplay` including a scroll observer, `frameRate`, `playbackRate`, `loopDelay`, …) and every Timeline callback. `delay`/`duration`/`ease`/state params/callbacks can all be overridden per call in `animate(params)` / `update(fn, params)`.
+Also accepted by the types (undocumented on the settings page): `id` (timeline id; also becomes `layout.id`), `playbackEase`, every Timer parameter except `muted` (`loop`, `alternate`, `reversed`, `autoplay` including a scroll observer, `frameRate`, `playbackRate`, `loopDelay`, …) and every Timeline callback. `delay`/`duration`/`ease`/state params/callbacks can all be overridden per call in `animate(params)` / `update(fn, params)`.
 
 ### States parameters `layout/states-parameters`
 
-Each takes an object of CSS properties (values `number | string | FunctionValue`) plus optional `delay`, `duration`, `ease` overrides for that phase. Transform shorthands (`x`, `y`, `scale`, `rotate`) are **not supported** here; write a full `transform` string.
+Each takes an object of CSS properties (values `number | string | FunctionValue`) plus optional `delay`, `duration`, `ease` overrides for that phase. Name a state's ease with a plain string (`ease: 'outQuint'`): a string with arguments such as `'cubicBezier(0.23, 1, 0.32, 1)'` plays linear with no warning. Transform shorthands (`x`, `y`, `scale`, `rotate`) are **not supported** here; write a full `transform` string.
 
 | State | Default | Applies to |
 | --- | --- | --- |
@@ -347,9 +347,10 @@ export function removeWithExit(layout: AutoLayout): Timeline {
 }
 ```
 
-A transform in `enterFrom` moves the entering element with an inline `translate`, which
-stays written on it as `translate: none` once it settles (4.5.0, template lab). Regent
-entrances are opacity only ([liveview-islands.md](liveview-islands.md#layout-on-server-driven-lists-lab)).
+An entering element ends with nothing extra in its `style` attribute, whether `enterFrom`
+holds `opacity`, a `transform` string, `translate` or `scale` (5.0.0, headless Chromium;
+4.5.0 left `translate: none` after a `transform` string). The kit's entrances are opacity
+only by design ([liveview-islands.md](liveview-islands.md#layout-on-server-driven-lists-lab)).
 
 ### Layout id attribute `layout/layout-id-attribute`
 
@@ -357,7 +358,7 @@ Every recorded element gets `data-layout-id` (auto values look like `node-12`). 
 
 ### Layout callbacks `layout/layout-callbacks`
 
-Layout animations take all Timeline callbacks (`onBegin`, `onBeforeUpdate`, `onUpdate`, `onRender`, `onLoop`, `onPause`, `onComplete`), in `createLayout()` params or per call. `.then()` exists on the `Timeline` returned by `animate()` / `update()`, not on the `AutoLayout` (the docs' settings diagrams show `createLayout(...).then(...)`, which does not exist in the types).
+Layout animations take all Timeline callbacks (`onBegin`, `onBeforeUpdate`, `onUpdate`, `onRender`, `onLoop`, `onPause`, `onComplete`), in `createLayout()` params or per call. `onComplete` and `onPause` are typed `Callback<Timeline, void>` and receive the layout's timeline. `.then()` exists on the `Timeline` returned by `animate()` / `update()`, not on the `AutoLayout` (the docs' settings diagrams show `createLayout(...).then(...)`, which does not exist in the types).
 
 Callback behaviour visible in the source:
 - Your `onComplete` fires when the transition finishes **and also when it is interrupted** by a new `record()`/`update()` (the internal pause handler calls it).

@@ -1,6 +1,6 @@
 interface:
   display_name: "Anime.js"
-  short_description: "Anime.js v4 motion in LiveView TypeScript hook islands"
+  short_description: "Anime.js 5 motion in LiveView TypeScript hook islands"
   default_prompt: "Use $animejs (after $ash-stack and $ash-frontend) to build the motion as a TypeScript LiveView hook that survives server patches, respects reduced motion and never gates on-chain actions."
 
 policy:

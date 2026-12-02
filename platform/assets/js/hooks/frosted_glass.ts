@@ -76,7 +76,7 @@ export const FrostedGlass = {
       animate(state.journey, {
         at: [0, 1],
         ease: "linear",
-        autoplay: onScroll({target: root, enter: "top top", leave: "bottom bottom", sync: calm.matches || 0.12}),
+        autoplay: onScroll({target: root, enter: "top top", leave: "bottom bottom", sync: calm.matches || 0.3}),
         onUpdate: () => nudge(),
       })
     })

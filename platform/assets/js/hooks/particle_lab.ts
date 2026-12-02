@@ -73,7 +73,9 @@ export function createParticleLab(root: HTMLElement) {
         value: {from, to},
         duration,
         ease: EASE_IN_OUT,
+        // When the loop turns every tween goes back to its start; only the shape on show takes a value.
         onUpdate: () => {
+          if (step.shape !== shape) return
           step.value = moving.value
           set(shape, moving.value)
         },

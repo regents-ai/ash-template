@@ -13925,3 +13925,43 @@ For the template chief to release. No migration. No new package.
   8px taller than its label, and the buttons lab's stacked label reaches 3px past its
   line. The side rail's hover labels are 3px wider on every page that has the rail.
 - No file changed; live stays v323 (`e85e1480`).
+
+## 2026-12-02 — Anime.js 5.0.0
+
+- `animejs` moves from `4.5.0` to `5.0.0`, pinned exactly in `platform/package.json`;
+  `platform/package-lock.json` moved for `animejs` alone. Hard cutover: no code supports
+  both versions.
+- Four fixes for changes the typecheck does not catch:
+  - `platform/assets/js/hooks/motion/moments.ts`: a row leaving a list and a note going
+    away named their ease as the string `"cubicBezier(0.23, 1, 0.32, 1)"`. 4.5.0 played
+    that at an even pace with a console warning; 5.0.0 plays it the same way with no
+    warning. It is now `"outQuint"`, so the row fades quickly and then settles, as the kit
+    always meant. This is the one intended visible difference.
+  - `platform/assets/js/hooks/frosted_glass.ts`: scroll smoothing `0.12` becomes `0.3` on
+    the new scale, the same catch-up time.
+  - `platform/assets/js/hooks/particle_lab.ts`: when the loop turns, 5.0.0 calls every
+    step's update with its start value; a step now writes only while its own shape shows.
+  - `platform/assets/js/wonders/fractal.ts`: a drag begun after a tour hands the tour's
+    angle over before following the hand, so it glides from where the tour left it.
+- Three old glitches end with no code change, because the newest animation on a property
+  now wins over an older one still waiting on its delay: the segmented control's marker
+  reversing when pressed back inside its trail, the twin cube's second label staying shown
+  after a quick hover out, and a reused ink drop thinning early.
+- The `animejs` skill (`skills/animejs/`) describes 5.0.0: the version line, every
+  reference, the cost table measured again, and a new reference,
+  `skills/animejs/references/moving-to-5.md`, listing every change between the two
+  versions, what to write instead and the searches to run. `AGENTS.md` and `README.md`
+  name the new version.
+- Size: the first page load goes from 117.6 to 122.6 KiB of compressed script, against the
+  175 KiB limit.
+- Proof: 230 actions in 30 scenarios on the lab pages under `/animations`, played in
+  headless Chromium on a frozen clock and recorded frame by frame three times (5.0.0,
+  4.5.0, 5.0.0 again). 195 are the same in all three within one frame. 25 differ only
+  where the two 5.0.0 recordings also differ from each other. The other 10 were traced one
+  by one: two are the leave fade above, two are the server's random shuffles, four are
+  stylesheet or server timing that runs on real time under the frozen clock, one is a
+  single trailing frame of a fade, and one is the particle loop's first third of a second
+  after the recorder's clock jump, which a page frozen on arrival produces and a browser
+  does not. 5.0.0 writes no Anime.js warning or error to the console. The canvas pictures
+  do not draw in headless Chromium (no WebGPU), so the cube's labels, the fractal's drag
+  and the ink drop were compared in Node, both versions side by side.

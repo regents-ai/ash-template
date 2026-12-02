@@ -1,6 +1,6 @@
 # Ash Template
 
-This repository is Regents Labs' standalone open-source starter and reference architecture for **Elixir + Phoenix LiveView 1.2 + Ash Framework 3.x + Agent-Ready Web Apps** (WebMCP, Hosted MCP, OAuth 2.1, SIWA, `/llms.txt`, Agent Skills Discovery, Anime.js v4, and WebGPU islands).
+This repository is Regents Labs' standalone open-source starter and reference architecture for **Elixir + Phoenix LiveView 1.2 + Ash Framework 3.x + Agent-Ready Web Apps** (WebMCP, Hosted MCP, OAuth 2.1, SIWA, `/llms.txt`, Agent Skills Discovery, Anime.js 5, and WebGPU islands).
 
 Keep the placeholder names (`ash_template`, `AshTemplate`, `ashTemplate`, `ash-template`, `ASH_TEMPLATE_`, "Ash Template", "ASH TEMPLATE") and default address `template.regents.sh` intact in this template repository so `scripts/init.sh` can rename them cleanly for anyone starting a new app.
 
@@ -19,7 +19,7 @@ Keep the placeholder names (`ash_template`, `AshTemplate`, `ashTemplate`, `ash-t
 
 ## Motion & Account patterns
 
-- **Motion:** Pages participate in the Anime.js v4 kit in `platform/assets/js/hooks/motion/` and `platform/assets/js/motion.ts` via declarative attributes (`data-press-label`, `data-panel`, `data-cascade`, `data-variant`, `phx-hook="MotionCount"`, `MotionTravel`, `MotionCrumbs`, `MotionActivity`, `MotionChart`, `ThemeSwitch`, `data-sheet-handle`, `data-dismiss`). Inspect interactive demos at `/animations`.
+- **Motion:** Pages participate in the Anime.js 5 kit in `platform/assets/js/hooks/motion/` and `platform/assets/js/motion.ts` via declarative attributes (`data-press-label`, `data-panel`, `data-cascade`, `data-variant`, `phx-hook="MotionCount"`, `MotionTravel`, `MotionCrumbs`, `MotionActivity`, `MotionChart`, `ThemeSwitch`, `data-sheet-handle`, `data-dismiss`). Inspect interactive demos at `/animations`.
 - **Account:** `/account` and its tabs (`Account`, `Agents`, `Points`, `Wallets`, `Connections`, plus optional `Settings` via `AshTemplateWeb.AccountSite.settings/0`) are declared once in `platform/lib/ash_template_web/account_routes.ex` so the router, route catalog, and titles stay in sync.
 - **Public agent surface:** `/llms.txt` is rendered from [platform/priv/public/llms.md](platform/priv/public/llms.md); keep it consistent with `platform/lib/ash_template_web/router.ex` and `platform/contracts/api-contract.openapiv3.yaml`.
 

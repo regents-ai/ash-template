@@ -1,6 +1,6 @@
 ---
 name: animejs
-description: Motion on Regent's Phoenix LiveView and Ash sites with Anime.js v4 (npm animejs) and the shared motion kit, written as TypeScript hook islands. Use for any animation, transition or motion work on a Regent site (entrances, presses, drawers, lists, counts, celebrations after an action) and whenever code uses animejs — animate, timelines, timers, stagger, easings and springs, splitText, SVG morph/draw/motion path, draggable, animatable, onScroll, auto layout, Scope, engine, utils, WAAPI or the three.js adapter — or a LiveView hook animates server-rendered DOM. Also for choosing between CSS, LiveView JS commands and Anime.js, and for motion that does not play.
+description: Motion on Regent's Phoenix LiveView and Ash sites with Anime.js 5 (npm animejs) and the shared motion kit, written as TypeScript hook islands. Use for any animation, transition or motion work on a Regent site (entrances, presses, drawers, lists, counts, celebrations after an action) and whenever code uses animejs — animate, timelines, timers, stagger, easings and springs, splitText, SVG morph/draw/motion path, draggable, animatable, onScroll, auto layout, Scope, engine, utils, WAAPI or the three.js adapter — or a LiveView hook animates server-rendered DOM. Also for choosing between CSS, LiveView JS commands and Anime.js, and for motion that does not play.
 ---
 
 # Anime.js
@@ -9,10 +9,12 @@ description: Motion on Regent's Phoenix LiveView and Ash sites with Anime.js v4 
 action and the LiveView own state, markup, authorization and outcomes. Their rules win
 wherever they touch this skill.
 
-Target version: **animejs 4.5.0** (pinned in Regents, Keyfleet and the template). A 5.0 beta
-exists; do not use it. v3 code (`anime({...})`, `easing: 'easeOutQuad'`,
-`direction: 'alternate'`, `anime.timeline`) is obsolete: rewrite it to the v4 API in
-[animation](references/animation.md) rather than mixing styles.
+Target version: **animejs 5.0.0**, pinned exactly (`"animejs": "5.0.0"`); the template's
+`platform/package.json` is on it. A site still pinned to 4.5.0 moves first, following
+[moving to 5](references/moving-to-5.md). v3 code (`anime({...})`, `easing: 'easeOutQuad'`,
+`direction: 'alternate'`, `anime.timeline`) and v4-only code (assigned durations, the old
+`onScroll` `sync` scale, a stagger range with `start`) are rewritten to the 5 API in
+[animation](references/animation.md), never mixed in.
 
 ## Start here
 
@@ -46,6 +48,7 @@ exists; do not use it. v3 code (`anime({...})`, `easing: 'easeOutQuad'`,
 | [scope-engine-utils.md](references/scope-engine-utils.md) | `createScope`, `engine`, every `utils` helper including `stagger` |
 | [svg-text-layout.md](references/svg-text-layout.md) | `svg.morphTo` / `createDrawable` / `createMotionPath`, `splitText`, `createLayout` |
 | [waapi-adapters.md](references/waapi-adapters.md) | `waapi.animate()` and when to prefer it; the three.js adapter |
+| [moving-to-5.md](references/moving-to-5.md) | Every 4.5.0 to 5.0.0 change, what to write instead, and the checks after a move |
 
 ## Rules that always apply
 
@@ -62,6 +65,15 @@ exists; do not use it. v3 code (`anime({...})`, `easing: 'easeOutQuad'`,
   patches, or isolate with `phx-update="ignore"` / `JS.ignore_attributes`.
 - A move that hands its element back to the stylesheet starts with the kit's `play()`,
   so a move begun over another still ends at rest.
+- An ease with arguments is an imported function (`cubicBezier(...)`, `steps(4)`), never a
+  string: such a string silently plays linear. In a `createLayout` state, name the ease
+  (`"outQuint"`).
+- The newest animation on a property wins outright, even over an older animation's child
+  still in its delay; a reused object needs no cancel. Only `.restart()`, `.play()` or
+  `.seek()` on the replaced animation takes the property back.
+- A child of a looping timeline gets its `onUpdate` called with its start value when the
+  loop turns.
+- Durations are read-only; change one with `.stretch(ms)`.
 - On-chain buttons are never gated, delayed or deduplicated by motion. Every press
   reaches the wallet.
 - Transform and opacity only, no idle loops, reduced motion wins, content visible

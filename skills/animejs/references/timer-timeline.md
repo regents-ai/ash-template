@@ -1,6 +1,6 @@
-# Anime.js v4: Timer and Timeline
+# Anime.js 5: Timer and Timeline
 
-Reference for `createTimer()` and `createTimeline()` in `animejs` 4.5.0. A **Timer** is a clock with no targets: it counts time on the Anime.js engine and fires callbacks, and it replaces `setTimeout`/`setInterval` when the work has to stay in step with animations (pausing, speed, fps and seeking all apply). A **Timeline** is a Timer with children: animations, timers, synced objects (JS animations, WAAPI animations, native `Animation`s, other timelines), function calls and labels, each placed at a time position. Every API on these pages is "Since 4.0.0" or older, so nothing here needs a newer minor. Where the docs and `dist/modules/**/*.d.ts` disagree, this file follows the types and says so. Behaviour notes marked *(source)* were read from the 4.5.0 runtime or confirmed by running it.
+Reference for `createTimer()` and `createTimeline()` in `animejs` 5.0.0. A **Timer** is a clock with no targets: it counts time on the Anime.js engine and fires callbacks, and it replaces `setTimeout`/`setInterval` when the work has to stay in step with animations (pausing, speed, fps and seeking all apply). A **Timeline** is a Timer with children: animations, timers, synced objects (JS animations, WAAPI animations, native `Animation`s, other timelines), function calls and labels, each placed at a time position. Every API on these pages is "Since 4.0.0" or older unless a row says 5.0.0. Where the docs and `dist/modules/**/*.d.ts` disagree, this file follows the types and says so. Behaviour notes marked *(source)* were read from the 5.0.0 runtime or confirmed by running it. Changes from 4.5.0 are listed in [moving-to-5.md](moving-to-5.md).
 
 Imports: `import { createTimer, createTimeline } from 'animejs'`, or the subpaths `'animejs/timer'` and `'animejs/timeline'`. Types: `Timer`, `Timeline`, `TimerParams`, `TimelineParams`, `TimelinePosition`, `DefaultsParams` are all exported from `'animejs'`.
 
@@ -50,7 +50,7 @@ Every callback has type `(self: Timer) => any` and defaults to a no-op. You can 
 | `onLoop` | Each time an iteration ends. |
 | `onPause` | When a running timer pauses (through `pause()`, `cancel()` or `revert()`). |
 | `onBeforeUpdate` | Every frame, before the update. It is in the types and the runtime for timers, but the docs cover it only for timelines. |
-| `then(callback?)` | Method, not an option. Returns a `Promise` that resolves on completion and then runs `callback(self)`. It resolves immediately if the timer has already completed. Typed as `Promise<any>`. |
+| `then(callback?)` | Method, not an option. Returns a `Promise` that settles on completion: it resolves with `callback(self)`'s result (waiting for a returned promise or animation), rejects if the callback throws, and resolves to the timer with no callback. It settles at once if the timer has already completed. Typed `<T>(callback?: (this: void, self: Omit<this, 'then'>) => T) => Promise<Awaited<T>>`. |
 
 ```ts
 export async function timerBasic(): Promise<void> {
@@ -87,9 +87,9 @@ Every method returns the timer itself (`this`), so calls can be chained.
 | `complete(muteCallbacks?: boolean \| number)` | Jump to the end and then `cancel()` *(source)*. The parameter is only in the types. |
 | `reset(softReset = false)` | Pause and set `currentTime`, `progress`, `reversed`, `began` and `completed` back to their defaults. With `softReset: true` it resets the values without rendering. Since 3.0.0. |
 | `cancel()` | Pause, take the timer off the engine loop and free its memory. A later `play()`/`seek()` revives it. |
-| `revert()` | Render time 0 with callbacks muted, revert a linked `onScroll()` observer, then `cancel()`. |
+| `revert(render = true)` | Render time 0 with callbacks muted, revert a linked `onScroll()` observer, then `cancel()`. `render: false` skips the render at 0 and leaves the clock where it is. |
 | `seek(time, muteCallbacks = false, internalRender?)` | Move `currentTime` to `time` ms (the delay is not counted). A timer that was running keeps running. `internalRender` is only in the types. |
-| `stretch(newDuration)` | Set the total duration, which covers all iterations (1000 ms × 3 iterations = 3000). Iteration length, `delay` and `loopDelay` scale by the same factor *(source)*. |
+| `stretch(newDuration)` | The only way to change the duration. Set the total duration, which covers all iterations (1000 ms × 3 iterations = 3000). Iteration length, `delay` and `loopDelay` scale by the same factor *(source)*. |
 | `init(internalRender?)` | Only in the types for Timer. `createTimer` already calls it. |
 
 ### Timer properties `timer/timer-properties`
@@ -97,9 +97,9 @@ Every method returns the timer itself (`this`), so calls can be chained.
 | Name | Type | Access | Meaning |
 | --- | --- | --- | --- |
 | `id` | `string \| number` | rw | Identifier. |
-| `deltaTime` | `number` | r | ms between the previous frame and this one. |
-| `currentTime` | `number` | rw | Overall time in ms, clamped to `[-delay, duration]`. Setting it pauses, seeks, then resumes if the timer was running. |
-| `iterationCurrentTime` | `number` | rw | ms inside the current iteration. |
+| `deltaTime` | `number` | r | Time between the previous frame and this one, in the time unit. Assigning it throws a `TypeError`. |
+| `currentTime` | `number` | rw | Overall time, clamped to `[-delay, duration]`, read in whole milliseconds (`seek(12.3456)` reads `12`). Setting it pauses, seeks, then resumes if the timer was running. |
+| `iterationCurrentTime` | `number` | rw | Time inside the current iteration, rounded like `currentTime`. |
 | `progress` | `number` | rw | Overall progress, from 0 to 1. |
 | `iterationProgress` | `number` | rw | Progress of the current iteration, from 0 to 1. |
 | `currentIteration` | `number` | rw | Index of the current iteration. The setter clamps it to `[0, iterationCount-1]`. |
@@ -110,8 +110,10 @@ Every method returns the timer itself (`this`), so calls can be chained.
 | `completed` | `boolean` | rw | A plain flag. |
 | `reversed` | `boolean` | rw | Setting it calls `reverse()` or `play()`, so it **starts playback** *(source)*. |
 | `backwards` | `boolean` | r (typed rw) | True while currently moving backwards. |
-| `duration` | `number` | r | Total ms including every iteration and loop delay. It is in the types but missing from the docs table. |
-| `iterationDuration`, `iterationCount`, `parent`, `cancelled` | | | Only in the types. `cancelled = true` calls `cancel()`; `cancelled = false` calls `reset(true).play()`. |
+| `duration` | `number` | r | Total ms including every iteration and loop delay. Assigning it throws a `TypeError`; use `stretch()`. A zero duration reads `1e-7`. |
+| `iterationDuration` | `number` | r | One iteration's ms. Assigning it throws a `TypeError`. |
+| `muted` | `boolean` | rw | The `muted` setting: timing runs, nothing is called and `then()` never resolves. Since 5.0.0. |
+| `iterationCount`, `parent`, `cancelled` | | | Only in the types. `cancelled = true` calls `cancel()`; `cancelled = false` calls `reset(true).play()`. |
 
 ---
 
@@ -142,7 +144,7 @@ Every method returns the timer itself (`this`), so calls can be chained.
 
 ### Call functions `timeline/call-functions`
 
-- `tl.call(callback, position?)` runs `callback` at that time. It is a zero-length child timer whose `onComplete` calls `callback(timeline)` *(source)*.
+- `tl.call(callback, position?)` runs `callback` at that time. It is a zero-length child timer whose `onComplete` calls `callback(timeline)` *(source)*. `tl.call({callback, id?, muted?}, position?)` names or mutes it.
 - It fires whenever the playhead crosses that time, **forwards or backwards**. It is skipped by `seek(t, true)` *(source)*.
 
 ### Time position `timeline/time-position`
@@ -156,12 +158,13 @@ The time position is the last argument of `add`, `set`, `sync`, `call` and `labe
 | add | `'+=100'` | Timeline end + 100. The docs say "after the last element", but this means the furthest end, not the most recently added child. |
 | subtract | `'-=100'` | Timeline end − 100 (overlap). |
 | multiply | `'*=.5'` | Timeline end × 0.5. |
-| previous end | `'<'` | End of the most recently added child. **Throws a TypeError on an empty timeline.** |
+| previous end | `'<'` | End of the most recently added child. Resolves to 0 on an empty timeline. |
 | previous start | `'<<'` | Start (offset + delay) of the most recently added child. Resolves to 0 on an empty timeline. |
 | combined | `'<+=50'`, `'<-=500'`, `'<<+=250'`, `'<<-=100'` | Previous end or start ± N. |
 | label | `'intro'` | The label's ms. **An unknown label silently becomes the timeline end.** |
-| label + operator | `'intro+=250'`, `'intro-=100'`, `'intro*=2'` | The label's ms, then the operator. **With an unknown label the result is `NaN`**, and the child is lost without any error. |
+| label + operator | `'intro+=250'`, `'intro-=100'`, `'intro*=2'` | The label's ms, then the operator. **An unknown label silently starts from the timeline end** (`'nope+=100'` after a 100 ms child places the next one at 200). |
 | stagger | `stagger(50)`, `stagger(50, { start: 'intro' })` | Splits the targets into one child per target, each placed at `start + i*50`. `start` accepts any form above and defaults to the timeline end. When the params have an `id`, the child ids become `id-0`, `id-1`, and so on. |
+| stagger range | `stagger([100, 300])` | One child per target, from the range's first value after `start` (or after the timeline end) to its last: after a 1000 ms child, three targets start at 1100, 1200, 1300. Use `stagger([0, 200])` to start at the end itself. |
 
 Labels and `'<'`/`'<<'` are read at the moment of the call, so the order of the chain matters. A label is not a child, so `'<'` right after `.label()` still points at the last real child.
 
@@ -208,7 +211,7 @@ Every callback has type `(self: Timeline) => any`, defaults to a no-op and can b
 | `onBeforeUpdate` | Every frame, before the children's values are updated. |
 | `onUpdate` | Every running frame, at the `frameRate`. |
 | `onRender` | Only on frames where something is actually drawn. Not during `delay`/`loopDelay`, and not when no child renders. |
-| `onLoop` | At the end of each iteration. |
+| `onLoop` | At the end of each iteration. When a looping timeline turns, every child goes back to its start and each child's `onUpdate` fires with its `from` value, after the callbacks placed at the turn. |
 | `onPause` | On `pause()`, `cancel()` or `revert()`. Also fires on its own when every child tween is overridden by another animation with `composition: 'replace'`, or when every target is removed and no timers are left. (The docs call the argument "the animation"; it is the timeline.) |
 | `then(callback?)` | Method. Returns a `Promise` that resolves on completion (see Timer). |
 
@@ -219,12 +222,12 @@ Every method returns `this`.
 | Method | Since | Meaning |
 | --- | --- | --- |
 | `add(targets, params, position?)` / `add(timerParams, position?)` | 2.0.0 | Create a child animation or a child timer (see above). If neither the first nor the second argument is an object, it returns `undefined` *(source)*. |
-| `set(targets, params, position?)` | 4.0.0 | Change property values instantly at that time. Internally it is an `add()` with `duration: 1e-11` and `composition: 'replace'`, and it **writes those two keys into the object you pass** *(source)*. |
-| `sync(synced?, position?)` | 4.0.0 | Adopt a `JSAnimation`, `Timer`, `Timeline`, Anime.js `WAAPIAnimation` or native `Animation`. The object is paused and a hidden linear child drives its `currentTime` from 0 to its duration *(source)*. |
-| `label(name: string, position?)` | 4.0.0 | Store `labels[name]` as a resolved ms value. If `position` is left out, it uses the timeline end. |
+| `set(targets, params, position?)` | 4.0.0 | Change property values instantly at that time. Internally it is an `add()` with `duration: 0` and `composition: 0` (`'replace'`), and it **writes those two keys into the object you pass** *(source)*. |
+| `sync(synced?, position?)` | 4.0.0 | Adopt a `JSAnimation`, `Timer`, `Timeline`, Anime.js `WAAPIAnimation` or native `Animation`, an array of them, or `{target, id?, muted?}`. The object is paused and a hidden linear child drives its `currentTime` from 0 to its duration *(source)*. |
+| `label(name: string, position?)` | 4.0.0 | Store `labels[name]` as a resolved ms value. If `position` is left out, it uses the timeline end. Reusing a name moves the label. |
 | `remove(targets, propertyName?)` | 4.0.0 | Three forms: `remove(animOrTimerOrTimeline)`, `remove(targets)`, `remove(targets, 'prop')`. It removes tweens, and removes children that end up empty. The timeline pauses once nothing is left. `duration` is not recomputed; to change the shape, build a new timeline. |
-| `call(callback, position?)` | 4.0.0 | Run a function at that time (see above). |
-| `init()` | 4.0.0 | Render every child's starting state now. Children with explicit `from` values otherwise only apply them when the playhead reaches them. |
+| `call(callback, position?)` | 4.0.0 | Run a function at that time (see above). Also takes `{callback, id?, muted?}`. |
+| `init()` | 4.0.0 | Render every child's starting state now. Not needed for `from` values: a child writes its `from` value when it is added, unless an earlier child animates the same property. |
 | `play()` | 2.0.0 | Play forwards. |
 | `reset(softReset = false)` | 3.0.0 | Same as for Timer, and it also resets the children's flags. |
 | `reverse()` | 4.0.0 | Play backwards. |
@@ -234,7 +237,7 @@ Every method returns `this`.
 | `resume()` | 2.0.0 | Continue in the current direction. |
 | `complete()` | 4.0.0 | Jump to the end, then cancel. |
 | `cancel()` | 4.0.0 | Pause, cancel every child, and leave the engine loop. |
-| `revert()` | 4.0.0 | Cancel, put the children's animated values back to how they were before, clean up the inline styles, and revert a linked `onScroll()`. |
+| `revert(render = true)` | 4.0.0 | Cancel, put the children's animated values back to how they were before, clean up the inline styles, and revert a linked `onScroll()`. `render: false` skips the render at time 0. |
 | `seek(time, muteCallbacks = false)` | 2.0.0 | Move `currentTime`. |
 | `stretch(newDuration)` | 4.0.0 | Scale the total duration. Children durations and **label times** are scaled too. |
 | `refresh()` | 4.0.0 | Re-run the function-based values of the children: each `from` becomes the current value and each `to` becomes the new result. `duration`/`delay` are not recomputed. Useful inside `onLoop`. |
@@ -254,12 +257,12 @@ export function syncAll(): Timeline {
     .sync(child, '+=0');
 }
 
-export function setInitRemove(): Timeline {
+export function setRemove(): Timeline {
   const tl = createTimeline({ autoplay: false })
     .set(el, { opacity: 0 }, 0)
     .add(el, { x: { from: 120 } }, 100)
-    .add({ duration: 800, onUpdate: self => { out.textContent = String(self.progress); } }, 0)
-    .init();                         // render every child's start state now
+    .add({ duration: 800, onUpdate: self => { out.textContent = String(self.progress); } }, 0);
+                                     // x already reads 120: from values apply at add
   tl.remove(el, 'x');                 // drop only the x tween
   return tl;
 }
@@ -276,42 +279,45 @@ These are the Timer properties plus the following:
 
 | Name | Type | Access | Meaning |
 | --- | --- | --- | --- |
-| `labels` | `Record<string, number>` | rw | Label name → ms. `stretch()` scales these values. |
-| `duration` | `number` | r | Total ms including loops. Grows with each `add`/`sync`/`call`. |
+| `labels` | `Record<string, number>` | rw | Label name → ms. `stretch()` scales these values. It has no prototype: test with `Object.hasOwn(tl.labels, 'intro')`, never `tl.labels.hasOwnProperty()`. |
+| `duration` | `number` | r | Total ms including loops. Grows with each `add`/`sync`/`call`. Read-only: `stretch()` or add a child. |
 | `defaults` | `DefaultsParams` | rw | The merged child defaults. Only in the types. |
 | `composition` | `boolean` | rw | Only in the types (see settings). |
 | `onRender` | `Callback<Timeline>` | rw | Only in the types, as a property. |
 
 ---
 
-## Docs vs types (4.5.0)
+## Docs vs types (5.0.0)
 
 - Timer `onBeforeUpdate`, and the `id` and `priority` settings, are in `TimerParams` but not on the timer pages.
 - The Timeline `composition?: boolean` option is only in the types.
 - `complete(muteCallbacks?)` and the third `seek` parameter `internalRender` are only in the types.
 - The docs show an optional `position` argument when removing objects. The type is `remove(targets: TargetsParam, propertyName?: string)`, with no position. Animations, timers and timelines are accepted as plain targets.
-- `call()` is typed `Callback<Timer>`, but the runtime passes the timeline.
-- `then()` is typed `Promise<any>`, although the JSDoc says `Promise<this>`.
-- Timer `duration`/`delay` are typed `TweenParamValue` (functions allowed). For timers and timelines the runtime ignores function values: `duration` becomes `Infinity` and `delay` falls back to the default.
+- Timer `duration`/`delay` are typed `TweenParamValue` (functions allowed). For timers and timelines the runtime ignores function values: `duration` becomes `Infinity` (read as `1e12`) and `delay` falls back to the default.
 - `TimelineParams` accepts `duration`, but the timeline ignores it.
-- `backwards` is typed as writable; the docs say it is read-only. The Timer `duration` property exists but is left out of the docs table. `Timer.init()` and `resetTime()` are public in the types but not documented for Timer.
+- `backwards` is typed as writable; the docs say it is read-only. `Timer.init()` and `resetTime()` are public in the types but not documented for Timer.
 - The time-position page lists `timeline.sync(labelName, position)`. That is a docs typo: the first argument is the object to sync.
-- The docs say `restart()` only plays when `autoplay` is true. The 4.5.0 runtime always resumes (docs vs runtime, not types).
-- The `.d.ts` files reference `NodeJS.Immediate`/`NodeJS.Timeout` (`engine.d.ts`, `text/split.d.ts`). With `skipLibCheck: false`, `tsc` fails unless `@types/node` is installed.
+- The docs say `restart()` only plays when `autoplay` is true. The 5.0.0 runtime always resumes (docs vs runtime, not types).
+- The `.d.ts` files reference `NodeJS.Timeout` (`engine.d.ts`, `text/split.d.ts`). With `skipLibCheck: false`, `tsc` fails unless `@types/node` is installed.
+- The migration guide says `currentTime` reads 7 decimals under `engine.timeUnit = 's'`; the runtime rounds it to whole milliseconds (`0.123`).
 
 ## Gotchas
 
 - `'+='`, `'-='` and `'*='` are measured from the furthest child end, not from the most recently added child. Use `'<'` / `'<<'` when you mean "relative to the one just added".
-- `'<'` on an empty timeline throws. `'<<'` resolves to 0 there.
-- A misspelled label with no operator silently appends at the timeline end. With an operator (`'lbl+=100'`) it becomes `NaN` and the child never plays. Nothing warns you in either case.
+- `'<'` and `'<<'` resolve to 0 on an empty timeline.
+- A misspelled label silently resolves to the timeline end, with or without an operator. Nothing warns you.
 - A timer added to a timeline without a `duration` lasts forever, so the timeline never completes and `then()` never resolves.
 - Timeline `defaults` callbacks (`onUpdate` and the rest) also apply to child timers and animations. Each child calls them with itself as the argument, not the timeline.
 - `set()` changes the params object you pass (it adds `duration` and `composition`). Do not reuse that object for a later `add()`.
-- A child with explicit `from` values keeps its current look until the playhead reaches it. Call `init()` if the starting state should show at once (for example, hidden before a reveal).
+- A child writes its `from` value when it is added, with no callbacks, unless an earlier child animates the same property. A reveal is hidden from the moment it is added, before `play()`.
+- A child with a `delay` takes a property from earlier children when its animation starts, after the delay; the earlier children keep playing during it. A child with `reversed: true` or a `playbackEase` still takes the property at its position, except a property with a `from` value. `svg.morphTo()` and `scrambleText()` in a delayed child start from the shape or text at the end of the delay.
+- When a `loop: true` timeline turns, every child's `onUpdate` fires with its `from` value. An `onUpdate` that writes shared state checks it is its child's turn (`platform/assets/js/hooks/particle_lab.ts`).
+- Child values can show floating point noise (`29.999899999999997`). Round with `modifier: utils.round(4)`.
+- The newest animation on a property wins over a timeline child still in its delay or placed later. Only `restart()`, `play()` or `seek()` on the replaced one takes the property back.
 - `remove()` does not shorten `duration`, so removing some children leaves gaps. Removing every child cancels the timeline.
 - `call()` callbacks run when scrubbing or reversing backwards across them, too. Make them idempotent, or check `self.backwards`.
 - `complete()` also cancels. Call `play()`/`restart()` to run it again.
-- A `then()` promise never resolves if the object is cancelled or reverted first. An `await` on it hangs forever.
+- A `then()` promise never settles if the object is cancelled or reverted first, or is `muted`. An `await` on it hangs forever.
 - Timers and timelines are thenables. Returning one from an `async` function, or `await`ing it, waits for completion rather than handing back the object.
 - Setting `reversed` starts playback. Setting `paused`, `began` or `completed` only flips a flag and does not stop the engine; use `pause()` / `resume()`.
 - `frameRate` can only lower the update rate. It never goes above the display refresh rate.
@@ -331,7 +337,7 @@ In a LiveView hook, create these objects in `mounted()` and dispose of them in `
 - **Timeline**
   - `revert()` is the full teardown. It cancels every child, removes the linked `onScroll()` observer, and puts back each `add()`/`set()` child's inline style, attribute and transform values exactly as they were before the timeline touched them. An inline property that did not exist is removed, and an empty `style=""` attribute is removed too.
   - `cancel()` stops it without restoring anything, so the inline styles stay.
-  - Objects adopted with `sync()` are only rewound to their starting time. Their own inline styles stay, and the 4.5.0 `revert()` does not call their `revert()`. Revert each synced animation or timeline yourself, or create them all inside one `createScope()` and call `scope.revert()`.
+  - Objects adopted with `sync()` are only rewound to their starting time. Their own inline styles stay, and `revert()` does not call their `revert()`. Revert each synced animation or timeline yourself, or create them all inside one `createScope()` and call `scope.revert()`.
   - It creates no listeners of its own, and never splits the DOM.
 - **"Before" means before creation.** Inline values are captured when each child is created. If LiveView patches the element's `style` attribute afterwards, `revert()` restores the older value. Mark animated nodes `phx-update="ignore"`, or animate a wrapper the server does not patch, and rebuild the timeline after a patch instead of reusing it.
 - **Scope.** Timers and timelines, including every child, register with the active `createScope()` when they are created. A single `scope.revert()` in `destroyed()` covers all of them.

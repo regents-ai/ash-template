@@ -82,6 +82,9 @@ fn normal(p: vec3f, power: f32, e: f32) -> vec3f {
   return vec4f(color, 1.0);
 }`
 
+/** How long the fractal takes to catch up with the hand, in milliseconds. */
+const TURN = 600
+
 const STOPS = [
   {power: 8, distance: 3.4, yaw: 0, pitch: 0.35},
   {power: 3, distance: 2.3, yaw: 1.4, pitch: 0.9},
@@ -98,7 +101,7 @@ export const fractal: Wonder<Fractal> = {
     params: {view: [view.width, view.height, 0, 0], camera: [state.yaw, state.pitch, state.distance, state.power]},
   }),
   play({root, stage, state, nudge, say}) {
-    const turn = createAnimatable(state, {yaw: 600, pitch: 600, ease: "out(3)", onUpdate: nudge})
+    const turn = createAnimatable(state, {yaw: TURN, pitch: TURN, ease: "out(3)", onUpdate: nudge})
     let from: {x: number; y: number; yaw: number; pitch: number} | undefined
     let tour: Timeline | undefined
     const read = () => say(`Power ${state.power.toFixed(1)}`)
@@ -107,7 +110,13 @@ export const fractal: Wonder<Fractal> = {
     return {
       release: all(
         listen(stage, "pointerdown", event => {
-          tour?.pause()
+          if (tour) {
+            // The hand takes the angles from where the tour left them.
+            tour.cancel()
+            tour = undefined
+            turn.yaw!(state.yaw, 0)
+            turn.pitch!(state.pitch, 0)
+          }
           stage.setPointerCapture(event.pointerId)
           const [x, y] = across(stage, event)
           from = {x, y, yaw: state.yaw, pitch: state.pitch}
@@ -115,8 +124,8 @@ export const fractal: Wonder<Fractal> = {
         listen(stage, "pointermove", event => {
           if (!from) return
           const [x, y] = across(stage, event)
-          turn.yaw!(from.yaw + (x - from.x) * 4)
-          turn.pitch!(Math.min(1.3, Math.max(-1.3, from.pitch + (y - from.y) * 3)))
+          turn.yaw!(from.yaw + (x - from.x) * 4, TURN)
+          turn.pitch!(Math.min(1.3, Math.max(-1.3, from.pitch + (y - from.y) * 3)), TURN)
         }),
         listen(stage, "pointerup", () => {
           from = undefined

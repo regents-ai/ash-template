@@ -1,6 +1,6 @@
-# Anime.js v4 interaction: Animatable, Draggable, onScroll
+# Anime.js 5 interaction: Animatable, Draggable, onScroll
 
-Reference for the three pointer- and scroll-driven APIs in `animejs` 4.5.0: `createAnimatable` (retarget values many times per second without building new animations), `createDraggable` (drag with bounds, snapping, flick physics and auto-scroll) and `onScroll` (a `ScrollObserver` that plays, scrubs or triggers a Timer, Animation or Timeline from scroll position). Use it to pick the right option names, defaults and return types, and to tear each object down cleanly when a Phoenix LiveView hook is destroyed or the server patches the DOM. Types, defaults and behaviour below were checked against the 4.5.0 `.d.ts` files and compiled source. Where the docs say something else, the types and source win, and the difference is listed under "Docs vs types".
+Reference for the three pointer- and scroll-driven APIs in `animejs` 5.0.0: `createAnimatable` (retarget values many times per second without building new animations), `createDraggable` (drag with bounds, snapping, flick physics and auto-scroll) and `onScroll` (a `ScrollObserver` that plays, scrubs or triggers a Timer, Animation or Timeline from scroll position). Use it to pick the right option names, defaults and return types, and to tear each object down cleanly when a Phoenix LiveView hook is destroyed or the server patches the DOM. Types, defaults and behaviour below were checked against the 5.0.0 `.d.ts` files and compiled source. Changes from 4.5.0 are listed in [moving-to-5.md](moving-to-5.md). Where the docs say something else, the types and source win, and the difference is listed under "Docs vs types".
 
 Fetch a live page with `uv run scripts/animejs_docs.py <path>`. Leaf pages sit under the section path with the lower-cased name as the last segment. For example, `containerPadding` is `draggable/draggable-settings/containerpadding` and `setX()` is `draggable/draggable-methods/setx`.
 
@@ -15,7 +15,7 @@ import { createAnimatable, createDraggable, onScroll, ScrollObserver, scrollCont
 
 `createAnimatable(targets: TargetsParam, parameters: AnimatableParams): AnimatableObject`
 
-`AnimatableObject = Animatable & Record<string, AnimatableProperty>`. Every property key you declare becomes a method on the returned object. Call it with no arguments to read the value, or with arguments to animate to a new one. Values must be `number` or `number[]`: strings, units and relative values are not accepted, and the unit comes from the `unit` setting. Internally each property is one paused `JSAnimation` using `composition: 'replace'`, restarted from its current value on every call. Use it for cursor followers, pointer-driven transforms and per-frame retargeting instead of creating a new `animate()` on every event.
+`AnimatableObject = Animatable & Record<string, AnimatableProperty>`. Every property key you declare becomes a method on the returned object. Call it with no arguments to read the value, or with arguments to animate to a new one. Values must be `number` or `number[]`: strings, units and relative values are not accepted, and the unit comes from the `unit` setting. Internally each property is one paused `JSAnimation` using `composition: 'replace'`, restarted on every call from **its own last number**, not from the target's current value. Use it for cursor followers, pointer-driven transforms and per-frame retargeting instead of creating a new `animate()` on every event.
 
 ### Settings `animatable/animatable-settings`
 
@@ -35,7 +35,7 @@ A setting can go at the root, where it applies to every property, or inside a pe
 | Call | Returns | Meaning |
 | --- | --- | --- |
 | `anim.prop()` (getters) | `number \| number[]` | Current value. A multi-value property, such as an RGB color, returns the internal live array, so copy it before changing it. |
-| `anim.prop(value, duration?, ease?)` (setters) | `AnimatableObject` (chainable) | Animates from the current value to `value`. A `duration` or `ease` passed here stays in effect for later calls on that property. |
+| `anim.prop(value, duration?, ease?)` (setters) | `AnimatableObject` (chainable) | Animates from the property's last number to `value`. A `duration` or `ease` passed here stays in effect for later calls on that property (it calls `stretch`). |
 | `revert()` | `this` | Reverts every property animation, which restores or removes the inline styles it wrote. It also replaces every property method with a no-op that returns `undefined`. |
 
 ### Properties `animatable/animatable-properties`
@@ -76,6 +76,15 @@ export function animatableColor(swatch: HTMLElement): void {
 
 The getter and setter share one overloaded type, so cast the getter's result (`as number` or `as number[]`).
 
+**Hand-over after a timeline.** When a timeline or another animation has moved the same value, the Animatable still starts from its own stale number, and since the newest animation wins it jumps. Hand over with a zero-duration call to the current value, then pass the duration on every later call, because a duration passed once stays:
+
+```ts
+turn.yaw!(state.yaw, 0)   // take over from where the timeline left the value
+turn.yaw!(target, TURN)   // follow; the duration goes on every call
+```
+
+`platform/assets/js/wonders/fractal.ts` does this when a drag starts after a tour.
+
 ---
 
 ## Draggable `draggable`
@@ -112,8 +121,8 @@ Settings marked "fn" also accept `(draggable) => value`, which is re-evaluated b
 | `releaseStiffness` | `number` (0–10000) | `80` | Stiffness of the release spring. Lower values move more slowly. Ignored when `releaseEase` is a spring. |
 | `releaseDamping` | `number` (0–10000) | `20` in the source (the docs say `10`) | Damping of the release spring. Lower values bounce more at the bounds. Ignored when `releaseEase` is a spring. |
 | `velocityMultiplier` | `number >= 0`, fn | `1` | Scales the flick velocity: `0` removes the throw and `2` doubles it. |
-| `minVelocity` | `number >= 0`, fn | `0` | Lower limit on release velocity. |
-| `maxVelocity` | `number >= 0`, fn | `50` | Upper limit on release velocity. |
+| `minVelocity` | `number >= 0`, fn | `0` | Lower limit on release velocity, in pixels per time unit. |
+| `maxVelocity` | `number >= 0`, fn | `50` (`50000` under `engine.timeUnit = 's'`) | Upper limit on release velocity, in pixels per time unit: per millisecond by default, per second under `'s'`. |
 | `releaseEase` | `EasingParam` | `eases.outQuint` | Ease for the release, snap and back-in-bounds motion. Passing `spring({...})` replaces `releaseMass`, `releaseStiffness` and `releaseDamping`, and the spring's own `velocity` is replaced by the drag velocity. |
 | `dragSpeed` | `number`, fn | `1` | Scales how far the target moves per unit of pointer movement. `0` blocks dragging and a negative value inverts it. |
 | `dragThreshold` (4.2.1) | `number \| { mouse?: number; touch?: number }`, fn | `{ mouse: 3, touch: 7 }` | Distance in px the pointer must move before a drag starts. A single number applies to both pointer types. |
@@ -172,7 +181,7 @@ Types come from `draggable.d.ts`. "rw" marks setters you can use. Many fields ar
 | `containerArray` | `number[] \| null` | The array form of `container`, if one was given. |
 | `$container`, `$target`, `$trigger` | `HTMLElement` | Resolved elements. `$container` is `document.body` when there is no container. |
 | `$scrollContainer` | `Window \| HTMLElement` | Element that auto-scrolls. |
-| `velocity` | `number` | Current speed, clamped to `[minVelocity, maxVelocity]`. |
+| `velocity` | `number` | Current speed, clamped to `[minVelocity, maxVelocity]`, in pixels per time unit (per second under `engine.timeUnit = 's'`). Read-only: assigning throws a `TypeError`. |
 | `angle` | `number` | Movement direction in radians. |
 | `xProp`, `yProp` | `string` | Properties the axes write to (`translateX` / `translateY` or the `mapTo` values). |
 | `destX`, `destY` | `number` | Current release or snap destination. |
@@ -187,12 +196,12 @@ Types come from `draggable.d.ts`. "rw" marks setters you can use. Many fields ar
 | `dragArea` | `[x, y, w, h]` | Visible container rect. |
 | `scrollBounds`, `targetBounds` | `[t, r, b, l]` | Internal bounds. |
 | `window` | `[w, h]` | Viewport size. |
-| `activeProp` | `string` | Main axis property: `yProp`, or `xProp` when y is locked. Nothing reads it in 4.5.0. |
+| `activeProp` | `string` | Main axis property: `yProp`, or `xProp` when y is locked. Nothing reads it in 5.0.0. |
 | `animate` | `AnimatableObject` | The internal Animatable that drives position. |
 | `parameters` | `DraggableParams` | The original parameters object, which `refresh()` reads again. |
 | `onGrab` … `onAfterResize` | `Callback<this>` (rw) | The eight callbacks. |
 
-The docs also list `pointerVelocity` and `pointerAngle`. Neither exists in 4.5.0.
+The docs also list `pointerVelocity` and `pointerAngle`. Neither exists in 5.0.0.
 
 ```ts
 export function draggableCard(card: HTMLElement, board: HTMLElement, onDrop: (x: number, y: number) => void): Draggable {
@@ -272,9 +281,27 @@ The `sync` value (`boolean | number | string | EasingParam`) is read in this ord
 | --- | --- | --- |
 | `false`, `0` | none | The linked object is paused by `link()` and stays paused. Only callbacks run. |
 | `true`, `1`, `'linear'` | playback progress (`.../playback-progress`) | Linked progress equals scroll progress between `enter` and `leave`. |
-| number in `(0, 1)` | smooth scroll (`.../smooth-scroll`) | Progress eases toward the scroll position each frame. Smaller values catch up more slowly. |
+| number in `(0, 1)` | smooth scroll (`.../smooth-scroll`) | Progress is damped toward the scroll position. Smaller values catch up more slowly, in the same time at any frame rate: the runtime damps with `.004 * 227 ** sync` against the time since the last scroll event, about 2500 ms at `0` down to 11 ms at `1`. The scale changed in 5.0.0; see below. |
 | an easing string or function (`'inOutCirc'`, `'out(3)'`, `eases.outQuad`) | eased scroll (`.../eased-scroll`) | Progress is remapped through the ease. |
 | any other string | method names (`.../method-names`) | Space-separated method names on the linked object. Unknown names do nothing. |
+
+The 5.0.0 smoothing scale is not the 4.5.0 one. A value carried over unconverted lags far more near `0` and far less near `1`. To keep a 4.5.0 value's catch-up time at 60 fps:
+
+```js
+const sync5 = Math.log(-150 * Math.log(.99 - .19 * sync4)) / Math.log(227)
+```
+
+| 4.5.0 | 5.0.0 |
+| --- | --- |
+| `.1` | `.27` |
+| `.12` | `.3` |
+| `.25` | `.4` |
+| `.5` | `.52` |
+| `.75` | `.59` |
+| `.9` | `.63` |
+| `.99` | `.65` |
+
+So `.65` catches up in about 0.4 s and `.27` in about 3 s, while `.99` takes about 0.07 s and `.1` about 8 s. The template's frosted glass uses `0.3` (`platform/assets/js/hooks/frosted_glass.ts`).
 
 Method-name positions:
 
@@ -310,7 +337,7 @@ Each callback is `Callback<ScrollObserver>` and defaults to `noop`. When the tar
 | `refresh()` | `this` | Re-evaluates `repeat`, `axis`, `enter` and `leave` and re-measures bounds. Container resizes already trigger it; call it yourself when the target's layout moves without the container changing size. |
 | `revert()` | `this` (`undefined` if already reverted) | Detaches the observer and removes its debug markup. Once the last observer on a container is gone, the container's scroll listener, ResizeObserver and timers are removed too. The linked object is **not** reverted. |
 
-The types also list `debug()`, `removeDebug()`, `updateBounds()` and `handleScroll()`. These are internal.
+The types also list `debug()` (returns the observer), `refreshDebug(previous?)` (returns the observer), `removeDebug()`, `updateBounds()` and `handleScroll()`. These are internal to the `debug` setting and the scroll loop.
 
 ### Properties `events/onscroll/scrollobserver-properties`
 
@@ -345,7 +372,7 @@ export function scrollScrub(panel: HTMLElement, scroller: HTMLElement): () => vo
       container: scroller,
       enter: 'bottom-=50 top',
       leave: 'top+=60 bottom',
-      sync: 0.25,
+      sync: 0.4, // 5.0.0 scale
     }),
   });
   return () => { anim.revert(); }; // also reverts the observer given through autoplay
@@ -372,9 +399,9 @@ export function scrollTriggered(section: HTMLElement, items: HTMLElement[]): () 
 
 ---
 
-## Docs vs types (4.5.0)
+## Docs vs types (5.0.0)
 
-- `import { events } from 'animejs'` does not compile, because 4.5.0 has no `events` namespace export. Use `import { onScroll } from 'animejs'` or `'animejs/events'`.
+- `import { events } from 'animejs'` does not compile, because 5.0.0 has no `events` namespace export. Use `import { onScroll } from 'animejs'` or `'animejs/events'`.
 - Draggable `releaseDamping` defaults to `20` in the source. The docs say `10`.
 - Draggable `refresh()` returns `void`. The docs say it returns the draggable, so don't chain from it.
 - Draggable properties: `releaseSpring` is really `releaseXSpring`/`releaseYSpring`. `pointerVelocity` and `pointerAngle` do not exist. `containerArray` is `number[] | null`, not a list of elements. `pointer` has 8 entries, not 4.
@@ -383,7 +410,7 @@ export function scrollTriggered(section: HTMLElement, items: HTMLElement[]): () 
 - `mapTo` is documented with default `null`. The value actually used is `translateX`/`translateY`.
 - The docs' callbacks overview snippet shows `containerStiffness` and `containerEase`. These are not options. The real names are `releaseStiffness` and `releaseEase`.
 - Options that exist in the types but not the docs: Animatable `composition` and `on*` callbacks; Draggable per-axis `composition`; ScrollObserver `id`. `ScrollObserver.link()` also accepts a `WAAPIAnimation`.
-- The 4.5.0 `.d.ts` files reference `NodeJS.Timeout` and `NodeJS.Immediate`. With `skipLibCheck: false` and no `@types/node`, `tsc` fails inside `engine.d.ts` and `text/split.d.ts`. Add `@types/node` or set `skipLibCheck: true`.
+- The 5.0.0 `.d.ts` files reference `NodeJS.Timeout`. With `skipLibCheck: false` and no `@types/node`, `tsc` fails inside `engine.d.ts` and `text/split.d.ts`. Add `@types/node` or set `skipLibCheck: true`.
 
 ## Gotchas
 
@@ -400,7 +427,7 @@ export function scrollTriggered(section: HTMLElement, items: HTMLElement[]): () 
 - With a spring `releaseEase`, `releaseMass`, `releaseStiffness` and `releaseDamping` are ignored, and so is the spring's own `velocity`.
 - `onRelease` also fires on a tap with no drag, because only the grab is checked.
 - In a threshold pair string the container comes first, as in `'bottom top'`. A number on its own sets only the container side.
-- `sync: 0` or `false` means no sync at all, and the linked object stays paused. For smoothing, use a value strictly between 0 and 1.
+- `sync: 0` or `false` means no sync at all, and the linked object stays paused. For smoothing, use a value strictly between 0 and 1, on the 5.0.0 scale (convert any value written for 4.5.0 with the table above).
 - A `sync` string that is a valid easing name switches to eased mode. `'linear'` means exact progress sync, not an ease. Any other string is split into method names, and misspelled names fail silently.
 - `repeat: false` makes the observer revert itself once it completes.
 - `ScrollObserver.revert()` leaves the linked animation and its inline styles in place. `animation.revert()` reverts an observer only if it came in through `autoplay`; one attached with `link()` must be reverted separately.

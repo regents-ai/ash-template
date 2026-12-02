@@ -1,6 +1,6 @@
-# Anime.js v4: getting started, `animate()` and easings
+# Anime.js 5: getting started, `animate()` and easings
 
-Reference for the core of Anime.js 4.5.0 (npm `animejs`): installing and importing it, the `animate()` function with everything it accepts (targets, property kinds, value syntaxes, per-tween parameters, keyframes, playback settings, callbacks) and the `JSAnimation` object it returns, plus every easing the library ships. Read it before writing or reviewing any `animate()` call in a TypeScript island that runs inside a Phoenix LiveView hook. All names, defaults and types were checked against the 4.5.0 `.d.ts` files and, where the two disagreed, against the shipped JavaScript. Fetch a live page with `uv run scripts/animejs_docs.py <path>`, using the path shown in backticks after each heading. Badges: **JS** means only the JavaScript engine `animate()` has it, **WAAPI** means only `waapi.animate()` has it. No badge means both.
+Reference for the core of Anime.js 5.0.0 (npm `animejs`): installing and importing it, the `animate()` function with everything it accepts (targets, property kinds, value syntaxes, per-tween parameters, keyframes, playback settings, callbacks) and the `JSAnimation` object it returns, plus every easing the library ships. Read it before writing or reviewing any `animate()` call in a TypeScript island that runs inside a Phoenix LiveView hook. All names, defaults and types were checked against the 5.0.0 `.d.ts` files and, where the two disagreed, against the shipped JavaScript. Fetch a live page with `uv run scripts/animejs_docs.py <path>`, using the path shown in backticks after each heading. Badges: **JS** means only the JavaScript engine `animate()` has it, **WAAPI** means only `waapi.animate()` has it. No badge means both.
 
 ---
 
@@ -15,7 +15,7 @@ Reference for the core of Anime.js 4.5.0 (npm `animejs`): installing and importi
 
 ### Module imports `getting-started/module-imports`
 
-Everything is a named export of `'animejs'`, and the package tree-shakes well with esbuild or Vite. The root module also re-exports four namespaces: `easings`, `utils`, `svg`, `text`, plus `globals`. Without a bundler, or where tree shaking is off, import from a subpath so only that module loads:
+Everything is a named export of `'animejs'`, and the package tree-shakes well with esbuild or Vite. The root module also re-exports four namespaces: `easings`, `utils`, `svg`, `text`, plus `globals` and `version` (the string `'5.0.0'`). Without a bundler, or where tree shaking is off, import from a subpath so only that module loads:
 
 | Subpath | Main exports |
 | --- | --- |
@@ -160,6 +160,7 @@ Signature (`FunctionValue`): `(target?: Target, index?: number, targets?: Target
 
 - The function can return a tween value or a tween parameter object (`{ to, duration, ease, ... }`).
 - Function values also work for `duration`, `delay`, `ease` and `composition`, but not for `modifier` or `loopDelay`.
+- A function-based `delay` runs first, before the function-based `to`, `from`, `ease` and `duration` of the same property, so functions sharing a counter or seeded random see it in that order. It also runs when a function value such as `scrambleText()` returns its own `delay`; its result is then unused.
 - If the function returns `undefined`, `null`, `NaN` or `false`, the value becomes `0`.
 - `.refresh()` calls the functions again for property values, but not for `duration`/`delay`.
 - TypeScript: a one-argument function on a property key cannot be contextually typed, because the params type is a string-keyed union that also contains one-argument callbacks and modifiers. Annotate it (`(target: Target) => ...`). Functions with zero, two or more arguments are inferred.
@@ -191,7 +192,7 @@ Set them at the top level of the params (global: they apply to every property) o
 | `from` | `animation/tween-parameters/from` | tween value | current value (when only `to` is given) | Start value; animates from it to the current value. Local only. Required unless `to` is set. Since 4.0.0. |
 | `delay` | `animation/tween-parameters/delay` | `number ≥ 0` or function | the animation's `delay` (default `0`) | Wait before the tween starts, in ms. |
 | `duration` | `animation/tween-parameters/duration` | `number ≥ 0` or function | the animation's `duration` (default `1000`) | Tween length in ms. Values above `1e12` or `Infinity` are clamped to `1e12`. |
-| `ease` | `animation/tween-parameters/ease` | built-in name `string`, `EasingFunction`, `Spring`, or function returning one | `'out(2)'` | Rate-of-change curve for this tween. Since 4.0.0. |
+| `ease` | `animation/tween-parameters/ease` | built-in name `string`, `EasingFunction`, `Spring`, or function returning one | `'out(2)'` | Rate-of-change curve for this tween. A string takes arguments only for the power, Back and Elastic eases (see [Easings](#easings-easings)). Since 4.0.0. |
 | `composition` **JS** | `animation/tween-parameters/composition` | `'replace' \| 'none' \| 'blend' \| 0 \| 1 \| 2` | `'replace'`, or `'none'` when there are 1000 or more targets | What happens when another animation drives the same property of the same target. Since 4.0.0. |
 | `modifier` **JS** | `animation/tween-parameters/modifier` | `(value: number) => number \| string` | identity (docs say `null`) | Changes the numeric value on each frame, before any unit is added back. Most `utils` helpers (`utils.round(0)`, `utils.clamp`, `utils.snap`...) work as modifiers. Since 4.0.0. |
 
@@ -199,7 +200,7 @@ Composition modes:
 
 | Mode | Effect |
 | --- | --- |
-| `'replace'` / `0` | The new tween takes over the property and cancels the older animation's overlapping tweens. If all of the older animation's tweens are replaced, it pauses (`onPause` fires). |
+| `'replace'` / `0` | The new tween takes over the property and cancels the older animation's overlapping tweens, including those still in their `delay`: the newest animation wins outright. If all of the older animation's tweens are replaced, it pauses (`onPause` fires). Only `.restart()`, `.play()` or `.seek()` on the replaced animation takes its properties back, cancelling the newer one without its `onComplete`. |
 | `'none'` / `1` **JS** | No bookkeeping. Both animations keep writing to the property and the longer one wins at the end. Faster to create. |
 | `'blend'` / `2` **JS** | Additive: values from animations running at once are summed. Best for movement (`translate`, `scale`, `rotate`). Only works when all blended animations play **forward** at the same time. Not supported with multi-keyframe values, colors, `reverse()`, `loop`, `reversed` or `alternate`. |
 
@@ -282,6 +283,7 @@ All are top-level keys. Each default can be changed through `engine.defaults.<na
 | `frameRate` **JS** | `.../framerate` | `number > 0` | `240` | Frame cap (fps), limited in practice by the display and browser. Change later with `anim.fps`. Since 4.0.0. |
 | `playbackRate` | `.../playbackrate` | `number ≥ 0` | `1` | Speed multiplier. `0` freezes it. Change later with `anim.speed`. Since 4.0.0. |
 | `playbackEase` **JS** | `.../playbackease` | `EasingParam` | `null` | One ease applied to the whole run (all keyframes) instead of per segment. Since 4.0.0. |
+| `muted` **JS** | `.../muted` | `boolean` | `false` | Keeps the timing (it begins, loops and completes on time) but writes no value, calls no callback and never resolves `then()`. A target property named `muted` can no longer be animated or set with `utils.set()`; write `video.muted = true`. Readable as `anim.muted`. Since 5.0.0. |
 | `persist` **WAAPI** | `.../persist` | `boolean` | `false` (`true` for scroll-linked WAAPI animations) | Keep a finished WAAPI animation alive so methods still work on it. Otherwise the browser animation is cancelled and freed when it ends. Since 4.2.0. |
 | `id` | not a docs page | `number \| string` | an auto-increment number | Label, readable as `anim.id`. |
 
@@ -321,17 +323,17 @@ Every callback receives the animation as its only argument (`Callback<JSAnimatio
 | `onRender` **JS** | `.../onrender` | Only on ticks that actually write values. Skipped during `delay` and `loopDelay`. Also fired once at creation when `autoplay: false` and a `from` value is set. |
 | `onLoop` **JS** | `.../onloop` | Each time an iteration ends and another begins (not after the last). |
 | `onPause` **JS** | `.../onpause` | When a running animation stops: `.pause()`, `.cancel()`, `.revert()`, all of its tweens replaced by a `'replace'` animation, or all targets removed with `utils.remove`. |
-| `then(cb?)` | `.../then` | Method, not a param. Returns a `Promise` that resolves when the animation completes (immediately if it already has). |
+| `then(cb?)` | `.../then` | Method, not a param. Returns a `Promise` that settles when the animation completes (at once if it already has). It resolves with the callback's result, waits for a returned promise or animation, rejects when the callback throws, and resolves to the animation when there is no callback. It never settles after `cancel()`/`revert()` or on a `muted` animation. |
 
 (`...` = `animation/animation-callbacks`.)
 
 ```ts
 await animate(el, { opacity: 0, duration: 200 });
-const slide = animate(el, { x: 10 });
-slide.then(() => console.log(slide.targets.length));
+const count = await animate(el, { x: 10 }).then(slide => slide.targets.length);
+await intro.then(() => outro.play()); // settles when outro completes too
 ```
 
-`then()` exists so that `await anim` works: while the callback runs, `then` is set to `null` to avoid infinite recursion. In the types this makes the callback's argument `JSAnimation & { then: null }`, which TypeScript reduces to `never`. Use the outer variable (as above), not the argument.
+`then` is a getter typed `<T>(callback?: (this: void, self: Omit<this, 'then'>) => T) => Promise<Awaited<T>>`, so the callback's argument is the animation without `then` and is safe to use.
 
 ---
 
@@ -349,10 +351,10 @@ All return the animation, so they chain. Page paths are `animation/animation-met
 | `resume()` | 1.0.0 | `(): this` | Continue in the current direction. |
 | `complete()` | 4.0.0 | `(muteCallbacks?: boolean \| number): this` | Jump to the end state, fire `onComplete` (unless muted), then `cancel()`. The docs do not list the argument. |
 | `cancel()` | 4.0.0 | `(): this` | Pause, leave the engine loop, drop its tweens from composition. Values stay where they are. Can be revived with `play()`/`restart()`/`seek()`. |
-| `revert()` | 4.0.0 | `(): this` | Cancel, restore every value this animation touched to what it was before, and revert a linked `onScroll` observer. Use it to destroy an animation. |
+| `revert(render?)` | 4.0.0 | `(render = true): this` | Seek to 0, cancel, restore every value this animation touched to what it was before, and revert a linked `onScroll` observer. `render: false` skips the seek to 0 and leaves the clock where it is. Use it to destroy an animation. |
 | `reset(softReset?)` **JS** | 3.0.0 | `(softReset = false): this` | Pause and reset `currentTime`, `progress`, `reversed`, `began`, `completed`. With `true`, internal state only, no render. |
 | `seek(time, muteCallbacks?)` | 1.0.0 | `(time: number, muteCallbacks?: boolean \| number, internalRender?: boolean \| number): this` | Jump to `time` ms (delay excluded). Keeps its play/pause state. The third argument is internal (types only). |
-| `stretch(duration)` **JS** | 4.0.0 | `(newDuration: number): this` | Rescale the total duration (all iterations) and every tween, delay and `loopDelay` in proportion. Stretching to `0` makes every tween `0` long, so they stay equal on later stretches. |
+| `stretch(duration)` **JS** | 4.0.0 | `(newDuration: number): this` | Rescale the total duration (all iterations) and every tween, delay and `loopDelay` in proportion. The only way to change a duration: `duration` is read-only. Stretching to `0` makes every tween `0` long, so they stay equal on later stretches. |
 | `refresh()` **JS** | 4.0.0 | `(): this` | Re-run function-based and `var()` property values: `from` becomes the current value and `to` is computed again. `duration`/`delay` are not refreshed. |
 
 ```ts
@@ -370,19 +372,20 @@ anim.revert();
 
 ## Properties `animation/animation-properties`
 
-Available on `JSAnimation`. Rows without a badge also exist on `WAAPIAnimation`. The setters for time and progress seek (pausing then resuming if it was running).
+Available on `JSAnimation`. Rows without a badge also exist on `WAAPIAnimation`. The setters for time and progress seek (pausing then resuming if it was running). A `get` property is read-only: assigning it throws a `TypeError` in a module.
 
 | Name | Type | Access | Meaning |
 | --- | --- | --- | --- |
 | `id` **JS** | `string \| number` | get/set | Identifier. |
 | `targets` | `Target[]` | get | Resolved targets. |
-| `currentTime` | `number` | get/set | Global time in ms, clamped to `[-delay, duration]`. |
-| `iterationCurrentTime` **JS** | `number` | get/set | Time inside the current iteration. |
-| `deltaTime` **JS** | `number` | get | ms since the previous frame. |
+| `currentTime` | `number` | get/set | Global time, clamped to `[-delay, duration]`. Reads whole milliseconds in the time unit (`seek(12.3456)` reads `12`). |
+| `iterationCurrentTime` **JS** | `number` | get/set | Time inside the current iteration, rounded like `currentTime`. |
+| `deltaTime` **JS** | `number` | get | Time since the previous frame, in the time unit. Read-only. |
 | `progress` | `number` | get/set | Overall progress, `0`..`1`. |
 | `iterationProgress` **JS** | `number` | get/set | Progress of the current iteration, `0`..`1`. |
 | `currentIteration` **JS** | `number` | get/set | Current iteration index. |
-| `duration` | `number` | get | Total ms including loops and loop delays. |
+| `duration` | `number` | get | Total ms including loops and loop delays. Read-only: change it with `stretch()`. A zero duration reads `1e-7`. |
+| `muted` **JS** | `boolean` | get/set | The `muted` setting. |
 | `speed` | `number` | get/set | Playback-rate multiplier. |
 | `fps` **JS** | `number` | get/set | Frame cap. |
 | `paused` | `boolean` | get/set | Paused state. |
@@ -391,7 +394,8 @@ Available on `JSAnimation`. Rows without a badge also exist on `WAAPIAnimation`.
 | `reversed` **JS** | `boolean` | get/set | Direction flag. Setting it calls `reverse()`/`play()`. |
 | `backwards` **JS** | `boolean` | get | Currently moving backwards (e.g. an `alternate` return leg). |
 | `cancelled` **JS** | `boolean` | get/set | In the types only. `true` after `cancel()`/`revert()`/`complete()`. Setting `false` resets and plays. |
-| `iterationDuration`, `iterationCount` **JS** | `number` | get | In the types only. One iteration's ms, and total iterations (`loop + 1`). |
+| `iterationDuration` **JS** | `number` | get | Read-only. One iteration's ms. |
+| `iterationCount` **JS** | `number` | get | In the types only. Total iterations (`loop + 1`). |
 
 ```ts
 anim.currentTime = 250;
@@ -412,13 +416,15 @@ Use an easing in `ease` (per tween or global), in `playbackEase`, and in `stagge
 
 Pass them as a string (`ease: 'outQuad'`, `ease: 'outElastic(.8, 1.2)'`) or as functions on `eases` (`eases.outQuad`, `eases.outElastic(.8, 1.2)`). Every family has four variants: `in<X>`, `out<X>`, `inOut<X>`, `outIn<X>`.
 
+A string ease is parsed by `easings/eases/parser.js`. It takes arguments only for `in`, `out`, `inOut`, `outIn` and the Back and Elastic eases (`'out(3)'`, `'outBack(2)'`, `'outElastic(1, .55)'`). Any other string with arguments (`'outQuad(2)'`, `'cubicBezier(...)'`, `'steps(4)'`, `'linear(...)'`, `'irregular(...)'`) and any unknown name (`'ouIn(5)'`) plays **linear, with no warning**. For a parameterised ease other than those, import the function and pass it.
+
 | Family | Names | Parameters (runtime default) |
 | --- | --- | --- |
 | Linear | `'linear'` (alias `'none'`) | none |
 | Power | `'in'`, `'out'`, `'inOut'`, `'outIn'` | `power`: docs give `1.675`, the runtime uses `1.68`. `'out(3)'` = cubic out. |
 | Quad, Cubic, Quart, Quint | `'inQuad'` ... `'outInQuint'` | none (powers 2, 3, 4, 5) |
 | Sine | `'inSine'` ... `'outInSine'` | none |
-| Expo | `'inExpo'` ... `'outInExpo'` | none |
+| Expo | `'inExpo'` ... `'outInExpo'` | none. Ends exactly on its target. |
 | Circ | `'inCirc'` ... `'outInCirc'` | none |
 | Bounce | `'inBounce'` ... `'outInBounce'` | none |
 | Back | `'inBack'` ... `'outInBack'` | `overshoot`: docs give `1.70158`, the runtime uses `1.7` |
@@ -432,10 +438,10 @@ WAAPI also takes native CSS strings (`'ease'`, `'ease-in'`, `'ease-out'`, `'ease
 
 | Function | Page | Since | Signature (runtime defaults) | Meaning |
 | --- | --- | --- | --- | --- |
-| `cubicBezier` | `easings/cubic-bezier-easing` | 2.0.0 | `cubicBezier(x1 = .5, y1 = 0, x2 = .5, y2 = 1): EasingFunction` | CSS-style Bézier. `x1`, `x2` must be in `0..1`. `y` values can go past the range (below 0 pulls back first, above 1 overshoots). WAAPI: pass the string `'cubic-bezier(...)'` or `'cubicBezier(...)'`. |
-| `linear` | `easings/linear-easing` | 4.0.0 | `linear(...stops: (number \| string)[]): EasingFunction` | Piecewise-linear through the stops (at least 2). A stop is a number (output value, 0 = start, 1 = end, may overshoot) or `'value pct%'` to pin its timing. Timing is not allowed on the first and last stops. Stops without timing are spread evenly. WAAPI: the string `'linear(0, 0.5 50%, 1)'`. |
-| `steps` | `easings/steps-easing` | 3.0.0 | `steps(steps = 10, fromStart = false): EasingFunction` | Jumps in equal steps. `fromStart: true` jumps at the start of each step, else at the end. WAAPI: `'steps(5)'`, `'steps(5, start)'`. |
-| `irregular` | `easings/irregular-easing` | 4.0.0 | `irregular(length = 10, randomness = 1): EasingFunction` | Linear path through randomized points. `randomness` scales how far they stray. JS only (WAAPI gets it converted to a `linear()` string). Random on every call. |
+| `cubicBezier` | `easings/cubic-bezier-easing` | 2.0.0 | `cubicBezier(x1 = .5, y1 = 0, x2 = .5, y2 = 1): EasingFunction` | CSS-style Bézier. `x1`, `x2` must be in `0..1`. `y` values can go past the range (below 0 pulls back first, above 1 overshoots). JS `animate()` needs the function; the string plays linear. WAAPI: pass the string `'cubic-bezier(...)'` or `'cubicBezier(...)'`. |
+| `linear` | `easings/linear-easing` | 4.0.0 | `linear(...stops: (number \| string)[]): EasingFunction` | Piecewise-linear through the stops (at least 2). A stop is a number (output value, 0 = start, 1 = end, may overshoot) or `'value pct%'` to pin its timing. Timing is not allowed on the first and last stops. Stops without timing are spread evenly. JS `animate()` needs the function. WAAPI: the string `'linear(0, 0.5 50%, 1)'`. |
+| `steps` | `easings/steps-easing` | 3.0.0 | `steps(steps = 10, fromStart = false): EasingFunction` | Jumps in equal steps. `fromStart: true` jumps at the start of each step, else at the end. JS `animate()` needs the function. WAAPI: `'steps(5)'`, `'steps(5, start)'`. |
+| `irregular` | `easings/irregular-easing` | 4.0.0 | `irregular(length = 10, randomness = 1, seed?: number \| false): EasingFunction` | Each step gets a random speed around a constant pace; it never holds still or reaches `1` early. A `randomness` above `1` makes more slow steps and fewer fast ones. Random on every call unless a numeric `seed` is given (`irregular(12, 1.5, 7)` gives the same steps every call and page load). JS only (WAAPI gets it converted to a `linear()` string). |
 
 ```ts
 animate(el, { x: 100, ease: 'outElastic(1, .5)' });
@@ -443,13 +449,13 @@ animate(el, { x: 100, ease: eases.outBack(2.5) });
 animate(el, { x: 100, ease: cubicBezier(0.7, 0.1, 0.5, 0.9) });
 animate(el, { x: 100, ease: steps(5, true) });
 animate(el, { x: 100, ease: linear(0, '0.8 40%', 1) });
-animate(el, { x: 100, ease: irregular(12, 0.5) });
+animate(el, { x: 100, ease: irregular(12, 0.5, 7) });
 waapi.animate(el, { x: 100, ease: 'cubic-bezier(0, 0, 0.58, 1)' });
 ```
 
 ### Spring `easings/spring` (since 3.0.0)
 
-`spring(parameters?: SpringParams): Spring`. The result is a `Spring` object, not a plain function. It carries `.ease` and a computed `.settlingDuration`, and **its settling time replaces the tween's `duration`** (e.g. `spring({ bounce: .2, duration: 300 })` makes an animation about 640 ms long whatever `duration` says). `createSpring()` is a deprecated alias that logs a warning.
+`spring(parameters?: SpringParams): Spring`. The result is a `Spring` object, not a plain function. It carries `.ease` and a computed, read-only `.settlingDuration`, and **its settling time replaces the tween's `duration`** (e.g. `spring({ bounce: .2, duration: 300 })` makes an animation 640 ms long whatever `duration` says). `createSpring()` is a deprecated alias that logs a warning.
 
 Two ways to set it up (the perceived pair wins if either of its keys is set; it resets `mass` to 1 and `velocity` to 0):
 
@@ -461,9 +467,9 @@ Two ways to set it up (the perceived pair wins if either of its keys is set; it 
 | Physics | `stiffness` | `number` | `0..10000` | `100` | Stiffer means faster and snappier. |
 | Physics | `damping` | `number` | `0..10000` | `10` | More damping means less oscillation. |
 | Physics | `velocity` | `number` | `-10000..10000` | `0` | Starting speed toward the target. |
-| Callback **JS** | `onComplete` | `(anim: JSAnimation) => any` | | no-op | Fires when the **perceived** duration is reached, usually well before the animation's own `onComplete` (which waits for the settle time). |
+| Callback **JS** | `onComplete` | `Callback<JSAnimation, Spring>`: `(this: Spring, anim: JSAnimation) => any` | | no-op | Fires when the **perceived** duration is reached, usually well before the animation's own `onComplete` (which waits for the settle time). |
 
-The instance exposes get/set `bounce`, `duration`, `stiffness`, `damping`, `mass`, `velocity` (setting one recomputes the curve), plus `settlingDuration`, `completed`, `parent`. With no arguments, `spring()` equals `bounce .5, duration 628` and settles in about 1760 ms.
+The instance exposes get/set `bounce`, `duration`, `stiffness`, `damping`, `mass`, `velocity` (setting one recomputes the curve), plus read-only `settlingDuration` and `minSettlingDuration`, `completed`, `parent`. `stretch(ms)` retunes stiffness, damping and velocity so the spring settles at about that time, keeping bounce and shape; a target at or below `minSettlingDuration` is refused, and the result can land short (`spring({ bounce: .2, duration: 300 }).stretch(1000)` settles at 980). Assigning `settlingDuration` throws a `TypeError`. With no arguments, `spring()` equals `bounce .5, duration 628` and settles in 1760 ms.
 
 ```ts
 animate(el, { x: 100, ease: spring({ bounce: 0.3, duration: 400 }) });
@@ -485,14 +491,16 @@ return items.map((item) =>
 
 ## Rewriting v3 code
 
-Source: the library's GitHub wiki page "Migrating from v3 to v4", checked against 4.5.0. v4 does
-not reject v3 option names; it animates them as properties (Gotcha 1), so convert every one.
+Source: the library's GitHub wiki page "Migrating from v3 to v4", checked against 5.0.0. The
+current API does not reject v3 option names; it animates them as properties (Gotcha 1), so
+convert every one.
 
-| v3 | v4 |
+| v3 | 5 |
 | --- | --- |
 | `import anime from 'animejs'`; `anime({targets, ...})` | `import {animate} from 'animejs'`; `animate(targets, {...})` |
 | `easing: 'easeOutQuad'` | `ease: 'outQuad'` (drop the `ease` prefix everywhere). Default is now `'out(2)'` |
-| `easing: 'spring(1, 80, 10, 0)'` | `ease: spring({mass: 1, stiffness: 80, damping: 10, velocity: 0})`. The wiki's `createSpring()` is deprecated in 4.5 and logs a warning |
+| `easing: 'cubicBezier(...)'` / `'steps(...)'` | `ease: cubicBezier(...)` / `ease: steps(...)`, imported |
+| `easing: 'spring(1, 80, 10, 0)'` | `ease: spring({mass: 1, stiffness: 80, damping: 10, velocity: 0})`. The wiki's `createSpring()` is deprecated and logs a warning |
 | `easing: () => t => ...` | `ease: t => ...` (pass the easing function itself) |
 | `{value: x, duration}` per property or keyframe | `{to: x, duration}` |
 | `direction: 'reverse'` / `'alternate'` | `reversed: true` / `alternate: true` |
@@ -513,25 +521,42 @@ not reject v3 option names; it animates them as properties (Gotcha 1), so conver
 | `anime.suspendWhenDocumentHidden` | `engine.pauseOnDocumentHidden` |
 | `anime.running` | removed |
 
-## Where the docs and the 4.5.0 types or runtime disagree
+## From 4.5.0
+
+Code written for 4.5.0 runs on 5.0.0 but some of it moves differently or throws. The full
+list, with searches to find each case, is in [moving-to-5.md](moving-to-5.md).
+
+| 4.5.0 habit | 5 |
+| --- | --- |
+| `anim.duration = 2000` | `anim.stretch(2000)`; the assignment throws |
+| `computeDeltaTime()` | read `deltaTime` |
+| `onScroll({sync: .5})` | `onScroll({sync: .52})`, see [interaction.md](interaction.md) |
+| `stagger([200, 800], {start: 100})` for 100 to 700 | `stagger([0, 600], {start: 100})` |
+| `tl.labels.hasOwnProperty('intro')` | `Object.hasOwn(tl.labels, 'intro')` |
+| `utils.set(video, {muted: true})` | `video.muted = true` |
+| `tl.init()` to show `from` values | nothing: a child writes its `from` value when added |
+| comparing `utils.get(el, 'color')` to a hex string | `utils.parseColor(utils.get(el, 'color'))` |
+| `RandomNumberGenerator` | `ReturnType<typeof utils.createSeededRandom>` |
+
+## Docs vs types (5.0.0)
 
 - `spring` `bounce`/`duration`: the JSDoc in the types says the default is `0`. The runtime uses `0.5`/`628`, as the docs say.
 - `modifier` default: the docs say `null`. The runtime default is an identity function.
 - Power ease default: the docs and the type string literals say `1.675`, the runtime uses `1.68`. Back overshoot: the docs say `1.70158`, the types and runtime use `1.7`.
-- `complete(muteCallbacks?)`, `seek(..., internalRender?)`, the `cancelled` property, `iterationDuration` and `iterationCount` are in the types but not in the docs.
-- `TweenValues` / `TweenObjectValue` in the types include `fromTo`. The 4.5.0 runtime never reads it, so do not use it.
+- `complete(muteCallbacks?)`, `seek(..., internalRender?)`, the `cancelled` property and `iterationCount` are in the types but not in the docs.
+- `TweenValues` / `TweenObjectValue` in the types include `fromTo`. The 5.0.0 runtime never reads it, so do not use it.
+- `currentTime` and `iterationCurrentTime`: the migration guide says they read 7 decimals under `engine.timeUnit = 's'`. The runtime rounds them to whole milliseconds (`0.123` under `'s'`, `12` under `'ms'`).
 - `priority` is typed on `TimerOptions` (so `animate` accepts it), but it is not a known default key, so `animate()` would also treat it as a property to animate.
 - `import * as waapi from 'animejs/waapi'` (as the docs show) gives a namespace with no `animate`. Use `import { waapi } from 'animejs/waapi'`.
 - The WAAPI option types spell `Reversed` and `Alternate` with capitals, while the docs use `reversed`/`alternate`. The lowercase keys still type-check through the index signature.
-- `then(cb)`: the callback argument's type reduces to `never` (see Callbacks).
-- The `.d.ts` files name `NodeJS.Immediate` (engine) and `NodeJS.Timeout` (text splitter). A browser-only project with `skipLibCheck: false` and no `@types/node` fails to compile. Add `@types/node`, set `skipLibCheck: true`, or declare an empty `NodeJS` namespace.
+- The `.d.ts` files name `NodeJS.Timeout` (engine and text splitter). A browser-only project with `skipLibCheck: false` and no `@types/node` fails to compile. Add `@types/node`, set `skipLibCheck: true`, or declare an empty `NodeJS` namespace.
 
 ---
 
 ## Gotchas
 
 1. **Unknown keys become properties.** Any key not in `engine.defaults` is animated. v3 options such as `easing`, `direction: 'alternate'`, `endDelay`, or a misspelled `onCompete` (as in the docs' own spring example) are not errors. On DOM targets they turn into CSS or attribute tweens, and on objects they are written onto the object. v4 uses `ease`, `alternate`, `loopDelay`, `onComplete`.
-2. **Unknown ease strings fall back to linear silently.** `'ouIn(5)'` (a typo in several docs examples) plays linear with no warning. The strings `'steps(...)'`, `'linear(...)'`, `'cubicBezier(...)'` and `'irregular(...)'` log a warning and also play linear in JS `animate()`: import the function instead. Those strings only work in `waapi.animate()`.
+2. **Ease strings with the wrong shape play linear silently.** `'ouIn(5)'` (a typo in several docs examples), `'outQuad(2)'`, and the strings `'steps(...)'`, `'linear(...)'`, `'cubicBezier(...)'` and `'irregular(...)'` all play linear in JS `animate()` with no warning: import the function instead. Those four function strings only work in `waapi.animate()`. In a `createLayout` state, name the ease (`'outQuint'`).
 3. **Stylesheet transforms are invisible to JS `animate()`.** It reads only inline `style.transform`, so a class-applied `translate` or `scale` is ignored and later overwritten. Seed the value with `utils.set` or use WAAPI.
 4. **`loop: 3` means 4 plays.** `loop` counts repeats. `alternate` needs `loop ≥ 1` to show the return leg.
 5. **Spring overrides `duration`**, and the animation's `onComplete` waits for the settle time (often 2 to 3 times the perceived `duration`). Put UI-follow-up logic in the spring's own `onComplete`, or chain on the perceived time.
@@ -547,6 +572,10 @@ not reject v3 option names; it animates them as properties (Gotcha 1), so conver
 15. **`engine.defaults` is global and lives as long as the JS bundle.** In LiveView the bundle survives live navigation, so a changed default leaks into every later page. Set defaults once at app boot or not at all.
 16. **The engine pauses when the tab is hidden** (`engine.pauseOnDocumentHidden = true`) and catches up on return. Do not use animation callbacks as timers.
 17. **WAAPI animations end and are cancelled** unless `persist: true`. Calling `alternate()`/`resume()` on a finished one then does nothing.
+18. **Durations are read-only.** `duration`, `iterationDuration`, `deltaTime` and a spring's `settlingDuration` throw a `TypeError` when assigned in a module. Use `stretch(ms)`.
+19. **Individual transforms beat `transform`.** `animate(el, {x: 100, transform: 'rotate(45deg)'})` writes `translateX(100px)` whatever the key order, and `transform` is written after the other animated styles.
+20. **A property named `muted` is the setting**, not a target property. Write `video.muted` directly.
+21. **A custom ease function runs once per frame** for every property and target sharing its ease, delay and duration, so a counter or random inside it sees fewer calls than tweens.
 
 ---
 
@@ -564,5 +593,5 @@ Context: these objects run inside LiveView hooks, and the server can patch or re
   - LiveView patching makes the element's attributes match the server's markup, so a re-render of an element that Anime styled can remove its inline `style`. Anime's per-element transform cache survives that, and the next transform tween on the element writes back every cached transform part. The patch rules and fixes are in [liveview-islands.md](liveview-islands.md#what-a-liveview-patch-does-to-animejss-dom-writes).
 - **`WAAPIAnimation` (`waapi.animate()`, `persist`)**: `cancel()` runs `commitStyles()` first, so the current values stay as inline styles and the browser animations are freed. `revert()` cancels and then restores the inline styles it recorded at creation, removing the ones that were empty, and drops an empty `style` attribute. Without `persist`, each browser animation commits its styles and cancels itself when it finishes. With `persist: true` it stays alive until cancelled or reverted, so always tear it down in `destroyed()`. Individual transforms are written as `transform: translateX(var(--translateX)) ...` with registered custom properties. `cancel()`/`revert()` also leave `then()` unresolved. No listeners or observers unless scroll-linked. Full details in the WAAPI reference.
 - **`Spring` (`spring()`)**: plain data with no DOM, listeners or engine registration. Nothing to clean up. It holds a reference to the last animation that used it (`parent`), so drop it with the animation, and do not share one spring whose `onComplete` you rely on.
-- **Easing functions** (`cubicBezier`, `steps`, `linear`, `irregular`, `eases.*`): pure functions with no state or cleanup. `irregular()` is random on each call, so build it once if several animations must share a curve.
+- **Easing functions** (`cubicBezier`, `steps`, `linear`, `irregular`, `eases.*`): pure functions with no state or cleanup. `irregular()` without a seed is random on each call, so build it once or pass a seed if several animations must share a curve.
 - **`engine` / `engine.defaults`**: a single global instance. Nothing to tear down per hook, but any default you change stays for the whole page session (see Gotcha 15). The engine's own frame loop stops by itself when nothing is running.
