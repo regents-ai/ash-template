@@ -13965,3 +13965,25 @@ For the template chief to release. No migration. No new package.
   does not. 5.0.0 writes no Anime.js warning or error to the console. The canvas pictures
   do not draw in headless Chromium (no WebGPU), so the cube's labels, the fractal's drag
   and the ink drop were compared in Node, both versions side by side.
+
+## 2026-12-02 — Released v325: Anime.js 5.0.0
+
+- v325 on template.regents.sh, live at 15:23Z, carries one commit after v324
+  (`5b24b2a9`): the move to Anime.js 5.0.0 (`75f4af6c`). No migration.
+- Rollback: v324 (`5b24b2a9`) image, `registry.fly.io/template-regents-sh:5b24b2a`;
+  nothing to undo.
+- `make check` exit 0 on the tree that became `75f4af6c`.
+- Live, signed out, after the switch: `/capabilities.json` names `75f4af6c`. In headless
+  Chromium, `/animations` and nine pages under it (`parts`, `particles`, `frosted-glass`,
+  `wonders`, `twin-cube`, `ink`, `buttons`, `menu`, `value`) at 1280 and 390 wide: all 20
+  answer and connect, none scrolls sideways, none throws. A row taken away on
+  `/animations` fades quickly and then settles (opacity 0.64, 0.37, 0.17, 0.07 over its
+  first four frames; v324 an hour earlier went 0.61, 0.60, 0.49, 0.36). The particle loop
+  runs. The console no longer carries v324's `String syntax for ease` warning; the one
+  line left is `No available adapters.`, headless Chromium having no WebGPU.
+- Sentinel, 15:25Z: nothing open, no error line in the hour; eight warning lines, all the
+  machines' own start-up lines during the switch.
+- Released from a clean checkout of main under
+  `/Users/sean/Documents/regent/worktrees/ash-template/`.
+- Not exercised: signed-in pages, Safari, Firefox, a real phone, and the canvas pictures
+  in a browser with WebGPU.
