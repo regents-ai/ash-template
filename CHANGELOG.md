@@ -13978,7 +13978,7 @@ For the template chief to release. No migration. No new package.
   `wonders`, `twin-cube`, `ink`, `buttons`, `menu`, `value`) at 1280 and 390 wide: all 20
   answer and connect, none scrolls sideways, none throws. A row taken away on
   `/animations` fades quickly and then settles (opacity 0.64, 0.37, 0.17, 0.07 over its
-  first four frames; v324 an hour earlier went 0.61, 0.60, 0.49, 0.36). The particle loop
+  first four frames; v324, minutes before the switch, went 0.61, 0.60, 0.49, 0.36). The particle loop
   runs. The console no longer carries v324's `String syntax for ease` warning; the one
   line left is `No available adapters.`, headless Chromium having no WebGPU.
 - Sentinel, 15:25Z: nothing open, no error line in the hour; eight warning lines, all the
