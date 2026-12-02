@@ -1,0 +1,4 @@
+interface:
+  display_name: "Ora site readiness"
+  short_description: "Verify a site's agent journeys against Ora findings"
+  default_prompt: "Use $ora-site-readiness to check this public website against Ora’s findings and verify a real product journey."

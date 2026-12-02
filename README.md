@@ -26,7 +26,7 @@ Regents Labs' own live products run inside the unified [`regents-ai/regents`](ht
   - **Discovery & Markdown negotiation:** `/llms.txt`, `/openapi.json`, `/api-contract.openapiv3.yaml`, `Accept: text/markdown` on public pages, and **Agent Skills Discovery v0.2.0** (`/.well-known/agent-skills/index.json`).
 - **Design system, Tokenized CSS, Motion & WebGPU:** Shared `regent_ui` component kit (`/showcase`) pinned to `design-system` `84bdc6d` with tokenized template CSS colors and explicit page classes (`body.rg-utility-page` / `sc-page`, zero root/body `:has()` selectors), Anime.js 5 LiveView motion hooks (`/animations`), and WebGPU / Gaussian splat islands (`/animations/splats`).
 - **Optional Web3 & Payments:** Privy wallet sign-in, ENS resolution, Base / Ethereum chain reads, and x402 USDC payment verification.
-- **16 Reusable Engineering Skills (`skills/`):** Curated AI coding skills covering Ash domains, LiveView, Postgres concurrency, security, WebMCP, Anime.js, WebGPU islands, and Gaussian splat scenes.
+- **17 Reusable Engineering Skills (`skills/`):** Curated AI coding skills covering Ash domains, LiveView, Postgres concurrency, security, WebMCP, Anime.js, WebGPU islands, and Gaussian splat scenes. Use the [Ora site-readiness skill](skills/ora-site-readiness/SKILL.md) to verify how agents discover and use a product.
 
 ## Quickstart
 
@@ -62,7 +62,7 @@ See [AGENTS.md](AGENTS.md#new-site) for the remaining manual items (brand artwor
 | [cli/](cli/README.md) | `COMMANDS.md` and `commands.json` schema pattern for paired CLI commands. | `make check-cli` |
 | [contracts/](contracts/README.md) | Optional Foundry workspace (empty until contracts are added). | `make check-contracts` |
 | [plugins/](plugins/README.md) | Optional standalone runtime plugin packages. | — |
-| [skills/](skills/) | 16 public engineering skills (`ash-*`, `elixir-stack`, `animejs`, `vgpu-island`, `splat-scenes*`, `onchain-buttons`, `chain-events`, `payments`, `discussions`). | Served at `/.well-known/agent-skills/` |
+| [skills/](skills/) | 17 public engineering skills (`ash-*`, `ora-site-readiness`, `elixir-stack`, `animejs`, `vgpu-island`, `splat-scenes*`, `onchain-buttons`, `chain-events`, `payments`, `discussions`). | Selected skills served at `/.well-known/agent-skills/` |
 | [skills/third-party/](skills/third-party/README.md) | Unmodified third-party skills under their own licenses (never served). | — |
 
 Run `make check` from the repository root to execute all self-contained quality gates (`check-style`, `mix precommit`, `check-required-fixes`, `check-contracts`) in parallel with no GitHub authentication required.

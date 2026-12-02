@@ -16,8 +16,9 @@ Keep the placeholder names (`ash_template`, `AshTemplate`, `ashTemplate`, `ash-t
 - `cli/`: `COMMANDS.md` and `commands.json`, a declarative command catalog aligned with the app's OpenAPI contract.
 - `contracts/`: optional Foundry workspace, empty until contracts are needed.
 - `plugins/`: optional standalone runtime plugin packages.
-- `skills/`: 16 public engineering skills for coding with this stack:
+- `skills/`: 17 public engineering skills for coding with this stack:
   - Core backend/frontend: `ash-stack`, `ash-backend`, `ash-data`, `ash-frontend`, `ash-security`, `ash-signals`, `ash-webmcp`, `elixir-stack`.
+  - Site audits: [`ora-site-readiness`](skills/ora-site-readiness/SKILL.md).
   - Motion & graphics: `animejs`, `vgpu-island`, `splat-scenes`, `splat-scenes-phoenix`.
   - Web3 & social patterns: `onchain-buttons`, `chain-events`, `payments`, `discussions`.
   - `skills/third-party/`: unmodified third-party skills under their own licenses (never served).
