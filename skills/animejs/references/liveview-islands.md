@@ -27,8 +27,8 @@ apart from the changes in [moving-to-5.md](moving-to-5.md).
 
 | App | Hooks | Language | animejs |
 | --- | --- | --- | --- |
-| the template, chainagent | `platform/assets/js/hooks/*.ts`, the kit in `hooks/motion/`, named export, listed in `app.ts` `hooks` | TS, strict, `skipLibCheck` | pinned `5.0.0` in `platform/package.json` |
-| regents, keyfleet, autolaunch | the same | the same | pinned `4.5.0` in `platform/package.json`; moves to 5.0.0 |
+| the template, chainagent, regents, proximal | `platform/assets/js/hooks/*.ts`, the kit in `hooks/motion/`, named export, listed in `app.ts` `hooks` | TS, strict, `skipLibCheck` | pinned `5.0.0` in `platform/package.json` |
+| keyfleet, autolaunch | the same | the same | pinned `4.5.0` in `platform/package.json`; moves to 5.0.0 |
 | patchbay, techtree | the same | the same | pinned `4.5.0` in `platform/assets/package.json`; moves to 5.0.0 |
 
 - The pin is exact, `"animejs": "5.0.0"`, in the app's `package.json` (`platform/`, or
