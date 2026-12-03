@@ -14026,3 +14026,10 @@ For the template chief to release. No migration. No new package.
 
 - Text boxes, dropdowns and message boxes keep their text at 16px or more on a touch screen, so an iPhone no longer zooms the page when one is tapped. Sizes with a mouse are unchanged. The rule now comes from the design system (`bd65c38`); the template's own font resets on the fields in chat, notes, rooms and the component showcase are removed so it applies there too. On the showcase, nine fields that were 12px to 14px on a phone are now 16px.
 - A shared button whose label is wider than the space it has wraps onto a second line between words, where it used to push the page sideways or lose the end of its label. A button that fits is unchanged.
+
+## 2026-12-03 — Hosted showcase release v329
+
+- The hosted demo runs `8c30fdf4`: fields keep their text at 16px or more on a touch screen, and a shared button's label wraps when it is wider than the room it has. Both come from the design system (`bd65c38`).
+- Read back on the live site in headless Chromium after the release: with a touch screen all eight fields on `/showcase` and the one on `/showcase/wallet` are 16px; with a mouse they are the sizes they were (12px and 14px). Before the release all 62 public pages were measured with the old and the new styles on the same page: at 1440px with a mouse no box changes size, and at 390px with a touch screen only the showcase fields grow. WebKit walk not run on the Mac. The signed agent check (`make live-check`) was not run.
+- The repository check and the release rehearsal ran clean on `8c30fdf4`. No migration. The live site answers healthy. Sentinel's own check of v329 at 23:18 UTC found nothing new: nothing open, no crash notice and no error line.
+- Rollback image for the hosted demo is v328, `registry.fly.io/template-regents-sh:6d13afb`.
