@@ -8,6 +8,10 @@
   min-block-size: 16rem;
 }
 
+.siwa-pending-action {
+  visibility: hidden;
+}
+
 .siwa-actions {
   display: flex;
   flex-wrap: wrap;

@@ -77,12 +77,20 @@ defmodule AshTemplateWeb.ShowcaseLive do
     {"/showcase/grammar", "Grammar"}
   ]
 
-  def mount(_params, _session, socket) do
+  def mount(%{"slug" => slug}, _session, socket) do
+    post = Enum.find(example_posts(), &(&1.slug == slug)) || raise AshTemplateWeb.NotFoundError
+
+    {:ok, assign(socket, post: post, page_title: post.title, page_description: post.description),
+     layout: false}
+  end
+
+  def mount(params, _session, socket) do
     {:ok,
      socket
      |> assign(AshTemplateWeb.PublicDocuments.page("/showcase"))
      |> assign(
        sections: @sections,
+       articles_open?: params["section"] == "articles",
        pages: @pages,
        privy_mode: AshTemplateWeb.Showcase.privy_mode(),
        catalog: Catalog.snapshot(),
@@ -102,6 +110,19 @@ defmodule AshTemplateWeb.ShowcaseLive do
        route_spec: AshTemplateWeb.RouteCatalog.fetch!(:app),
        account: %AshTemplate.AccessContext.AccountControl{kind: :preview, label: "Sample account"}
      ), layout: false}
+  end
+
+  def render(%{live_action: :article} = assigns) do
+    ~H"""
+    <main class="rg-blog rg-sheet rg-blog--article" aria-labelledby="article-title">
+      <header class="rg-blog__heading">
+        <a href="/showcase?section=articles#blog-title" class="rg-blog__back">← Back to articles</a>
+        <h1 id="article-title">{@post.title}</h1>
+        <time datetime={Date.to_iso8601(@post.date)}>{Calendar.strftime(@post.date, "%B %-d, %Y")}</time>
+      </header>
+      <p class="rg-blog__prose">{@post.description}</p>
+    </main>
+    """
   end
 
   def render(%{live_action: :preview} = assigns) do
@@ -189,6 +210,7 @@ defmodule AshTemplateWeb.ShowcaseLive do
             fail_reads={@fail_reads}
           />
           <.composition
+            articles_open?={@articles_open?}
             step_title={@step_title}
             step_editing={@step_editing}
             step_form={@step_form}
@@ -599,6 +621,7 @@ defmodule AshTemplateWeb.ShowcaseLive do
     """
   end
 
+  attr :articles_open?, :boolean, required: true
   attr :step_title, :string, required: true
   attr :step_editing, :boolean, required: true
   attr :step_form, Phoenix.HTML.Form, required: true
@@ -695,7 +718,7 @@ defmodule AshTemplateWeb.ShowcaseLive do
           </div>
         </div>
       </.disclosure>
-      <.disclosure id="articles-detail" summary="Articles">
+      <.disclosure id="articles-detail" summary="Articles" open={@articles_open?}>
         <Regent.Blog.gallery posts={example_posts()} name="Articles" path="/showcase/articles" />
       </.disclosure>
     </.section>

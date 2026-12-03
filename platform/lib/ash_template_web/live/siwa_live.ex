@@ -864,9 +864,10 @@ defmodule AshTemplateWeb.SiwaLive do
       />
       <.page_head title={title(@page, @screen)}>
         <:tip>{tip(@page)}</:tip>
-        <:actions :if={match?({:sites, [_ | _]}, @screen) and not @adding}>
+        <:actions :if={@page == :siwa_sites and not @adding}>
           <P.button
             id="siwa-add-site"
+            class={unless match?({:sites, [_ | _]}, @screen), do: "siwa-pending-action"}
             type="button"
             variant="secondary"
             arrow={false}

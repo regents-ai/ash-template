@@ -250,6 +250,7 @@ defmodule AshTemplateWeb.Router do
       on_mount: [{Showcase, :pages}, {Session, :load_human}] do
       live "/", ShowcaseLive, :index
       live "/preview", ShowcaseLive, :preview
+      live "/articles/:slug", ShowcaseLive, :article
     end
   end
 
@@ -471,7 +472,10 @@ defmodule AshTemplateWeb.Router do
     pipe_through :errors_admin
 
     error_tracker_dashboard("/errors",
-      on_mount: [{RegentPrivy.Owners, AshTemplateWeb.ErrorsAdmin}],
+      on_mount: [
+        {RegentPrivy.Owners, AshTemplateWeb.ErrorsAdmin},
+        {AshTemplateWeb.Layouts, :error_tracker}
+      ],
       csp_nonce_assign_key: %{script: :csp_nonce, style: :csp_nonce}
     )
   end

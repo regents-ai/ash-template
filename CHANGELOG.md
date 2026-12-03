@@ -14005,3 +14005,8 @@ For the template chief to release. No migration. No new package.
 ## 2026-12-03 — API contract in local development
 
 - The YAML API contract opens at its documented address with Phoenix code reloading enabled. Its contents, version, digest and cache headers stay the same.
+
+## 2026-12-03 — Showcase articles and private page loading
+
+- All twelve sample article links open their own preview. Back to articles returns to the open gallery.
+- The Sites title stays in place as the New site button appears. The error dashboard waits for all its column headings to arrive before showing its table.

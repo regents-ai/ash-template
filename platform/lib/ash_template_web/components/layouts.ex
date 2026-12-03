@@ -5,6 +5,20 @@ defmodule AshTemplateWeb.Layouts do
 
   embed_templates("layouts/*")
 
+  def on_mount(:error_tracker, _params, _session, socket) do
+    {:cont, socket, layout: {__MODULE__, :error_tracker}}
+  end
+
+  def error_tracker(assigns) do
+    ~H"""
+    <style nonce={@csp_nonces[:style]}>
+      /* The browser can paint the first header before receiving the other columns. */
+      table.table-fixed:not(:has(tbody)) { visibility: hidden; }
+    </style>
+    <ErrorTracker.Web.Layouts.live {assigns} />
+    """
+  end
+
   attr :flash, :map, required: true
   attr :inner_content, :any, required: true
 
