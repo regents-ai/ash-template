@@ -14021,3 +14021,8 @@ For the template chief to release. No migration. No new package.
 - All 74 public page reads passed. Each of the 12 article previews opened and returned to the gallery on mobile and desktop. The palette Reset button held its position at both widths, and nine public pages recorded zero shifts on all 18 cold loads.
 - All four repository checks and the release rehearsal on PostgreSQL 17.12 passed. The live site reported a healthy database with all migrations applied.
 - Rollback image for the hosted demo is v327, `registry.fly.io/template-regents-sh:30e8d27`.
+
+## 2026-12-03 — Fields keep 16px on phones; long button labels wrap
+
+- Text boxes, dropdowns and message boxes keep their text at 16px or more on a touch screen, so an iPhone no longer zooms the page when one is tapped. Sizes with a mouse are unchanged. The rule now comes from the design system (`bd65c38`); the template's own font resets on the fields in chat, notes, rooms and the component showcase are removed so it applies there too. On the showcase, nine fields that were 12px to 14px on a phone are now 16px.
+- A shared button whose label is wider than the space it has wraps onto a second line between words, where it used to push the page sideways or lose the end of its label. A button that fits is unchanged.

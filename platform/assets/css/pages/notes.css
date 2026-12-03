@@ -12,7 +12,6 @@
 .notes-form input,
 .notes-form textarea {
   width: 100%;
-  font: inherit;
 }
 
 .notes-form textarea {

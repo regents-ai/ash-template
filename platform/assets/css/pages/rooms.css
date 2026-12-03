@@ -275,7 +275,6 @@
 .rooms-composer textarea {
   width: 100%;
   max-block-size: 12rem;
-  font: inherit;
   resize: vertical;
 }
 
@@ -319,7 +318,6 @@
 .rooms-start input,
 .rooms-start textarea {
   width: 100%;
-  font: inherit;
 }
 
 .rooms-start textarea {

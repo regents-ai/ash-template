@@ -144,7 +144,6 @@
 .chat-composer textarea {
   width: 100%;
   max-block-size: 12rem;
-  font: inherit;
   resize: vertical;
 }
 
