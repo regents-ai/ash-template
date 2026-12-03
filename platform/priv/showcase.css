@@ -110,6 +110,7 @@ body:has(.sc) { margin: 0; background: var(--color-bg); color: var(--color-fg); 
 .sc-swatches input::-webkit-color-swatch-wrapper { padding: 0; }
 .sc-swatches input::-webkit-color-swatch { border: 0; border-radius: calc(var(--radius-md) - 1px); }
 .sc-swatches input::-moz-color-swatch { border: 0; border-radius: calc(var(--radius-md) - 1px); }
+.sc-swatches output { min-block-size: 1lh; }
 .sc-swatches output, .sc-mono { font: 11px var(--font-family-ui); }
 .sc-text-button { border: 0; background: none; color: inherit; padding: 8px 0; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; font-size: 12px; }
 .sc-section { scroll-margin-top: 24px; margin-bottom: var(--rg-section-gap); }

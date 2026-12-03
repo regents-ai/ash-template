@@ -13997,3 +13997,7 @@ For the template chief to release. No migration. No new package.
 - v326 deployed `c940a2353f`. The shortcut kept its width, but a cold body-font swap still moved Contact and Terms by 24–26 pixels.
 - v327 deployed `30e8d27326`. All nine public pages held their positions in fresh Chrome sessions at phone and desktop widths. Repeating Contact, Docs and Terms at both widths also recorded zero movement.
 - Normal and warm visits rendered Geist. With the three fonts held back, Search opened, Escape closed it, and the Home link worked at both widths. The rollback image is `registry.fly.io/template-regents-sh:c940a23` (v326). The previous release before v326 was v325, image `registry.fly.io/template-regents-sh:75f4af6`. Both releases use the same database migrations.
+
+## 2026-12-03 — Showcase navigation and palette controls hold their position
+
+- The showcase keeps the site's chosen typeface when the palette loads and reserves a line for each color value. The header links and Reset control stay in place.

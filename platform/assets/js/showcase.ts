@@ -65,7 +65,7 @@ const Showcase = {
       this.el.removeAttribute("style")
       const brandTokens = tokens[`:root[data-brand="${brand}"]`]
       const themeTokens = tokens[`:root[data-brand="${brand}"][data-theme="${mode}"]`]
-      Object.entries({...tokens[":root"], ...brandTokens, ...themeTokens}).forEach(([key, value]) =>
+      Object.entries({...brandTokens, ...themeTokens}).forEach(([key, value]) =>
         !key.startsWith("--rg-") && this.el.style.setProperty(key, value),
       )
       colorKeys.forEach((key) => {
