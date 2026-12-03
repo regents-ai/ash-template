@@ -14014,3 +14014,10 @@ For the template chief to release. No migration. No new package.
 ## 2026-12-03 — WebSocket dependency update
 
 - Updated the WebSocket client dependency used by wallet integrations to the patched releases on both supported major versions, 7.5.14 and 8.23.0.
+
+## 2026-12-03 — Hosted showcase release v328
+
+- The hosted demo runs `6d13afbe`, including Ash 3.39.0, both patched WebSocket versions, the article previews, the public API contract and the layout fixes.
+- All 74 public page reads passed. Each of the 12 article previews opened and returned to the gallery on mobile and desktop. The palette Reset button held its position at both widths, and nine public pages recorded zero shifts on all 18 cold loads.
+- All four repository checks and the release rehearsal on PostgreSQL 17.12 passed. The live site reported a healthy database with all migrations applied.
+- Rollback image for the hosted demo is v327, `registry.fly.io/template-regents-sh:30e8d27`.
