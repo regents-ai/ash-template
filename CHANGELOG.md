@@ -13991,3 +13991,9 @@ For the template chief to release. No migration. No new package.
 ## 2026-12-02 — Reading pages keep their position as fonts load
 
 - The shell preloads its Geist typefaces and keeps the keyboard hint the same width on macOS and Linux. Pages keep the typeface used on first paint. This keeps slow font downloads from moving paragraphs after a visitor has started reading.
+
+## 2026-12-02 — Hosted demo releases v326 and v327
+
+- v326 deployed `c940a2353f`. The shortcut kept its width, but a cold body-font swap still moved Contact and Terms by 24–26 pixels.
+- v327 deployed `30e8d27326`. All nine public pages held their positions in fresh Chrome sessions at phone and desktop widths. Repeating Contact, Docs and Terms at both widths also recorded zero movement.
+- Normal and warm visits rendered Geist. With the three fonts held back, Search opened, Escape closed it, and the Home link worked at both widths. The rollback image is `registry.fly.io/template-regents-sh:c940a23` (v326). The previous release before v326 was v325, image `registry.fly.io/template-regents-sh:75f4af6`. Both releases use the same database migrations.
