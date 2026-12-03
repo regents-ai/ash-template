@@ -57,6 +57,20 @@
     />
     <meta :if={!theme} name="theme-color" media="(prefers-color-scheme: light)" content="#e5e3d2" />
     <meta :if={!theme} name="theme-color" media="(prefers-color-scheme: dark)" content="#161616" />
+    <link
+      :for={
+        font <- [
+          ~p"/fonts/regent-ui/Geist-Variable.woff2",
+          ~p"/fonts/regent-ui/GeistSerif-Regular.woff2",
+          ~p"/fonts/regent-ui/GeistMono-Regular.woff2"
+        ]
+      }
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin="anonymous"
+      href={font}
+    />
     <link phx-track-static rel="stylesheet" href={~p"/assets/js/app.css"} />
     <script defer phx-track-static type="module" src={~p"/assets/js/app.js"}>
     </script>
