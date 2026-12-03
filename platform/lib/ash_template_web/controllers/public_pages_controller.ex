@@ -7,7 +7,7 @@ defmodule AshTemplateWeb.PublicPagesController do
   # The product CLI reads its major version and digest from two headers before it
   # changes anything; both come from the file itself, so a change to the contract
   # moves them together.
-  @contract_file Application.app_dir(:ash_template, "priv/static/api-contract.openapiv3.yaml")
+  @contract_file Application.app_dir(:ash_template, "priv/public/api-contract.openapiv3.yaml")
   @external_resource @contract_file
   @contract File.read!(@contract_file)
   [_, contract_major] = Regex.run(~r/^  version:\s*(\d+)\./m, @contract)

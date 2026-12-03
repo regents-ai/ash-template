@@ -4,7 +4,7 @@ defmodule Mix.Tasks.AshTemplate.SyncApiContract do
   @shortdoc "Syncs the canonical API contract to its served location"
 
   @source Path.expand("../../../contracts/api-contract.openapiv3.yaml", __DIR__)
-  @target Path.expand("../../../priv/static/api-contract.openapiv3.yaml", __DIR__)
+  @target Path.expand("../../../priv/public/api-contract.openapiv3.yaml", __DIR__)
 
   @impl Mix.Task
   def run([]) do

@@ -14001,3 +14001,7 @@ For the template chief to release. No migration. No new package.
 ## 2026-12-03 — Showcase navigation and palette controls hold their position
 
 - The showcase keeps the site's chosen typeface when the palette loads and reserves a line for each color value. The header links and Reset control stay in place.
+
+## 2026-12-03 — API contract in local development
+
+- The YAML API contract opens at its documented address with Phoenix code reloading enabled. Its contents, version, digest and cache headers stay the same.
