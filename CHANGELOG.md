@@ -14010,3 +14010,7 @@ For the template chief to release. No migration. No new package.
 
 - All twelve sample article links open their own preview. Back to articles returns to the open gallery.
 - The Sites title stays in place as the New site button appears. The error dashboard waits for all its column headings to arrive before showing its table.
+
+## 2026-12-03 — WebSocket dependency update
+
+- Updated the WebSocket client dependency used by wallet integrations to the patched releases on both supported major versions, 7.5.14 and 8.23.0.
