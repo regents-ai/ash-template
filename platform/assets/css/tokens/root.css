@@ -27,6 +27,40 @@
    the ground in both themes, and the chosen row, success, warning, error and
    notes take the design system's tints and status colours. */
 
+/* Use the shared Geist files when ready for the first paint. Keeping the initial
+   face lets readers follow a line while slower font downloads finish. */
+@font-face {
+  font-family: "Template Geist Sans";
+  src: url("/fonts/regent-ui/Geist-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: optional;
+}
+@font-face {
+  font-family: "Template Geist Sans";
+  src: url("/fonts/regent-ui/Geist-Italic-Variable.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: optional;
+}
+@font-face {
+  font-family: "Template Geist Serif";
+  src: url("/fonts/regent-ui/GeistSerif-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: optional;
+}
+@font-face {
+  font-family: "Template Geist Mono";
+  src: url("/fonts/regent-ui/GeistMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: optional;
+}
+:root {
+  --font-family-sans: "Template Geist Sans", system-ui, sans-serif;
+  --font-family-serif: "Template Geist Serif", serif;
+  --font-family-mono: "Template Geist Mono", monospace;
+}
+
 /* RegentUI states one colour scheme per product, at a weight that would
    otherwise decide the document's for it, so the shell's own statement is made
    at the same weight and the document agrees with what its head declares. */

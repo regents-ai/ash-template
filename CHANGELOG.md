@@ -13987,3 +13987,7 @@ For the template chief to release. No migration. No new package.
   `/Users/sean/Documents/regent/worktrees/ash-template/`.
 - Not exercised: signed-in pages, Safari, Firefox, a real phone, and the canvas pictures
   in a browser with WebGPU.
+
+## 2026-12-02 — Reading pages keep their position as fonts load
+
+- The shell preloads its Geist typefaces and keeps the keyboard hint the same width on macOS and Linux. Pages keep the typeface used on first paint. This keeps slow font downloads from moving paragraphs after a visitor has started reading.
