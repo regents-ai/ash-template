@@ -14051,3 +14051,9 @@ For the template chief to release. No migration. No new package.
 - A name or wallet address that has no room beside its two icons shows whole, with the icons under it, where it used to be cut short. An address row is never wider than its words, so it cannot push a page sideways on a narrow phone or with text enlarged. A row that fits is unchanged, and an address in a table keeps one line. The rule comes from the design system (`f3da866`).
 - On a touch screen each link in a row of small links takes a press 44px tall around its words: the links on the error page, and the links above a thread's title. The links and their rows keep their size, and a wrapped row's lines sit a press apart. A post's time in a thread takes the same press without making its line taller. With a mouse nothing changes.
 - The shared frontend skill names the class for such rows, `rg-link-row`.
+
+## 2026-12-04 — Security fixes: ash 3.39.1, ash_sql 0.9.1, yaml_elixir 2.13.0
+
+- Three security notices published on 4 December between 06:17 and 06:31 UTC stopped the repository check at its audit step for every lane: Ash's aggregates skipped the read policies of the records they read on several query paths (EEF-CVE-2026-140867), an AshSql aggregate that was given a tenant was read in the enclosing query's tenant (EEF-CVE-2026-128360), and yaml_elixir expanded aliases without limit (EEF-CVE-2026-140436).
+- The lock file moves those three packages to the fixed versions and nothing else: ash 3.39.0 to 3.39.1, ash_sql 0.8.9 to 0.9.1, yaml_elixir 2.12.2 to 2.13.0. Ecto, ecto_sql, postgrex and the AshPostgres pin stay where they were; none of the fixes needs a newer one. Chainagent made the same move the same morning.
+- `security/required-fixes.json` records the three for the sites' checks.

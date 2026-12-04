@@ -26,6 +26,27 @@
   ],
   "fixes": [
     {
+      "id": "EEF-CVE-2026-140867",
+      "summary": "Ash before 3.39.1 skipped the read policies of the records an aggregate reads on several query paths, disclosing counts and values of hidden records; 3.39.1 fixes it.",
+      "kind": "hex",
+      "package": "ash",
+      "requirement": ">= 3.39.1"
+    },
+    {
+      "id": "EEF-CVE-2026-128360",
+      "summary": "ash_sql before 0.9.1 read an aggregate that was given a tenant in the enclosing query's tenant, leaking across tenants; 0.9.1 fixes it.",
+      "kind": "hex",
+      "package": "ash_sql",
+      "requirement": ">= 0.9.1"
+    },
+    {
+      "id": "EEF-CVE-2026-140436",
+      "summary": "yaml_elixir before 2.13.0 expanded YAML aliases exponentially in YamlElixir.Mapper, so a small document could exhaust memory; 2.13.0 fixes it.",
+      "kind": "hex",
+      "package": "yaml_elixir",
+      "requirement": ">= 2.13.0"
+    },
+    {
       "id": "EEF-CVE-2026-134915",
       "summary": "MDEx 0.14.6 had ten advisories (CPU exhaustion, XSS in Quill Delta URL filtering, and Slack mention/link injection: EEF-CVE-2026-129522, 131906, 134915, 134916, 135699, 135775, 136129, 136130, 136268, 137162); 0.15.0 fixes all ten.",
       "kind": "hex",
