@@ -14038,3 +14038,10 @@ For the template chief to release. No migration. No new package.
 
 - On the component showcase the third capability card's button, "See every component", took two lines in windows 1024 to 1045px wide after v329. The three cards are at their narrowest there and the label is up to 6px wider than its card, which the button's padding used to hide. It keeps one line again while its words stay inside the button's edge, as before v329, and still wraps in a narrower row.
 - Found by measuring every shared button on all 62 public pages at every 20px of window width from 320 to 1600px, with the styles before v329 and after on the same page. This was the only button that looked right on one line before and grew. The six Visit buttons on the cube page also take a second line between 840 and 960px, where three cards to a row are narrowest; before, two of the six had their arrow hanging outside the button there and the other four ran into their padding, so those stay wrapped.
+
+## 2026-12-04 — Hosted showcase release v330
+
+- The hosted demo runs `bac1cd8e`: "See every component" on the component showcase keeps one line in windows 1024 to 1045px wide.
+- Read back on the live site in headless Chromium after the release: the button is 193px by 40px at 1024px and 198px by 40px at 1040px, on one line at both. It is 198px wide on one line at 1050px, at 1440px and on a 390px phone, as before v329, and it still wraps in a 250px window. WebKit walk not run on the Mac. The signed agent check (`make live-check`) was not run.
+- The repository check and the release rehearsal ran clean on `bac1cd8e`. No migration. The live site answers healthy. Sentinel's own check of v330 at 01:12 UTC found nothing new: nothing open, no crash notice and no error line.
+- Rollback image for the hosted demo is v329, `registry.fly.io/template-regents-sh:8c30fdf`.
