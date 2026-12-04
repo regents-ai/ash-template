@@ -123,6 +123,13 @@ body:has(.sc) { margin: 0; background: var(--color-bg); color: var(--color-fg); 
 .sc-example.rg-feature { display: block; grid-row: auto; min-width: 0; }
 .sc-card { padding: var(--rg-panel-padding); height: 100%; }
 .sc-card > .rg-notice { margin-top: 12px; }
+/* Three capability cards to a row are at their narrowest from 1024 to 1045px, where "See every
+   component" is up to 6px wider than its card. It keeps one line while its words stay inside the
+   button's edge, and wraps in a narrower row. */
+#capabilities .rg-feature__actions { container-type: inline-size; }
+@container (inline-size >= 12em) {
+  #capabilities .rg-feature__actions > .rg-button { white-space: nowrap; }
+}
 .sc-card h3:not(:first-child) { margin-top: 24px; }
 /* The Privy card's signed-in line breaks a long name anywhere, as long values do
    across the workshop, rather than widen the page. */
