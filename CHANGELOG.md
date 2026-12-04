@@ -14045,3 +14045,9 @@ For the template chief to release. No migration. No new package.
 - Read back on the live site in headless Chromium after the release: the button is 193px by 40px at 1024px and 198px by 40px at 1040px, on one line at both. It is 198px wide on one line at 1050px, at 1440px and on a 390px phone, as before v329, and it still wraps in a 250px window. WebKit walk not run on the Mac. The signed agent check (`make live-check`) was not run.
 - The repository check and the release rehearsal ran clean on `bac1cd8e`. No migration. The live site answers healthy. Sentinel's own check of v330 at 01:12 UTC found nothing new: nothing open, no crash notice and no error line.
 - Rollback image for the hosted demo is v329, `registry.fly.io/template-regents-sh:8c30fdf`.
+
+## 2026-12-04 — Address rows wrap; small links take a touch press
+
+- A name or wallet address that has no room beside its two icons shows whole, with the icons under it, where it used to be cut short. An address row is never wider than its words, so it cannot push a page sideways on a narrow phone or with text enlarged. A row that fits is unchanged, and an address in a table keeps one line. The rule comes from the design system (`f3da866`).
+- On a touch screen each link in a row of small links takes a press 44px tall around its words: the links on the error page, and the links above a thread's title. The links and their rows keep their size, and a wrapped row's lines sit a press apart. A post's time in a thread takes the same press without making its line taller. With a mouse nothing changes.
+- The shared frontend skill names the class for such rows, `rg-link-row`.

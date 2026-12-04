@@ -18,7 +18,10 @@ copyable and readable without forcing the entire page to overflow.
 **Controls:** Links navigate; buttons act. Every input needs a label, sensible input
 type, and an error association. Preserve user input on failure. A destructive action
 needs proportionate confirmation and a safe failure state, not repeated confirmations
-for harmless edits. Keep primary controls usable on a phone.
+for harmless edits. Keep primary controls usable on a phone. A row of small links (a
+trail, a product's links, a set of linked chips) carries the design system's
+`rg-link-row`: on a touch screen each link takes a 44px press and keeps its size. Never
+size those links by hand, and never give the class to a link inside a sentence.
 
 **Inline editors:** When Create or Edit reveals work within the current page, use
 buttons to expand one editor in place, without changing the route or losing the
