@@ -14069,3 +14069,10 @@ For the template chief to release. No migration. No new package.
 
 - A page with the site footer keeps the footer at the foot of the screen however short the page is, as before. The page frame used to find that footer with a style rule that asked the whole page whether the body held it (`body:has(> .regent-footer)`). On regents.sh that rule made every animated style change restyle every element on the page: about 1,960 elements a frame on a scroll-driven page, and ten times the style work of the same scroll without it (headless Chromium at four times slower processing, measured 4 December).
 - The root layout now marks the body with `regent-page-frame` whenever it draws the footer, and the frame's three rules read that class. Nothing moves on screen: on all 62 public pages and the error page, at 1440, 820, 390 and 320px wide in dark and light, the old and the new rules give the same boxes on the same page, and every short page keeps its footer at the foot of the screen.
+
+## 2026-12-04 — Hosted showcase release v332
+
+- The hosted demo runs `549341aa`: the page frame reads the `regent-page-frame` class on the body instead of `body:has(> .regent-footer)`.
+- Read back on the live site in headless Chromium after the release: 41 of the 62 public pages carry the class; on `/showcase/privy`, `/showcase/figures` and `/animations/menu` at 1440, 820, 390 and 320px in dark and light, the old rules and the new class give the same boxes (24 measurements) and every short page keeps its footer at the foot of the screen. WebKit walk not run on the Mac. The signed agent check (`make live-check`) was not run.
+- The repository check and the release rehearsal ran clean on `549341aa`. No migration. The live site answers healthy. Sentinel's own check of v332 at 22:20 UTC found nothing new: nothing open, no crash notice and no error line.
+- Rollback image for the hosted demo is v331, `registry.fly.io/template-regents-sh:2b64a0b`.
