@@ -1,5 +1,6 @@
 <!DOCTYPE html> <% home? = @conn.request_path == "/" %>
 <% theme = if home?, do: "dark", else: @theme %>
+<% footer? = !home? and !assigns[:route_spec] %>
 <% metadata =
   AshTemplateWeb.PublicDocuments.metadata(@conn.request_path, @page_title, @page_description) %>
 <html
@@ -75,9 +76,9 @@
     <script defer phx-track-static type="module" src={~p"/assets/js/app.js"}>
     </script>
   </head>
-  <body>
+  <body class={footer? && "regent-page-frame"}>
     {@inner_content}
-    <.product_links :if={!home? and !assigns[:route_spec]} />
+    <.product_links :if={footer?} />
     <Regent.Structure.confirm />
   </body>
 </html>
