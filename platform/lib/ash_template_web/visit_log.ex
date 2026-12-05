@@ -429,6 +429,7 @@ defmodule AshTemplateWeb.VisitLog do
 
   defp first_arrival(session, socket) do
     with true <- Phoenix.LiveView.connected?(socket),
+         %{connect_params: %{}} <- socket.private,
          %{"_mounts" => 0} = params <- Phoenix.LiveView.get_connect_params(socket),
          nil <- params["_live_referer"] do
       session["arrival"]
