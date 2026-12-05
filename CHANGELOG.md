@@ -14076,3 +14076,13 @@ For the template chief to release. No migration. No new package.
 - Read back on the live site in headless Chromium after the release: 41 of the 62 public pages carry the class; on `/showcase/privy`, `/showcase/figures` and `/animations/menu` at 1440, 820, 390 and 320px in dark and light, the old rules and the new class give the same boxes (24 measurements) and every short page keeps its footer at the foot of the screen. WebKit walk not run on the Mac. The signed agent check (`make live-check`) was not run.
 - The repository check and the release rehearsal ran clean on `549341aa`. No migration. The live site answers healthy. Sentinel's own check of v332 at 22:20 UTC found nothing new: nothing open, no crash notice and no error line.
 - Rollback image for the hosted demo is v331, `registry.fly.io/template-regents-sh:2b64a0b`.
+
+## 2026-12-05 — Replace remaining root and body `:has()` selectors
+
+- Moved the `regent_ui` pin to design-system `1606b8a`, which replaces `body:has(> .rg-utility)`
+  with `body.rg-utility-page` and `html:has(.rg-bar)` with `html.rg-bar-page` in the shared
+  stylesheets.
+- `AshTemplateWeb.ErrorHTML` now marks `<body class="rg-utility-page">` around `Regent.Utility.page`.
+- `platform/priv/showcase.css` replaces `html:has(.sc)` and `body:has(.sc)` with `html.sc-page`
+  and `body.sc-page`, set by the root layout on showcase workshop routes. No `html:has(...)` or
+  `body:has(...)` selector remains in the template.

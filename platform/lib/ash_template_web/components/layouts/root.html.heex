@@ -1,10 +1,16 @@
 <!DOCTYPE html> <% home? = @conn.request_path == "/" %>
 <% theme = if home?, do: "dark", else: @theme %>
 <% footer? = !home? and !assigns[:route_spec] %>
+<% showcase? =
+  @conn.request_path == "/showcase" or
+    (String.starts_with?(@conn.request_path, "/showcase/") and
+       @conn.request_path != "/showcase/preview" and
+       not String.starts_with?(@conn.request_path, "/showcase/articles/")) %>
 <% metadata =
   AshTemplateWeb.PublicDocuments.metadata(@conn.request_path, @page_title, @page_description) %>
 <html
   lang="en"
+  class={showcase? && "sc-page"}
   data-brand="platform"
   data-theme={theme}
   data-home-theme-locked={if home?, do: "true", else: "false"}
@@ -76,7 +82,7 @@
     <script defer phx-track-static type="module" src={~p"/assets/js/app.js"}>
     </script>
   </head>
-  <body class={footer? && "regent-page-frame"}>
+  <body class={[footer? && "regent-page-frame", showcase? && "sc-page"]}>
     {@inner_content}
     <.product_links :if={footer?} />
     <Regent.Structure.confirm />

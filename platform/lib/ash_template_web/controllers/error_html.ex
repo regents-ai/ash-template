@@ -16,7 +16,7 @@ defmodule AshTemplateWeb.ErrorHTML do
         <title>{@title} · Ash Template</title>
         <link rel="stylesheet" href="/assets/js/app.css" />
       </head>
-      <body>
+      <body class="rg-utility-page">
         <Regent.Utility.page title={@title} id="error-page">
           <p>Use the homepage or one of the links below to continue.</p>
           <:actions>
