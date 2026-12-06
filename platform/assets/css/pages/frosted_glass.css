@@ -43,7 +43,7 @@
   overflow: hidden;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
-  background: #050a06;
+  background: #050a06; /* style-check: allow color — WebGPU frosted-glass scene ground */
   /* A sideways stroke wipes the fogged glass; up and down still scrolls the page. */
   touch-action: pan-y;
 }

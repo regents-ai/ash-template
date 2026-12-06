@@ -8,60 +8,60 @@
   overflow: hidden;
   border: 1px solid var(--hairline);
   border-radius: var(--radius-lg);
-  background: #030208;
+  background: #030208; /* style-check: allow color — WebGPU swarm-city scene sky */
 }
 
 .swarm-city[data-swarm-look="blueprint"] {
-  background: #06194a;
+  background: #06194a; /* style-check: allow color — WebGPU swarm-city scene sky */
 }
 
 .swarm-city[data-swarm-look="porcelain"] {
-  background: #e6e3dc;
+  background: #e6e3dc; /* style-check: allow color — WebGPU swarm-city scene sky */
 }
 
 .swarm-city[data-swarm-look="lamplight"] {
-  background: #120d0f;
+  background: #120d0f; /* style-check: allow color — WebGPU swarm-city scene sky */
 }
 
 .swarm-city[data-swarm-look="sunset"] {
-  background: #2a0636;
+  background: #2a0636; /* style-check: allow color — WebGPU swarm-city scene sky */
 }
 
 .swarm-city[data-swarm-look="hologram"] {
-  background: #000306;
+  background: #000306; /* style-check: allow color — WebGPU swarm-city scene sky */
 }
 
 .swarm-city[data-swarm-look="showroom"] {
-  background: #05060b;
+  background: #05060b; /* style-check: allow color — WebGPU swarm-city scene sky */
 }
 
 .swarm-city[data-swarm-look="opal"] {
-  background: #e4e5ec;
+  background: #e4e5ec; /* style-check: allow color — WebGPU swarm-city scene sky */
 }
 
 .swarm-city[data-swarm-look="obsidian"] {
-  background: #030306;
+  background: #030306; /* style-check: allow color — WebGPU swarm-city scene sky */
 }
 
 /* A look that follows the page's theme names its ground in each. */
 .swarm-city[data-swarm-look="regents-neon"] {
-  --swarm-light: #f6f4ea;
-  --swarm-dark: #0b0b0b;
+  --swarm-light: var(--palette-paper);
+  --swarm-dark: var(--palette-obsidian);
 }
 
 .swarm-city[data-swarm-look="techtree-neon"] {
-  --swarm-light: #f6f4ea;
-  --swarm-dark: #161616;
+  --swarm-light: var(--palette-paper);
+  --swarm-dark: var(--palette-charcoal);
 }
 
 .swarm-city[data-swarm-look="autolaunch-neon"] {
-  --swarm-light: #e5e3d2;
-  --swarm-dark: #0e0e0e;
+  --swarm-light: var(--palette-platinum);
+  --swarm-dark: #0e0e0e; /* style-check: allow color — WebGPU swarm-city scene ground */
 }
 
 .swarm-city[data-swarm-look="patchbay-neon"] {
-  --swarm-light: #eaedf4;
-  --swarm-dark: #111726;
+  --swarm-light: #eaedf4; /* style-check: allow color — WebGPU swarm-city scene ground */
+  --swarm-dark: #111726; /* style-check: allow color — WebGPU swarm-city scene ground */
 }
 
 .swarm-city[data-swarm-themed] {

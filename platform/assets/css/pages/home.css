@@ -25,7 +25,7 @@
      picture's ground is the scene's own. */
   .home {
     position: relative; display: grid; place-items: center; min-height: 100dvh;
-    padding: calc(var(--space-6) + env(safe-area-inset-bottom)) 1rem; background: #020307;
+    padding: calc(var(--space-6) + env(safe-area-inset-bottom)) 1rem; background: var(--palette-obsidian-stage);
   }
   .home__still, .home__stage { position: fixed; inset: 0; width: 100%; height: 100%; }
   .home__still { object-fit: cover; }
@@ -43,7 +43,7 @@
     inset-block-end: max(.75rem, env(safe-area-inset-bottom));
     padding: .125rem .5rem; pointer-events: none;
     border-radius: var(--radius-sm);
-    background: color-mix(in srgb, #020307 72%, transparent);
+    background: color-mix(in srgb, var(--palette-obsidian-stage) 72%, transparent);
     color: var(--rl-ink); font-size: .75rem; line-height: 1.5;
   }
 
@@ -54,7 +54,7 @@
     --rg-panel-padding: var(--space-4);
     position: relative; display: grid; width: min(44rem, 100%); min-width: 0;
     border-radius: var(--radius-xl);
-    background: color-mix(in srgb, #070b14 56%, transparent);
+    background: color-mix(in srgb, #070b14 56%, transparent); /* style-check: allow color — datascape glass surface */
     -webkit-backdrop-filter: blur(20px) saturate(150%); /* style-check: allow glass — Sean 12 Nov 2026 */
     backdrop-filter: blur(20px) saturate(150%); /* style-check: allow glass — Sean 12 Nov 2026 */
     border: 1px solid color-mix(in srgb, var(--rl-ink) 18%, transparent);
@@ -149,7 +149,7 @@
     transform: scale(var(--rg-press-scale, 1));
     transition: opacity var(--duration-fast) var(--ease-out);
     /* Keep the material strongest at the edge and quiet underneath the label. */
-    mask-image: linear-gradient(in oklch, #000, rgb(0 0 0 / .3) 35% 65%, #000);
+    mask-image: linear-gradient(in oklch, var(--rg-mask-opaque), color-mix(in oklab, var(--palette-black) 30%, transparent) 35% 65%, var(--rg-mask-opaque));
   }
 }
 @media (hover: hover) and (pointer: fine) {

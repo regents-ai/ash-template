@@ -8,8 +8,8 @@
    in either theme, so its colours are its own, as the world cube's are. */
 
 .twin-cube {
-  --twin-cube-ink: #e5e3d2;
-  --twin-cube-night: #07080c;
+  --twin-cube-ink: var(--palette-platinum);
+  --twin-cube-night: var(--rg-overlay-midnight);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   overflow: hidden;

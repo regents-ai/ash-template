@@ -3,7 +3,7 @@
    `--harbour-haze`, the page's own ground in each theme; the harbour reads it
    as a hex colour. */
 .harbour {
-  --harbour-haze: #161616;
+  --harbour-haze: var(--palette-charcoal);
   position: relative;
   aspect-ratio: 16 / 9;
   overflow: hidden;
@@ -14,12 +14,12 @@
 }
 
 :root[data-theme="light"] .harbour {
-  --harbour-haze: #e5e3d2;
+  --harbour-haze: var(--palette-platinum);
 }
 
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) .harbour {
-    --harbour-haze: #e5e3d2;
+    --harbour-haze: var(--palette-platinum);
   }
 }
 

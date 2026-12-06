@@ -7,7 +7,7 @@
    wherever it cannot be drawn. Once it is drawn (`data-code-ready`), they step
    aside but stay in reach of the keyboard, and one with focus shows at the foot. */
 .code-cube {
-  --code-cube-ink: #e5e3d2;
+  --code-cube-ink: var(--palette-platinum);
   /* How large the cube is drawn, against the most its stage fits. */
   --code-cube-size: 1;
   position: relative;
@@ -17,7 +17,7 @@
   padding: var(--space-3);
   overflow: hidden;
   border-radius: var(--radius-lg);
-  background: #07080c;
+  background: var(--rg-overlay-midnight);
   color: var(--code-cube-ink);
 }
 
@@ -83,9 +83,9 @@
 /* Each face's button in the colours of its code: a rounded screen of its own,
    edged and lettered in its ink. */
 .code-cube__face {
-  --code-face-top: #001b08;
-  --code-face-foot: #000502;
-  --code-face-ink: #2ff07a;
+  --code-face-top: #001b08; /* style-check: allow color — code-cube WebGPU face palette */
+  --code-face-foot: #000502; /* style-check: allow color — code-cube WebGPU face palette */
+  --code-face-ink: #2ff07a; /* style-check: allow color — code-cube WebGPU face palette */
   color: var(--code-face-ink);
   border: 1px solid color-mix(in srgb, var(--code-face-ink) 45%, transparent);
   border-radius: var(--radius-md);
@@ -107,33 +107,33 @@
 }
 
 .code-cube__face[data-code-face="0"] {
-  --code-face-top: #1f0d00;
-  --code-face-foot: #070200;
-  --code-face-ink: #ff9a1f;
+  --code-face-top: #1f0d00; /* style-check: allow color — code-cube WebGPU face palette */
+  --code-face-foot: #070200; /* style-check: allow color — code-cube WebGPU face palette */
+  --code-face-ink: #ff9a1f; /* style-check: allow color — code-cube WebGPU face palette */
 }
 
 .code-cube__face[data-code-face="1"] {
-  --code-face-top: #1c0029;
-  --code-face-foot: #05000d;
-  --code-face-ink: #ff3fa4;
+  --code-face-top: #1c0029; /* style-check: allow color — code-cube WebGPU face palette */
+  --code-face-foot: #05000d; /* style-check: allow color — code-cube WebGPU face palette */
+  --code-face-ink: #ff3fa4; /* style-check: allow color — code-cube WebGPU face palette */
 }
 
 .code-cube__face[data-code-face="2"] {
-  --code-face-top: #001619;
-  --code-face-foot: #00030f;
-  --code-face-ink: #1fd8dd;
+  --code-face-top: #001619; /* style-check: allow color — code-cube WebGPU face palette */
+  --code-face-foot: #00030f; /* style-check: allow color — code-cube WebGPU face palette */
+  --code-face-ink: #1fd8dd; /* style-check: allow color — code-cube WebGPU face palette */
 }
 
 .code-cube__face[data-code-face="3"] {
-  --code-face-top: #091233;
-  --code-face-foot: #000106;
-  --code-face-ink: #f4b63a;
+  --code-face-top: #091233; /* style-check: allow color — code-cube WebGPU face palette */
+  --code-face-foot: #000106; /* style-check: allow color — code-cube WebGPU face palette */
+  --code-face-ink: #f4b63a; /* style-check: allow color — code-cube WebGPU face palette */
 }
 
 .code-cube__face[data-code-face="5"] {
-  --code-face-top: #070b16;
-  --code-face-foot: #141f36;
-  --code-face-ink: #9cc4ff;
+  --code-face-top: #070b16; /* style-check: allow color — code-cube WebGPU face palette */
+  --code-face-foot: #141f36; /* style-check: allow color — code-cube WebGPU face palette */
+  --code-face-ink: #9cc4ff; /* style-check: allow color — code-cube WebGPU face palette */
 }
 
 .code-cube__face:focus-visible {
@@ -193,8 +193,8 @@
 /* A face's card: what it lists, in a column that scrolls, closed
    with its X or Escape. */
 .code-card {
-  --code-card-ink: #e5e3d2;
-  --code-card-accent: #2ff07a;
+  --code-card-ink: var(--palette-platinum);
+  --code-card-accent: #2ff07a; /* style-check: allow color — code-cube WebGPU face accent */
   --rg-dialog-size: 46rem;
 }
 
@@ -205,23 +205,23 @@
 }
 
 .code-card[data-face="0"] {
-  --code-card-accent: #ff9a1f;
+  --code-card-accent: #ff9a1f; /* style-check: allow color — code-cube WebGPU face accent */
 }
 
 .code-card[data-face="1"] {
-  --code-card-accent: #ff3fa4;
+  --code-card-accent: #ff3fa4; /* style-check: allow color — code-cube WebGPU face accent */
 }
 
 .code-card[data-face="2"] {
-  --code-card-accent: #1fd8dd;
+  --code-card-accent: #1fd8dd; /* style-check: allow color — code-cube WebGPU face accent */
 }
 
 .code-card[data-face="3"] {
-  --code-card-accent: #f4b63a;
+  --code-card-accent: #f4b63a; /* style-check: allow color — code-cube WebGPU face accent */
 }
 
 .code-card[data-face="5"] {
-  --code-card-accent: #9cc4ff;
+  --code-card-accent: #9cc4ff; /* style-check: allow color — code-cube WebGPU face accent */
 }
 
 /* The guide link and the close button hold the top right corner. On a phone the
@@ -387,8 +387,8 @@
    it, and its body's edge-to-edge padding, sit outside one too. The head stays
    put and the list scrolls, inside the frame's rounded corners. */
 :root .code-card.rg-dialog {
-  border-color: color-mix(in srgb, var(--code-card-accent) 45%, #0a0c11);
-  background-color: #0a0c11;
+  border-color: color-mix(in srgb, var(--code-card-accent) 45%, #0a0c11); /* style-check: allow color — code-cube dark card ground */
+  background-color: #0a0c11; /* style-check: allow color — code-cube dark card ground */
   color: var(--code-card-ink);
 }
 
