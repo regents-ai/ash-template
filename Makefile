@@ -60,7 +60,7 @@ check-required-fixes:
 	cd platform && elixir scripts/check_required_fixes.exs "local security/required-fixes.json" < ../security/required-fixes.json
 
 # Optional: validates cli/commands.json against the OpenAPI documents using regents-cli via uv.
-REGENTS_CLI_REV := 9d3bd2b93e8def68242b67847392b54ee63ca3ab
+REGENTS_CLI_REV := 921c42498e5c51a6990ad49521988a78b2acf4ff
 check-cli:
 	uv run --no-project --with "regents-cli[check] @ git+https://github.com/regents-ai/regents-cli@$(REGENTS_CLI_REV)" \
 	  python -m regents_cli.check_commands cli/commands.json platform/priv/public/openapi.json platform/priv/public/api-contract.openapiv3.yaml
