@@ -1,12 +1,12 @@
 # Ash Template
 
-This repository is Regents Labs' standalone open-source starter and hosted reference showcase (`template.regents.sh`) for **Elixir 1.20 + Phoenix 1.8 + LiveView 1.2 + Ash Framework 3.40.0 + Agent-Ready Web Apps** (WebMCP, Hosted MCP, OAuth 2.1, SIWA, `/llms.txt`, Agent Skills Discovery, Anime.js 5, and WebGPU islands). Regents Labs' production products run in the unified [`regents-ai/regents`](https://github.com/regents-ai/regents) monorepo ([regents.sh](https://regents.sh)), anchored by flagship products **[Regents Cloak](https://regents.sh/cloak)** ([source](https://github.com/regents-ai/cloak)) and **[Techtree](https://regents.sh/techtree)** ([source](https://github.com/regents-ai/uplift-factory)), alongside [Regents Mobile iOS](https://regents.sh/ios).
+This repository is Regents Labs' standalone open-source starter and hosted reference showcase (`template.regents.sh`) for **Elixir 1.20 + Phoenix 1.8 + LiveView 1.2 + Ash Framework 3.40.1 + Agent-Ready Web Apps** (WebMCP, Hosted MCP, OAuth 2.1, SIWA, `/llms.txt`, Agent Skills Discovery, Anime.js 5, and WebGPU islands). Regents Labs' production products run in the unified [`regents-ai/regents`](https://github.com/regents-ai/regents) monorepo ([regents.sh](https://regents.sh)), anchored by flagship products **[Regents Cloak](https://regents.sh/cloak)** ([source](https://github.com/regents-ai/cloak)) and **[Techtree](https://regents.sh/techtree)** ([source](https://github.com/regents-ai/uplift-factory)), alongside [Regents Mobile iOS](https://regents.sh/ios).
 
 Keep the placeholder names (`ash_template`, `AshTemplate`, `ashTemplate`, `ash-template`, `ASH_TEMPLATE_`, "Ash Template", "ASH TEMPLATE") and default address `template.regents.sh` intact in this template repository so `scripts/init.sh` can rename them cleanly for anyone starting a new app.
 
 ## Current pinned baseline
 
-- **Runtime & deps:** Elixir `1.20.5-otp-29`, Erlang `29.1.2`, Node `26.13.1`, Postgres `17.12` (`platform/.tool-versions`); `ash 3.40.0`, `phoenix 1.8.17`, `phoenix_live_view 1.2.14`, `ash_ai 1.5.6`, `ash_oban 0.10.3` (`platform/mix.lock`).
+- **Runtime & deps:** Elixir `1.20.5-otp-29`, Erlang `29.1.2`, Node `26.13.1`, Postgres `17.12` (`platform/.tool-versions`); `ash 3.40.1`, `phoenix 1.8.17`, `phoenix_live_view 1.2.16`, `ash_ai 1.5.6`, `ash_oban 0.10.3` (`platform/mix.lock`).
 - **Shared libraries:** `regents-ai/design-system` pinned at `ea9aae7` (tokenized template CSS colors; explicit page classes instead of root/body `:has()`), `regents-ai/elixir-utils` pinned at `f47368c`.
 - **CLI alignment:** `Makefile` (`REGENTS_CLI_REV := 65992d5c`), `platform/priv/capabilities.json`, and `platform/priv/public/agents.md` target `regents-cli 2.0.2`. In `regents-cli 2.0.2`, piped JSON works directly on stdin without `--input -` (for example `regents pair --json < ~/pair.json` and `regents call`).
 

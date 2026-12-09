@@ -3,9 +3,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
 [![Elixir 1.20](https://img.shields.io/badge/elixir-1.20-lightgrey)](https://elixir-lang.org)
 [![Phoenix 1.8](https://img.shields.io/badge/phoenix-1.8-lightgrey)](https://www.phoenixframework.org)
-[![Ash 3.40.0](https://img.shields.io/badge/ash-3.40.0-lightgrey)](https://ash-hq.org)
+[![Ash 3.40.1](https://img.shields.io/badge/ash-3.40.1-lightgrey)](https://ash-hq.org)
 
-**Ash Template** is Regents Labs' standalone, MIT-licensed open-source starter and hosted reference showcase (`template.regents.sh`) for building production web applications with **Elixir 1.20, Phoenix 1.8, LiveView 1.2, Ash Framework 3.40.0, and first-class AI agent interfaces**.
+**Ash Template** is Regents Labs' standalone, MIT-licensed open-source starter and hosted reference showcase (`template.regents.sh`) for building production web applications with **Elixir 1.20, Phoenix 1.8, LiveView 1.2, Ash Framework 3.40.1, and first-class AI agent interfaces**.
 
 Regents Labs' own live products run inside the unified [`regents-ai/regents`](https://github.com/regents-ai/regents) monorepo at [`regents.sh`](https://regents.sh). This repository stays cleanly separated as a public OSS showcase and forkable starter for the Elixir and Ash community.
 
@@ -17,7 +17,7 @@ Regents Labs' own live products run inside the unified [`regents-ai/regents`](ht
 
 ## What's in the stack
 
-- **Ash Framework 3.40.0 + AshPostgres + AshOban:** Declarative domains, resources, policies, keyset pagination, idempotent operations, background jobs, and signals (`AshSignals`). (`platform/mix.lock` pins `ash 3.40.0`, `phoenix 1.8.17`, `phoenix_live_view 1.2.14`, `ash_ai 1.5.6`, `ash_oban 0.10.3`, and `ash_phoenix 2.3.26`.)
+- **Ash Framework 3.40.1 + AshPostgres + AshOban:** Declarative domains, resources, policies, keyset pagination, idempotent operations, background jobs, and signals (`AshSignals`). (`platform/mix.lock` pins `ash 3.40.1`, `phoenix 1.8.17`, `phoenix_live_view 1.2.16`, `ash_ai 1.5.6`, `ash_oban 0.10.3`, and `ash_phoenix 2.3.26`.)
 - **Phoenix 1.8 + LiveView 1.2:** Persistent shell navigation, streams, live notifications (`Postgrex.Notifications`), Peep Prometheus metrics on a private port, structured JSON logs, and `ErrorTracker`.
 - **Agent-ready by default (`regents-cli 2.0.2`):**
   - **Hosted MCP (`/mcp`)** via `AshAi` + **OAuth 2.1** connector support (`/.well-known/oauth-*`).
