@@ -4,7 +4,7 @@ defmodule AshTemplate.MixProject do
   # Shared Regent libraries, each pinned to one published commit. To move a pin,
   # change its ref and run `mix deps.update <name>`.
   @elixir_utils "https://github.com/regents-ai/elixir-utils.git"
-  @elixir_utils_ref "f47368ccc92925c086f88bb3cef339a60021522c"
+  @elixir_utils_ref "a94ab90061b9ab4379af35e0509f2990b4f74943"
   @design_system "https://github.com/regents-ai/design-system.git"
   @design_system_ref "ea9aae7d0172c570391fe82338f8a4df72dbaf2b"
 
