@@ -106,8 +106,9 @@ defmodule AshTemplate.MixProject do
       {:peep, "~> 5.0"},
       {:telemetry_poller, "~> 1.3"},
       {:error_tracker, "~> 0.9"},
-      # 3.1.1 has the EEF-CVE-2026-97853 advisory in Decimal.round/3.
-      {:decimal, "== 3.2.0"},
+      # 3.1.1 has the EEF-CVE-2026-97853 advisory in Decimal.round/3 and 3.2.0 has
+      # EEF-CVE-2026-137152 in Decimal.parse/1.
+      {:decimal, "== 3.2.1"},
       {:jason, "~> 1.2"},
       {:req, "== 0.7.5"},
       {:bandit, "~> 1.14"},

@@ -14103,3 +14103,10 @@ For the template chief to release. No migration. No new package.
 - `platform/mix.exs` pins `regents-ai/elixir-utils` at `a5afa2b96ac2535c6414cc37081f69264b3c9956` (was `a94ab90`); `platform/mix.lock` follows for every package from that repository. The only code that differs between the two commits is the `siwa` app: a signed agent request's replay key now covers the wallet, chain, audience, method, path and body; the first signature's key id must match the `x-agent-key-id` header; a signature whose validity window is longer than the allowed tolerance is refused; wallet signatures must be in canonical low-`s` form with a recovery value of 0, 1, 27 or 28; and a counterfactual-wallet signature is checked against the deployed wallet when one exists, never through a factory call to Multicall3, with every chain read capped at 2,000,000 gas.
 - No template code changed. `README.md` and `AGENTS.md` name the new pin.
 - Founder decision: Sean, 11 Dec 2026, "4. a" (bring every site to the newest sign-in package: template first, then Regents, Chainagent and Uplift Factory).
+
+## 2026-12-11 — Security fixes: phoenix 1.8.18, decimal 3.2.1, plug 1.20.5
+
+- `mix precommit` stopped on two advisories published this week, on template main as well as here: EEF-CVE-2026-121807 (HIGH, Phoenix before 1.8.18: excessive memory use when decoding socket messages) and EEF-CVE-2026-137152 (MEDIUM, decimal 3.2.0 only: `Decimal.parse/1` raises `SystemLimitError` and burns CPU on a fraction that starts with a long run of zeros).
+- `platform/mix.lock` moves `phoenix` 1.8.17 → 1.8.18 and `decimal` 3.2.0 → 3.2.1; `platform/mix.exs` pins `decimal` at `== 3.2.1`. `plug` moves 1.20.4 → 1.20.5 with them, which limits the number of query parameters parsed, the heap used when decoding a JSON body and the headers in each multipart part (CVE-2026-130409, CVE-2026-135639).
+- `security/required-fixes.json` records both EEF advisories, so every site's `make check-required-fixes` names them until its own lock file moves.
+- `make check` is clean on this commit: check-style, check-platform, check-required-fixes and check-contracts.
