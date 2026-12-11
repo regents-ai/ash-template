@@ -14097,3 +14097,9 @@ For the template chief to release. No migration. No new package.
 ## 2026-12-11 — README and AGENTS name the real elixir-utils pin
 
 - `README.md` and `AGENTS.md` said `regents-ai/elixir-utils` was pinned at `f47368c`. `platform/mix.exs` has pinned `a94ab90` since `b22ba6d9`; both documents now say `a94ab90`. No code or dependency changes.
+
+## 2026-12-11 — Shared sign-in package moves to elixir-utils `a5afa2b`
+
+- `platform/mix.exs` pins `regents-ai/elixir-utils` at `a5afa2b96ac2535c6414cc37081f69264b3c9956` (was `a94ab90`); `platform/mix.lock` follows for every package from that repository. The only code that differs between the two commits is the `siwa` app: a signed agent request's replay key now covers the wallet, chain, audience, method, path and body; the first signature's key id must match the `x-agent-key-id` header; a signature whose validity window is longer than the allowed tolerance is refused; wallet signatures must be in canonical low-`s` form with a recovery value of 0, 1, 27 or 28; and a counterfactual-wallet signature is checked against the deployed wallet when one exists, never through a factory call to Multicall3, with every chain read capped at 2,000,000 gas.
+- No template code changed. `README.md` and `AGENTS.md` name the new pin.
+- Founder decision: Sean, 11 Dec 2026, "4. a" (bring every site to the newest sign-in package: template first, then Regents, Chainagent and Uplift Factory).

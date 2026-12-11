@@ -69,7 +69,7 @@ Run `make check` from the repository root to execute all self-contained quality 
 
 ## Shared dependencies
 
-Shared packages (`regent_ui` from [`regents-ai/design-system`](https://github.com/regents-ai/design-system) pinned at `ea9aae7`, and `regent_*`, `ens_elixir`, `credo_ash`, and `siwa` from [`regents-ai/elixir-utils`](https://github.com/regents-ai/elixir-utils) pinned at `a94ab90`) are public Git repositories pinned by commit in `platform/mix.exs`. `Makefile` pins `REGENTS_CLI_REV` to [`regents-cli`](https://github.com/regents-ai/regents-cli) `2.0.2` (`65992d5c`), and `security/required-fixes.json` records minimum security commits/versions verified locally by `make check-required-fixes`.
+Shared packages (`regent_ui` from [`regents-ai/design-system`](https://github.com/regents-ai/design-system) pinned at `ea9aae7`, and `regent_*`, `ens_elixir`, `credo_ash`, and `siwa` from [`regents-ai/elixir-utils`](https://github.com/regents-ai/elixir-utils) pinned at `a5afa2b`) are public Git repositories pinned by commit in `platform/mix.exs`. `Makefile` pins `REGENTS_CLI_REV` to [`regents-cli`](https://github.com/regents-ai/regents-cli) `2.0.2` (`65992d5c`), and `security/required-fixes.json` records minimum security commits/versions verified locally by `make check-required-fixes`.
 
 ## License
 
