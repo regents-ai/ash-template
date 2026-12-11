@@ -14093,3 +14093,7 @@ For the template chief to release. No migration. No new package.
 - Local Docker `--no-cache` rehearsal against throwaway PostgreSQL 17.7 (`scripts/release.sh`) ran clean on `e418ac23` before the Fly remote build and switch.
 - Read back live after the switch: `/healthz` answers `ok`, `/capabilities.json` reports `e418ac23a4dc46487be559e37dcaed2b9f0fbe3f`, live `app.css` and `/showcase/style.css` have 0 root/html/body `:has()` rules, and headless Chromium at 1440×900 and 390×844 across `/`, `/about`, `/showcase` (`html.sc-page`, `body.sc-page`), `/showcase/privy` (`html.sc-page`, `body.regent-page-frame sc-page`), `/showcase/preview` (no `sc-page`), and a 404 route (`body.rg-utility-page`) showed zero console errors and zero horizontal overflow.
 - Rollback image for the hosted demo is v332, `registry.fly.io/template-regents-sh:549341a`.
+
+## 2026-12-11 — README and AGENTS name the real elixir-utils pin
+
+- `README.md` and `AGENTS.md` said `regents-ai/elixir-utils` was pinned at `f47368c`. `platform/mix.exs` has pinned `a94ab90` since `b22ba6d9`; both documents now say `a94ab90`. No code or dependency changes.
