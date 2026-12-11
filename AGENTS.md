@@ -7,7 +7,7 @@ Keep the placeholder names (`ash_template`, `AshTemplate`, `ashTemplate`, `ash-t
 ## Current pinned baseline
 
 - **Runtime & deps:** Elixir `1.20.5-otp-29`, Erlang `29.1.2`, Node `26.13.1`, Postgres `17.12` (`platform/.tool-versions`); `ash 3.40.1`, `phoenix 1.8.17`, `phoenix_live_view 1.2.16`, `ash_ai 1.5.6`, `ash_oban 0.10.3` (`platform/mix.lock`).
-- **Shared libraries:** `regents-ai/design-system` pinned at `ea9aae7` (tokenized template CSS colors; explicit page classes instead of root/body `:has()`), `regents-ai/elixir-utils` pinned at `a5afa2b`.
+- **Shared libraries:** `regents-ai/design-system` pinned at `84bdc6d` (tokenized template CSS colors; explicit page classes instead of root/body `:has()`), `regents-ai/elixir-utils` pinned at `a5afa2b`.
 - **CLI alignment:** `Makefile` (`REGENTS_CLI_REV := 65992d5c`), `platform/priv/capabilities.json`, and `platform/priv/public/agents.md` target `regents-cli 2.0.2`. In `regents-cli 2.0.2`, piped JSON works directly on stdin without `--input -` (for example `regents pair --json < ~/pair.json` and `regents call`).
 
 ## Structure

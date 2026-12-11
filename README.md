@@ -24,7 +24,7 @@ Regents Labs' own live products run inside the unified [`regents-ai/regents`](ht
   - **WebMCP** browser tools (`navigator.modelContext`) and live tool catalog (`/capabilities.json`, pinned to `regents-cli 2.0.2`, where piped JSON works directly on stdin without `--input -`).
   - **SIWA (Sign-In With Agent)** cryptographic HTTP signatures (RFC 9421), pairing codes, and Hello Cards.
   - **Discovery & Markdown negotiation:** `/llms.txt`, `/openapi.json`, `/api-contract.openapiv3.yaml`, `Accept: text/markdown` on public pages, and **Agent Skills Discovery v0.2.0** (`/.well-known/agent-skills/index.json`).
-- **Design system, Tokenized CSS, Motion & WebGPU:** Shared `regent_ui` component kit (`/showcase`) pinned to `design-system` `ea9aae7` with tokenized template CSS colors and explicit page classes (`body.rg-utility-page` / `sc-page`, zero root/body `:has()` selectors), Anime.js 5 LiveView motion hooks (`/animations`), and WebGPU / Gaussian splat islands (`/animations/splats`).
+- **Design system, Tokenized CSS, Motion & WebGPU:** Shared `regent_ui` component kit (`/showcase`) pinned to `design-system` `84bdc6d` with tokenized template CSS colors and explicit page classes (`body.rg-utility-page` / `sc-page`, zero root/body `:has()` selectors), Anime.js 5 LiveView motion hooks (`/animations`), and WebGPU / Gaussian splat islands (`/animations/splats`).
 - **Optional Web3 & Payments:** Privy wallet sign-in, ENS resolution, Base / Ethereum chain reads, and x402 USDC payment verification.
 - **16 Reusable Engineering Skills (`skills/`):** Curated AI coding skills covering Ash domains, LiveView, Postgres concurrency, security, WebMCP, Anime.js, WebGPU islands, and Gaussian splat scenes.
 
@@ -69,7 +69,7 @@ Run `make check` from the repository root to execute all self-contained quality 
 
 ## Shared dependencies
 
-Shared packages (`regent_ui` from [`regents-ai/design-system`](https://github.com/regents-ai/design-system) pinned at `ea9aae7`, and `regent_*`, `ens_elixir`, `credo_ash`, and `siwa` from [`regents-ai/elixir-utils`](https://github.com/regents-ai/elixir-utils) pinned at `a5afa2b`) are public Git repositories pinned by commit in `platform/mix.exs`. `Makefile` pins `REGENTS_CLI_REV` to [`regents-cli`](https://github.com/regents-ai/regents-cli) `2.0.2` (`65992d5c`), and `security/required-fixes.json` records minimum security commits/versions verified locally by `make check-required-fixes`.
+Shared packages (`regent_ui` from [`regents-ai/design-system`](https://github.com/regents-ai/design-system) pinned at `84bdc6d`, and `regent_*`, `ens_elixir`, `credo_ash`, and `siwa` from [`regents-ai/elixir-utils`](https://github.com/regents-ai/elixir-utils) pinned at `a5afa2b`) are public Git repositories pinned by commit in `platform/mix.exs`. `Makefile` pins `REGENTS_CLI_REV` to [`regents-cli`](https://github.com/regents-ai/regents-cli) `2.0.2` (`65992d5c`), and `security/required-fixes.json` records minimum security commits/versions verified locally by `make check-required-fixes`.
 
 ## License
 

@@ -14110,3 +14110,20 @@ For the template chief to release. No migration. No new package.
 - `platform/mix.lock` moves `phoenix` 1.8.17 → 1.8.18 and `decimal` 3.2.0 → 3.2.1; `platform/mix.exs` pins `decimal` at `== 3.2.1`. `plug` moves 1.20.4 → 1.20.5 with them, which limits the number of query parameters parsed, the heap used when decoding a JSON body and the headers in each multipart part (CVE-2026-130409, CVE-2026-135639).
 - `security/required-fixes.json` records both EEF advisories, so every site's `make check-required-fixes` names them until its own lock file moves.
 - `make check` is clean on this commit: check-style, check-platform, check-required-fixes and check-contracts.
+
+## 2026-12-11 — Hosted showcase release v340
+
+- The hosted demo (`template.regents.sh`) runs `c1db01ce` (`registry.fly.io/template-regents-sh:c1db01c`), switched at 17:09 UTC. Carries `a3b0c249` (shared sign-in package at elixir-utils `a5afa2b`) and `c1db01ce` (phoenix 1.8.18, decimal 3.2.1, plug 1.20.5). No migration.
+- Before the switch: `make release` ran clean on `c1db01ce` (the repository check, then the image built and smoke-checked against a throwaway PostgreSQL 17.12).
+- Read back live, signed out: `/healthz` answers `ok`; `/`, `/agents.md`, `/llms.txt`, `/openapi.json` and `/account` answer 200; `/capabilities.json` reports `c1db01c`; `/mcp` answers 405 to a GET. No error line in the site's log after the switch.
+- Found afterwards, older than this release: `/showcase/preview` answers 500. It has since v339, which listed the Antigravity agent kind before the pinned design system had its picture. The next entry records the fix.
+- Rollback image for the hosted demo is v339, `registry.fly.io/template-regents-sh:b22ba6d`.
+
+## 2026-12-11 — Hosted showcase release v341: Antigravity picture
+
+- `/showcase/preview` answered 500, and the Pair New Agent picker raised for a signed-in person: `RegentAgents.Harness.featured/0` has listed `antigravity` since the pin moved to elixir-utils `a94ab90` (`b22ba6d9`, 10 Dec), and `Regent.Account.agent_mark` at design-system `ea9aae7` has no picture for it (`KeyError` in `Map.fetch!/2`).
+- `f593349a` pins `regents-ai/design-system` at `84bdc6d9` (was `ea9aae7`), three commits on: the Antigravity mark in `Regent.Account` with its picture (`9e50f9a`), a file of iPhone tokens the template does not read, and a documentation refresh. `README.md` and `AGENTS.md` now name the pin.
+- The hosted demo runs `f593349a` (`registry.fly.io/template-regents-sh:f593349`), switched at 17:43 UTC. No migration. Read back live, signed out: `/capabilities.json` reports `f593349`; `/showcase/preview`, `/showcase`, `/healthz`, `/pair` and `/account/agents` answer 200.
+- Checked on the same change at `9e50f9a` before it landed: each of the eleven agent kinds the picker lists draws its picture (the lookup raised for `antigravity` before), and `make release` ran clean.
+- Every site that pins elixir-utils at `a94ab90` or later needs design-system `9e50f9a` or later. Regents already pins `9e50f9a`; Chainagent's move is under way.
+- Rollback image for the hosted demo is v340, `registry.fly.io/template-regents-sh:c1db01c`; `/showcase/preview` answers 500 again on it.
