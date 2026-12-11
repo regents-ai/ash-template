@@ -6,7 +6,7 @@ defmodule AshTemplate.MixProject do
   @elixir_utils "https://github.com/regents-ai/elixir-utils.git"
   @elixir_utils_ref "a5afa2b96ac2535c6414cc37081f69264b3c9956"
   @design_system "https://github.com/regents-ai/design-system.git"
-  @design_system_ref "ea9aae7d0172c570391fe82338f8a4df72dbaf2b"
+  @design_system_ref "84bdc6d9f314bd5b8b94204e98211f13350930da"
 
   def project do
     [
