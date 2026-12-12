@@ -1,115 +1,86 @@
 ---
 name: onchain-buttons
-description: Buttons that make a person's wallet act on Regent's Phoenix LiveView and Ash sites — send a transaction (approve, stake, bid, buy, claim, settle, launch) or sign (x402 payment, typed data). Use when adding, changing, reviewing or debugging any wallet or on-chain button, its TypeScript hook, the chain switch, the wallet's answer, the server's check of the result, or the words shown for each outcome.
+description: Implement or review Phoenix LiveView controls that ask Privy wallets for transactions or typed signatures. Covers repeat presses, linked wallets, network switching, approvals, reconnects and receipt checks.
 ---
 
 # On-chain buttons
 
-**Load `ash-stack` and `ash-frontend` first.** The wallet rules in regent-workflow's
-"Wallets and transactions" apply and are not repeated here; their effect on engineering
-patterns is in
-[regent-integration](../ash-stack/references/regent-integration.md#wallet-actions). For
-chain events recorded in the database, use `chain-events`; for a USDC payment's button,
-`payments`.
+Every eligible press reaches the wallet independently, including a second press
+while the first is pending. The server builds and verifies a step for the displayed
+record, chain and authenticated signer. The wallet decides whether to sign. A
+duplicate, rejection or revert is a possible outcome to show.
 
-## Rules
+## Choose the wallet
 
-1. **Every press reaches the wallet**, including a second press while the first is with
-   the wallet or on its way to the chain. A reverted or duplicate transaction is an
-   accepted outcome. Never hide, debounce, queue or merge presses, and never set
-   `pointer-events: none`. Mark a press in progress with a data attribute and CSS only.
-   The one exception (founder decisions, 2026-09-28 and 2026-10-06): the site may block a
-   press that is certain to fail. When the chain's own current state, read by the server
-   at the latest block, makes the transaction certain to fail, the button stays visible
-   but `disabled` with a reason of a few words beside it, and it comes back when that
-   state changes. Examples: "144/144 Keys sold"; a Buy whose USDC approval is not on the
-   chain yet ("Approve first"); a payment larger than the wallet's USDC. A pending
-   transaction, a repeat press, or one that only might revert is never a reason to
-   disable. See [hook pattern](references/hook-pattern.md#markup).
-2. **A hook's own click listener handles the press.** LiveView ignores a second
-   `phx-click` on an element while the first is waiting for the server (lab: three presses,
-   one event), and disables every button in a form while its `phx-submit` is in flight
-   (lab). So an on-chain button has no `phx-click`, is never inside a `phx-submit` form,
-   and never waits for a server round trip before the wallet opens when the step is
-   already on the page.
-3. **Privy's active wallet sends, when it is one of the account's own** (founder,
-   21 Oct 2026, which replaces the 27 Sep "make them switch" decision). The hook reports
-   the active wallet; when it is one of the signed-in account's linked wallets, the panel
-   shows its figures and the server builds the steps for it. A wallet the account does
-   not link is ignored, as if none were open: the figures stay on the account's own
-   wallet, no note asks the person to switch, and a press sends nothing and names the
-   account's wallets to open. Signed out, the active
-   wallet's figures show and the first press opens Privy's sign-in (founder,
-   2026-10-19). The account's linked wallets
-   come from `AccessContext.linked_wallets/1` (`nil` signed out), never a hard-coded
-   list. See [which wallet sends](references/hook-pattern.md#which-wallet-sends).
-4. **The server builds every step** (founder decision, 2026-09-27): it encodes the
-   calldata and pushes the review to the panel before the button is pressed. The
-   browser never encodes a transaction. See
-   [hook pattern](references/hook-pattern.md#the-server-builds-the-steps).
-5. **Before sending**, when the wallet is on another chain, ask Privy's own
-   `switchChain` for the wallet to move to the step's chain (Privy adds the network
-   to wallets that lack it, each the way that wallet app needs), on every press; never
-   a hand-written `wallet_switchEthereumChain`. Once the switch resolves, send: the
-   page never reads the chain or the account again to refuse the press, and never
-   compares the wallet's account with the step's signer (founder decision, 17 Nov
-   2026). The press goes to Privy's active wallet with the step as built, `from` and
-   every address inside the call (a recipient, an owner, a USDC authorization's payer)
-   naming the account the step was built for. A press that reaches a wallet on a
-   different account sends from that account, if the wallet sends at all, while the
-   call still names the account the step was built for: accepted, not guarded. After
-   the switch, the step's chain rests on the chain id the request itself carries
-   (`chainId` on the transaction, the typed data's domain on a signature). A switch
-   the wallet declines is `switch_declined` and one that fails any other way
-   `network_mismatch`; that press sends nothing, its note asks the person to switch,
-   and the next press asks the wallet again. Privy connects wallets on the site's
-   wallet chain from the start
-   (`defaultChain` and `supportedChains` in `privy_bridge.tsx`). See
-   [hook pattern](references/hook-pattern.md#a-press).
-6. **An approval is a step of its own.** The next step's button appears as soon as the
-   approval is sent; nothing waits for it to land before the next press can reach the
-   wallet. Approve and Buy are the same size, and Approve turns grey with a green border
-   once its transaction succeeds, still pressable. See
-   [hook pattern](references/hook-pattern.md#approvals).
-7. **The hook reports only what the wallet said**: the hash, or why nothing was sent.
-   Each report names the review it was sent from, and `handleEvent` payloads carry the
-   component's DOM id, since every hook on the page hears every `push_event`.
-8. **The server checks the result at the latest block** (founder decision, 2026-09-26):
-   read the receipt every quarter second (Sean, 15 Oct), confirm the transaction's sender, target and calldata are
-   the step's, and show pending, done or reverted. Stop after a set number of reads and
-   offer "Check again". Never use `safe` or `finalized`, never count confirmations, never
-   store pending transactions. The chain watcher (`chain-events`) records the outcome for
-   good.
-9. **Words are for customers**: say what happened and what to do, never an error code.
-   See the outcome table in [hook pattern](references/hook-pattern.md#outcomes-and-words).
-10. **A step that names several items names only the ones the contract will take.** One
-    refused item reverts the whole call (Keyfleet, 13 October 2026: one new Key blocked
-    "Mark present" and a ballot for every other Key). When it builds such a step, the
-    server reads each item's state at the latest block, leaves out the ones certain to be
-    refused, and the review says which were left out and why.
-11. **While the page on screen is stale after a rejoin, the hook sends nothing** (Sean,
-    18 Nov 2026: "the wallet just doesnt get it and the user can retry"). From the
-    hook's `disconnected` until its `reconnected`, LiveView may already be joined but
-    still shows the old page, and reads from it which component a push is for. A press
-    then counts as one with no connection: one that must ask for its steps sends nothing
-    and shows the lost line; one from held steps still reaches the wallet, and its
-    answer is not reported. Nothing waits and nothing is kept; the person presses again.
-    See [hook pattern](references/hook-pattern.md#a-stale-page).
+Derive linked wallets on the server with `AccessContext.linked_wallets/1` from
+`wallet_address` and `wallet_addresses`. Treat the browser's active address as
+a selection only. See [wallet selection](references/hook-pattern.md#which-wallet-sends).
 
-## References
-
-| File | Covers |
+| Session | Display and press |
 | --- | --- |
-| [hook-pattern.md](references/hook-pattern.md) | The template's reference files, the review, which wallet sends, a press, a stale page, the server's check, outcomes and words, checks |
-| [journeys.md](references/journeys.md) | Listing a page's wallet journeys: controls, the shared wallet situations, per-control cases, marks; known gaps in the pattern |
-| [sites-today.md](references/sites-today.md) | How each site does it now, where it differs from these rules, and which checkout to read |
+| Signed out (`nil` links) | Show the active wallet's figures. First press opens Privy sign-in. |
+| Signed in, linked wallet active | Show its figures and build the review for it. |
+| Signed in, no eligible wallet active | Show the session wallet immediately. Ignore unrelated wallets. Send nothing and name the account's wallets to open. Avoid sign-in, connect or switch-wallet prompts. |
 
-## Checks
+On sign-out disconnect every Privy wallet. Agents sign with their own keys.
+[Value transfer](../ash-stack/references/regent-integration.md#wallet-actions)
+must be user-signed, operator-signed or contract-defined.
 
-- Before a page with wallet buttons ships, list its journeys as
-  [journeys.md](references/journeys.md) describes and mark every row.
-- Run the page's wallet situations on a lab chain the way the template's
-  `/showcase/onchain` workshop does (see [hook pattern](references/hook-pattern.md#checks)).
-- A person checks real Privy and a browser-extension wallet on a lab chain before
-  release; say so in the report rather than claiming it.
-- Motion on the button comes from the kit (`data-press-label`, see `animejs`).
+## Prepare the review
+
+[Build steps on the server](references/hook-pattern.md#the-server-builds-the-steps),
+including calldata, `from`, recipient, owner or payer, and any signing domain.
+Refresh the review when inputs, signer or chain change and before deadlines
+expire. For a batch, check each item's state at `latest`, omit only items certain
+to revert the call and say which were omitted and why.
+
+**Disable a transaction only when the server's read at `latest` proves it will fail.**
+Keep the button visible with a short reason such as “144/144 Keys sold” or
+“Approve first”. Restore it when the state changes. Pending status, repeated
+presses and possible reverts never qualify.
+
+Use a separate [approval](references/hook-pattern.md#approvals) for exactly the
+required amount. Show the next action as soon as approval is sent. Apply the
+same chain-state rule to it. Size both buttons alike. A confirmed Approve turns
+grey with a green border and stays pressable.
+
+## Handle each press
+
+- Use a [hook click listener](references/hook-pattern.md#markup) on
+  `data-onchain-step` outside `phx-submit` forms.
+  `phx-click` can drop repeats and forms disable buttons in flight. Mark progress
+  with `data-awaiting-wallet` and CSS. Animate only `data-press-label`. Never
+  hide, debounce, queue, serialize or merge presses or block pointer events.
+- Use the held review immediately. For a step requiring current form values,
+  send `prepare_and_send` with the marked inputs and active wallet per press.
+  The browser never encodes the call.
+- On the wrong network, ask Privy's `switchChain` on [each press](references/hook-pattern.md#a-press).
+  Configure `defaultChain` and `supportedChains` in `privy_bridge.tsx`. On success submit
+  the original step to the active wallet with its `chainId` or typed-data domain.
+  Do not recheck the chain or signer in the browser or rewrite the addresses
+  after switching. A declined switch (`switch_declined`) or other failure
+  (`network_mismatch`) sends nothing. Explain how to retry.
+- Report the wallet's hash, signature or reason against the originating review.
+  Match DOM ids in `handleEvent` because all hooks hear `push_event`.
+  [From `disconnected` until `reconnected`](references/hook-pattern.md#a-stale-page),
+  held steps still reach the wallet but their answers cannot be reported. A step needing
+  the server sends nothing. Show the appropriate notice, discard stale reviews
+  on rejoin and report the active wallet again. Never replay a press or answer.
+
+## Verify the result
+
+Use `OnchainSteps` for bounded receipt reads at `latest` every 250 ms. Verify
+sender, target and calldata against the review. For signatures verify the
+server's typed data. Keep pending, confirmed and reverted outcomes distinct.
+After the read limit offer “Check again”. Use [customer wording](references/hook-pattern.md#outcomes-and-words)
+and keep errors visible. Never persist or restore pending transactions.
+Use [chain events](../chain-events/SKILL.md) for history and
+[payments](../payments/SKILL.md) for USDC settlement.
+
+Exercise the page's [wallet journeys](references/journeys.md) on a lab chain
+using the [workshop](references/hook-pattern.md#checks) at `/showcase/onchain`.
+Confirm two rapid presses make two wallet requests. Include unlinked wallets,
+switch refusal, stale pages and reloads. Record observed results and gaps by
+control. Real Privy and extension-wallet checks require a person before release.
+Report these separately and never sign or move funds without explicit authority.
+[Earlier implementations](references/sites-today.md) may differ from these rules.

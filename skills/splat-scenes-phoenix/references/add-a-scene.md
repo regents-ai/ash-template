@@ -73,13 +73,12 @@ the stylesheet sets its size.
   reads it to a screen reader, followed by how to move the scene (`@moving` in `splat_stage.ex`); the description is also the link
   preview's line and the trait file's.
 - The controls' words (Zoom out, Zoom in, Reset view, Download GIF, Making, the failed line) live in the component, the same for
-  every scene. The rules for words on screen are regent-workflow's (Words on screen).
+  every scene. Follow the product’s language and accessibility conventions.
 
 ## 6. Note it and check it
 
 - **The source stays out of the site.** The site's repository carries the baked file and its pictures only. Keep the scene file
   with the team's scene sources, and name that place in the commit message.
-- **The notes:** the scene in `CHANGELOG.md` and `platform/priv/public/changelog.md`, in the same commit.
-- **A side branch**, for a scene not yet meant for release (a trial, say): commit on a local branch, check it there on the local
-  site (references/checks.md) and hand the branch to the site's chief. regent-workflow treats a side branch as a handoff only:
-  nothing ships from it. Otherwise check it and release as regent-workflow says.
+- Check the integrated scene using [the rendering checks](checks.md). A local
+  preview is distinct from publication. Update the host’s changelog when the scene
+  becomes available through its approved release process.

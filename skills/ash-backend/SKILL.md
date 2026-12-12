@@ -1,34 +1,30 @@
 ---
 name: ash-backend
-description: Ash resources, actions, changes, validations, calculations, relationships and domain code interfaces on Regent's sites - where a rule belongs, which built-in expresses it, and how jobs and outside calls attach to an action. Use when adding or changing a resource or action, choosing between a built-in, a custom change and a manual action, wiring an external effect, or removing wrapper code around Ash.
+description: Build or review Ash resources, actions, relationships, calculations and domain interfaces. Use when deciding between a built-in, custom change, manual action or external effect.
 ---
 
 # Ash backend
 
-Load `ash-stack` first; its shared rules apply.
+Give each business operation a named action that enforces the same rules for
+every caller. Accept only the intended attributes and arguments. Derive ownership
+from the trusted actor and tenant. Keep pure computation in ordinary Elixir.
 
-- Business rules live in Ash actions and policies; plain computation stays ordinary
-  Elixir.
-- Prefer a built-in to a custom change, and a custom change to a manual action, when
-  each expresses the requirement correctly.
-- Named domain interfaces and action-bound forms are the application boundary. A
-  one-line interface is not waste: remove a local wrapper only when it adds no
-  behaviour, callback contract, actor propagation or error handling.
-- Durable, retried or scheduled work is Oban ([elixir-stack](../elixir-stack/SKILL.md)).
-  One resource reacting to another's action is an Ash signal
-  ([ash-signals](../ash-signals/SKILL.md)).
-- A bulk change a person makes with one press sends one notice: run the bulk update
-  without `notify?: true` and have its caller publish one notice on that audience's
-  topic once it succeeds (`AshTemplate.Activity.mark_all_read/1`). One notice per row
-  made every open tab recount once per notification.
-- Idempotency, outbox and locking patterns never apply to a person's wallet send: every
-  press reaches the wallet. A wallet panel's signer is Privy's active wallet when the
-  server finds it among the signed-in account's linked wallets, checked against the
-  verified session; any other wallet is ignored (regent-workflow, "Wallets and
-  transactions").
+- Prefer a built-in that expresses the rule, then a custom change. Use a manual
+  action when it needs control of persistence. See the [decision guide](references/decision-guide.md)
+  for relationships, calculations, aggregates and bounded keyset reads.
+- Expose a domain interface or action-bound form. Before removing a wrapper,
+  check its callers, callbacks, actor propagation and error handling.
+- Use a direct domain call when the outcome depends on the answer. For independent
+  reactions use [signals](../ash-signals/SKILL.md). Put durable follow-up work in
+  Oban or AshOban, with a stable operation key and no network calls inside the
+  transaction. See [integrations](references/integrations.md).
+- For a bulk UI operation, check partial failures and notify after commit. When
+  viewers only need one refresh, suppress per-row notifications and publish once
+  to the affected audience, as in `AshTemplate.Activity.mark_all_read/1`.
+- Keep wallet sends outside job and deduplication logic. Resolve the active signer
+  against the verified session's linked wallets. Every distinct press reaches
+  the wallet.
 
-## References
-
-- [Action and resource decisions](references/decision-guide.md): accepted inputs,
-  relationships, derived values, choosing an implementation boundary.
-- [Integrations](references/integrations.md): jobs, external effects, adapters.
+Exercise the action through its caller. Verify persisted values, scoped errors
+and expected notifications. A rejected or rolled-back operation must leave no
+unintended writes, jobs or notices.

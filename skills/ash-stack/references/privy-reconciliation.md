@@ -9,19 +9,18 @@ authority are related but not interchangeable.
 The product's acting wallet is Privy's active wallet when the server finds it among
 the verified session's linked wallets. Then the page shows that wallet's data and the
 server builds its steps. Any other selection, including an extension account that is
-not linked, is ignored (founder, 21 Oct 2026): it shows none of its private data,
+not linked, is ignored. It shows none of its private data,
 sends nothing, and no note asks the person to switch. Linking a
 new wallet happens through Privy and a fresh verified session, never from the page's
 own report of a wallet.
-Use the shared `regent-workflow` rule: never preserve pending transactions; refresh
+Never preserve pending transactions. Refresh
 website state from verified chain evidence instead of restoring transaction queues.
 
 1. `usePrivy().ready/authenticated` is Privy's browser authentication state.
 2. `useWallets().ready/wallets` is connected-wallet hydration for wallet actions.
 3. Regent's server session and `SessionAuthority` exist only after server-side
-   verification and product authorization. A sign-in ends seven days after the
-   bind that made it (founder, 2026-11-13, 52 b), and a refresh never extends it
-   (founder, 2026-10-15, 2a, then for 30 days): the bind records `signed_in_at`,
+   verification and product authorization. Ash Template sets a seven-day lifetime.
+   A refresh never extends it. The bind records `signed_in_at`,
    and `SessionAuthority` treats a bound row past `signed_in_at` plus the session
    cookie's `max_age` (seven days) as reset. That is how Privy is asked again: the
    next page the person opens signs them back in with fresh tokens, which Privy

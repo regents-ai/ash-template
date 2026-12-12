@@ -15,8 +15,8 @@
   `:persistent_term` is for a value that never changes while the site runs; every
   change to one makes all processes collect garbage. A value that changes goes in
   ETS, written by its one owner.
-- The only processes that reread on their own are the two named in the skill
-  ("Processes that may reread on their own") and the chain-events watcher.
+- See [live updates](../SKILL.md#live-updates) for supervised public readers
+  and [chain events](../../chain-events/SKILL.md) for the chain watcher.
 - Turn a string into an atom only through an explicit map of allowed values.
   `String.to_existing_atom/1` fails when the module that defines the atom has not
   been loaded yet, which happens in development.
@@ -56,8 +56,8 @@
 - A sequence number assigned before commit can become visible out of order. When
   readers follow a sequence, read only up to a point every earlier transaction has
   committed past, or write the event log under a lock held through commit.
-- Every site shares one production database in its own schema: migrations,
-  queries and Oban use the site's prefix.
+- Match each migration and query to the owning schema. Oban's migration
+  matches its configured prefix, which can be shared across product schemas.
 
 ## HTTP to other services
 

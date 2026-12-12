@@ -1,8 +1,7 @@
 # Checks
 
-What to check before a scene, or a change to the island, is released. regent-workflow says how a change proves itself, how to start
-a local site with its settings and stop it after, and that browsers are headless Playwright only. The sibling skill's
-`kit/verify.cjs` has already proved the file draws what the scene draws.
+Verify the baked asset with the sibling skill’s `kit/verify.cjs`, then check the
+integrated scene. Exercise real interactions and a fallback with motion disabled.
 
 ## 1. Before the browser
 
@@ -23,14 +22,12 @@ a local site with its settings and stop it after, and that browsers are headless
 
 ## 2. In a headless browser
 
-**The local site.** From the working copy's `platform/`, start it with its settings loaded the repository's way (regent-workflow,
-Local sites): `direnv exec <main checkout>/platform env PORT=<port> mise exec -- mix phx.server`. Never read a settings file. The
-site then uses this machine's own development database, `ash_template_dev` (`AshTemplate.DatabaseConfig`). If the settings name the
-remote cluster (`AshTemplate.DatabaseConfig.remote?/0`), that is the live database: do not run a working copy on it for these
-checks; stop and tell the site's chief. Where this machine has no development database, give the site one of its own: add
-`ASH_TEMPLATE_DEV_PARTITION=<letters>` to the start line (the database `ash_template<letters>_dev`), set it up first as
-`platform/README.md` does, and drop that one database after. Create, drop, reset and migrate no other. After the start, check that the home page's `privy-app-id` meta is non-empty by its length, never its
-value; stop the server after, as regent-workflow says. The Splats page is public: every step here runs signed out.
+**The local site.** Use the host’s documented configuration and an isolated local
+database. Never read settings files or run these checks against a production database.
+In Ash Template, `AshTemplate.DatabaseConfig.remote?/0` identifies a remote target.
+Use `ASH_TEMPLATE_DEV_PARTITION=<letters>` for a disposable development database
+where supported. Follow the host README and remove only scratch data you created.
+Use a separate browser profile signed out. Stop only your own server afterward.
 
 Chromium launched by Playwright with `--enable-unsafe-webgpu` (and `--use-angle=metal` on a Mac), at a 1440 by 960 window unless a
 step says otherwise. The box follows the page's layout, so its stage is smaller than the window (1086 by 723 on the Splats page at
@@ -71,9 +68,8 @@ vgpu draws its pictures in Node.
 
 ## 3. Serving, on the live site
 
-Development serves the scene files as they are, so gzip and digests show only on a production build. ash-template has no recipe that
-leaves one running on this machine (`make release` builds the committed tree into an image, smoke-checks it and removes it), so
-check these on the live site after the release, with plain signed-out requests as regent-workflow's live checks say.
+Development assets can differ from the production build. After an authorized
+release, verify the served digests and compression with signed-out reads.
 
 - The page's `data-splats-file` names `/splats/<name>-<digest>.bin?vsn=d`.
 - That address, asked with `accept-encoding: gzip`, answers `content-encoding: gzip`, a `cache-control` of a year,

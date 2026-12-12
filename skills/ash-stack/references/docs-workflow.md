@@ -24,10 +24,9 @@ packages split nearly all useful content into sub-rules. Read the relevant files
 reading a five-line top-level summary is not sufficient. Avoid loading every rule in
 the ecosystem for every task.
 
-Regent sites install `usage_rules` as a development dependency (template
-`platform/mix.exs`, `>= 1.2.8` for EEF-CVE-2026-82710). Its block at the end of the
-app's `AGENTS.md` links every Ash, Phoenix and Elixir rule file in `deps/`. Look up
-the locked version's docs with it:
+Ash Template installs `usage_rules` as a development dependency in
+`platform/mix.exs`. Its generated block in `AGENTS.md` links dependency rules.
+Look up the locked version's docs with it:
 
 ```sh
 mix usage_rules.docs AshPhoenix.Form.submit/2
@@ -35,11 +34,10 @@ mix usage_rules.search_docs "atomic update"
 mix usage_rules.search_docs "AshPhoenix.Form submit" --query-by title
 ```
 
-Leave `-p` off inside a project: search then covers exactly the locked versions. On
-1.2.8, `-p ash` searches the newest release on Hex whatever the lockfile says, and
-`-p ash@3.33.11` finds nothing, despite the task's help. Narrow a search with the
-module name in the query instead. Read the actual result, not merely its search
-summary. Keep searches to public symbols, not private code or
+Confirm the result matches the locked version. On `usage_rules` 1.2.8,
+`-p ash` selected the newest release on Hex even inside a project. Prefer
+the public module name in the query and check the source for disputed APIs.
+Keep searches to public symbols, not private code or
 customer data.
 
 If Tidewave or another development MCP is already connected, inspect its available
@@ -52,8 +50,7 @@ inspect docs. Fall back to local source and HexDocs when the runtime tool is abs
 The site's `mix.exs` holds the `usage_rules:` config; `mix usage_rules.sync` rewrites
 only the marked block at the end of `AGENTS.md`, and `mix precommit` runs
 `usage_rules.sync --check`, so a dependency change that adds or drops a rule file
-fails until the block is synced. Change the config, never the block. Sites copy the
-template's config:
+fails until the block is synced. Change the config, never the block. Ash Template uses this configuration.
 
 ```elixir
 usage_rules: [

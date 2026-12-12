@@ -1,42 +1,32 @@
 ---
 name: ash-security
-description: Ash authorization on Regent's sites - policies, where the actor and tenant come from, field exposure, staff pages, release commands that change live data, and LiveComponent session checks. Use when adding or reviewing a policy, an action reachable by a new actor or entry point, a read that could reveal another account's data, an operator or staff action, or any code that passes actor, tenant, scope or authorize? options.
+description: Implement or review Ash policies, trusted actor and tenant scope, field visibility, staff actions and LiveComponent session checks. Use when an entry point or caller changes.
 ---
 
-# Ash security
+# Ash authorization
 
-Load `ash-stack` first. Follow the operation's actor, tenant and accepted inputs from
-its real entry point to the resource action.
+Trace the operation from the actual entry point to the action and its returned
+fields. Every caller needs the intended access and nothing more.
 
-- A supplied tenant id is not proof of membership, and browser state is not
-  authorization. Reuse the site's trusted scope.
-- **Explicit options replace scope-derived values**: `actor: nil` erases the scope's
-  actor. Inspect wrapper defaults and keyword merges. In callbacks, pass on the
-  supplied context through the installed API, never stale request state.
-- **Reads may filter or answer not-found.** Check non-disclosure under the policy's
-  actual contract; do not demand Forbidden everywhere.
-- **For writes, prove the refused operation changed nothing.**
-- **Every way in that reaches the database before sign-in has a per-address
-  limit**, counted in `RequestRateLimiter` on `AshTemplateWeb.ClientAddress`:
-  page loads (600 a minute, so an office behind one address is never refused),
-  API and agent routes. The live socket's connect never reaches the endpoint's
-  plugs, and behind Fly its peer is Fly's proxy, so its pages are counted per
-  address as they join (`AshTemplateWeb.Live.OpenPages`). Fly's limit counts
-  connections, not requests.
-- **Every write that other people's open pages hear about** (a message, a like, a vote,
-  a join) carries a per-account and per-address allowance through
-  `AshTemplate.Limits.LimitWrites`, so one script cannot multiply its writes by the
-  number of viewers. The allowance is checked in `Ash.Changeset.before_transaction/2`,
-  never `before_action`, so a refused write takes no database connection and opens no
-  transaction.
+- Resolve identity and membership on the server. A submitted tenant ID or a
+  visible control proves neither. Reuse the application's scope. Explicit
+  options override it, so even `actor: nil` in a wrapper can erase the actor.
+- Propagate the current context through callbacks and nested relationships.
+  Recheck current rights when delayed work runs. Give privileged work a narrow
+  policy and actor. Never use impersonation or `authorize?: false` to fix a denial.
+- LiveComponent events skip the parent LiveView's event check. Validate the
+  session at the component boundary and withdraw expired access before showing
+  private results. See [component sessions](references/component-session-check.md)
+  and [Privy reconciliation](../ash-stack/references/privy-reconciliation.md).
+- Bound anonymous database access per trusted client address. Ash Template
+  uses `RequestRateLimiter` with `AshTemplateWeb.ClientAddress` for HTTP
+  requests (600 page loads per minute). Live sockets skip endpoint plugs, so
+  `AshTemplateWeb.Live.OpenPages` counts open pages per address on each node.
+- For writes broadcast to other viewers, apply account and address allowances
+  before opening the transaction. `AshTemplate.Limits.LimitWrites` uses
+  `Ash.Changeset.before_transaction/2` so a refusal takes no connection.
 
-## References
-
-- [Threat cases](references/threat-cases.md): cross-tenant references, privilege
-  changes, nested data, field exposure, background execution.
-- [Operator actions](references/operator-actions.md): who an operator is, staff pages,
-  release commands that change live data, the record they leave, development tools.
-- [Component session check](references/component-session-check.md): LiveComponents,
-  whose events skip the page's session re-check.
-- [Privy reconciliation](../ash-stack/references/privy-reconciliation.md): Privy
-  bridge and session work.
+Verify the allowed action and the relevant refusal with representative local
+identities. Reads may filter rows or return not-found. Confirm protected fields,
+counts and notifications stay private and a refused write changes nothing.
+See [access cases](references/threat-cases.md) and [operator actions](references/operator-actions.md).

@@ -1,129 +1,89 @@
 ---
 name: vgpu-island
-description: GPU pictures on Regent sites with vgpu 0.6 inside the shared canvas island (canvas_island.ts). Use for any WebGPU or shader work on a Regent site (heroes, crowns, cubes, foil cards, gradient materials, charts drawn on the GPU), whenever code imports vgpu or @vgpu/*, writes WGSL, or calls createCanvasIsland, and when a canvas stays blank, disappears after a LiveView patch, or a vgpu upgrade breaks a renderer.
+description: Build or troubleshoot WebGPU canvas islands with vgpu and WGSL in LiveView. Use for GPU artwork, state-driven shaders, device loss, blank canvases and rendering issues after patches.
 ---
 
 # vgpu island
 
-**Load `ash-stack`, `ash-frontend` and `animejs` first.** The island is presentation only;
-the LiveView owns state, markup and outcomes.
+Keep the server-rendered picture visible until its replacement has actually drawn.
+The page remains readable and usable without WebGPU, with reduced motion or after
+device loss. Choose the rendering technique for the picture and let the shared
+`platform/assets/js/canvas_island.ts` controller own its lifetime.
 
-Every GPU picture on every Regent site is a **vgpu island**: the shared controller
-`platform/assets/js/canvas_island.ts` (`createCanvasIsland`) wrapped around a renderer
-module that draws with **vgpu**. ash-template holds the reference copy; sites copy it.
-Never hand-build what the island already owns: no own `requestAnimationFrame` loop,
-`IntersectionObserver`, visibility or reduced-motion listener, device-loss retry, DPR
-clamp or `frameLoop` inside an island renderer.
+## Connect the island
 
-## Version and documentation
+- **HEEx** renders the hook root, still and canvas. Give the canvas or stage
+  `phx-update="ignore"` and protect the hook's readiness flag on the root, e.g.
+  `phx-mounted={JS.ignore_attributes(["data-gradient-ready"])}`. CSS reveals
+  the canvas only for `[data-gradient-ready="true"]`. Absent means undecided,
+  `"false"` means the still remains. Keep text outside the shader.
+- **Hook** creates `createCanvasIsland(root, {}, kind)`. Map `mounted`,
+  `disconnected`, `reconnected` and `destroyed` to `mount()`, `pause()`,
+  `resume()` and `destroy()`. The controller handles visibility, intersection,
+  frame scheduling, reduced motion, sizing and up to three device recoveries.
+  Avoid a second frame loop or observers for the same work.
+- **Kind** supplies `canvasSelector`, a dataset key such as `readyFlag: "gradientReady"`
+  and `browserLoad` with a dynamic renderer import. Keep vgpu out of the initial
+  bundle. Set `motionSensitive` for decorative movement and `continuous` only for
+  autonomous movement. An interactive [splat scene](../splat-scenes-phoenix/SKILL.md)
+  handles reduced motion itself to preserve manual control.
+  For input or state changes, use `interact` to register listeners and
+  cleanup. Apply current state with `onReady` for each new renderer. On a patch,
+  pass changed `data-*` values to the renderer and call the interaction's `nudge()`.
+  Use `onStrain` to hold continuous motion when frames fall behind.
+- **Renderer** implements `IslandRenderer` with `resize(width, height)`,
+  `step(snap)` returning whether anything moved, `present()`, `settled()` and
+  `dispose()`. Use the controller's measured size. Its defaults are 1.5 DPR and
+  1.5 million pixels, with an 8192-pixel side limit.
 
-- Pinned: `vgpu` **0.6.0** and `@vgpu/wgsl` **0.6.0**, exact versions, in `platform/package.json`.
-  Upgrade both together. Before trusting types or a build, check that the installed copy
-  matches the pin (`platform/node_modules/vgpu/package.json`); a stale install after a
-  catch-up builds against the wrong API.
-- The docs ship inside the installed package and work offline. Read them before writing or
-  reviewing a renderer, and read the migration guide before any upgrade:
+## vgpu 0.6
 
-  ```bash
-  npx vgpu docs ls                              # /guides, /vgpu, /migrations, ...
-  npx vgpu docs cat getting-started.md
-  npx vgpu docs cat /migrations/0.6.0.docs.md
-  npx vgpu docs cat /vgpu/surface.docs.md       # likewise effect, frame, gpu, init
-  npx vgpu docs cat /guides/shipping-to-production.docs.md
-  npx vgpu docs find effect
-  npx vgpu examples search "gradient"
-  ```
+The template pins `vgpu` and `@vgpu/wgsl` together at `0.6.0` in
+`platform/package.json`. Check the installed versions before using these APIs.
+A typical single-pass setup uses the surface's real format for compilation.
 
-  Online: https://vgpu.sh/docs, https://vgpu.sh/agents.md, https://vgpu.sh/llms.txt.
-  The installed docs win over memory and over older code in other sites.
+```ts
+import {prepareShader} from "@vgpu/wgsl/prepare"
+import {effect, frame, init, surface} from "vgpu"
 
-## The three parts of an island
+const gpu = await init()
+let disposed = false
+void gpu.lost.then(() => { if (!disposed) onDeviceLost() })
+const stage = surface(gpu, canvas, {autoResize: false, alphaMode: "opaque", label: "name"})
+stage.resize([size[0], size[1]])
+const shader = effect(gpu, prepareShader(wgsl, "name.wgsl"), {label: "name.pass"})
+await shader.compile(stage)
+```
 
-1. **Markup (HEEx component).** A root element with the hook, a still fallback the server
-   renders, and the canvas. Put `phx-update="ignore"` on the canvas (or its stage) and
-   `phx-mounted={JS.ignore_attributes(["data-<name>-ready"])}` on the root, so a LiveView
-   patch never removes the ready flag the browser set. Losing it hides a working canvas
-   after the next state change. The flag is `"true"` once a first frame is drawn and
-   `"false"` once the island knows it will not draw, and absent while that is open.
-   CSS shows the canvas only under `[data-<name>-ready="true"]` and the still face
-   otherwise. Text never sits under the shader.
-2. **Hook.** Calls `createCanvasIsland(root, {}, kind)` and maps the LiveView lifecycle:
-   `mounted` → `mount()`, `disconnected` → `pause()`, `reconnected` → `resume()`,
-   `destroyed` → `destroy()`, `updated` → hand new `data-*` state to the renderer and
-   `nudge()`. The `kind` fields:
-   - `canvasSelector`, `readyFlag` (camelCase dataset key, such as `gradientReady`).
-   - `browserLoad`: a dynamic `import()` of the renderer module, so vgpu never enters the
-     initial chunk and is fetched only for an island that is visible.
-   - `motionSensitive`: true for anything that moves; reduced motion keeps the still face.
-   - `continuous`: true only for a picture that moves by itself (a turning cube). A picture
-     that changes only with state is `false` and draws on demand: no idle loop.
-   - `interact`: pointer or state wiring; register composition with `onReady`.
-3. **Renderer (`IslandRenderer`).** `resize`, `step(snap)`, `present`, `settled`, `dispose`,
-   built from the vgpu 0.6 API:
+- Prepare WGSL once or use the build loader's static `.wgsl` import. Raw strings
+  cause `VGPU-SHADER-SOURCE-UNPREPARED`. Set every uniform member with exact
+  component counts on the first `shader.set(...)`. A surface is a render destination.
+- Submit with `frame(gpu, f => f.pass(stage, shader))`. Frame callbacks are
+  synchronous. Return `gpu.settled()` to include submitted work before revealing
+  the canvas.
+- Mark the renderer disposed before releasing the surface and device. Intentional
+  disposal also resolves `gpu.lost`. Clean up on construction failure and rethrow.
+  For many small pictures, `value_cards/shared_device.ts` shares one device.
+  Release each effect and surface when leaving and the device on the last departure.
 
-   ```ts
-   import {prepareShader} from "@vgpu/wgsl/prepare"
-   import {effect, frame, init, surface} from "vgpu"
+For version-specific APIs, run `npx vgpu docs ls`, `npx vgpu docs find effect` or
+`npx vgpu docs cat /vgpu/surface.docs.md` from the installed project. Check
+`/migrations/0.6.0.docs.md` for upgrades and `/guides/shipping-to-production.docs.md`
+for release behavior. Online [docs](https://vgpu.sh/docs),
+[agent guide](https://vgpu.sh/agents.md) and [index](https://vgpu.sh/llms.txt)
+may describe a newer version.
 
-   const gpu = await init()
-   let disposed = false
-   void gpu.lost.then(() => { if (!disposed) onDeviceLost() }) // dispose also resolves it
-   const stage = surface(gpu, canvas, {autoResize: false, alphaMode: "opaque", label: "name"})
-   stage.resize([size[0], size[1]])          // the island measured and capped the size
-   const shader = effect(gpu, prepareShader(wgsl, "name.wgsl"), {label: "name.pass"})
-   await shader.compile(stage)               // pre-warm against the surface, before the first frame
-   // present(): shader.set({...complete uniform struct...}); frame(gpu, f => f.pass(stage, shader))
-   // settled(): return gpu.settled()        // waits for submitted queue work too
-   // dispose(): if (disposed) return; disposed = true; stage.dispose(); gpu.dispose()
-   ```
-
-   - Pre-warm with `compile(stage)` once the surface exists: it reads the surface's real
-     format, depth and sample count. `compile({colors: [stage.format]})` is the older form,
-     still valid in 0.6; the crown and both cubes use it.
-   - `gpu.settled()` already waits for submitted queue work, so an explicit
-     `await gpu.gpu.queue.onSubmittedWorkDone()` before it is redundant.
-   - 0.6 rejects raw WGSL strings (`VGPU-SHADER-SOURCE-UNPREPARED`): pass a static `.wgsl`
-     import from the build loader, or `prepareShader(source, name)` once, outside frames.
-   - Use `gpu.lost`, not the old `gpu.gpu.lost`. Loss does not dispose anything; the island
-     asks for a new device (up to three times) and retires to the still face after that.
-   - Frame callbacks are synchronous: no `await` inside `frame()`.
-   - The first `set()` of a uniform struct supplies every member with exact component counts.
-   - A `Surface` is only ever a render destination, never a binding.
-   - If construction throws after `init()`, call `gpu.dispose()` and rethrow.
-   - A page of many small islands (the value cards) opens one device for all of them
-     through `value_cards/shared_device.ts`: each renderer joins it, hears of its loss
-     through the callback it joined with, and on `dispose` gives back its own effect and
-     surface and leaves the device. The last to leave disposes the device.
-
-## What the island already guarantees
-
-Work runs only while mounted, on screen, in a visible tab, allowed by the motion setting
-and not retired. The renderer chunk is requested two frames after the server's paint. The
-backing store is capped at 1.5 DPR and 1.5 million pixels. The still face stays until a
-first frame really finished on the GPU (`settled()`), not when a canvas or adapter merely
-exists. Without WebGPU the island never mounts and the server's picture remains.
+Examples under `platform/assets/js/` include `feedback_lab.ts` with
+`feedback_gradient.ts` for state changes, `hooks/theme_switch.ts` for on-demand
+drawing at 3 DPR, `hooks/value_card.ts` for shared devices and the `crown`,
+`world_cube`, `datascape`, `code_cube` and `holographic_card` hooks for artwork.
 
 ## Verify
 
-- Typecheck against the installed 0.6 packages (`npm run typecheck` in `platform/`) and
-  build the assets. Prepare each shader once in Node to confirm a v2 artifact
-  (`version: 2`, producer `@vgpu/wgsl/prepare-v2`).
-- Validate `.wgsl` files with `npx vgpu check <file>`.
-- In a browser with WebGPU: the ready flag appears (a real finished frame), the picture
-  survives a LiveView patch and a state change, Less motion and reduced motion show the
-  still face, hiding and showing the tab resumes drawing, and there are no `VGPU-*` console
-  errors. Check 390px and 320px widths for overflow.
-- Read `/guides/shipping-to-production.docs.md` before calling a render done.
-
-## Reference islands in ash-template
-
-`hooks/crown.ts` + `crown/`, `hooks/world_cube.ts` + `world_cube/renderer.ts`,
-`hooks/datascape.ts` + `datascape/renderer.ts` (the homepage, with its glass panel, and
-the lab page `/animations/datascape`),
-`hooks/code_cube.ts` + `code_cube/renderer.ts`, `hooks/holographic_card.ts` (its renderer
-is vendored from `regent_ui`), the lab's state-driven material `feedback_lab.ts` (`LabGradient`) + `feedback_gradient.ts`,
-the value cards `hooks/value_card.ts` + `value_cards/` (`/animations/cards`, the row
-every site takes; `AshTemplateWeb.Components.ValueCards` says how a site adds its own
-panels and draws their stills), and the theme switch `hooks/theme_switch.ts` + `theme_switch/renderer.ts`: a small island
-that draws on demand, asks for `maxDevicePixelRatio: 3` so its blocks stay sharp, and
-keeps every glassy effect inside its canvas over a flat, square still face.
+Run `npm run typecheck` and the asset build in `platform/`. Check changed shaders
+with `npx vgpu check <file>` and verify prepared artifacts are version 2 from
+`@vgpu/wgsl/prepare-v2`. Watch the first frame replace the still and follow the
+motion through input, a LiveView patch, tab hide and resume. Look for jumps,
+idle rendering, overflow at 320 and 390 px, and `VGPU-*` errors. Verify the still
+without WebGPU and check that both system and page motion settings stop autoplay.
+State which rendering paths were actually observed.

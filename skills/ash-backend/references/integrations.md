@@ -23,7 +23,7 @@ Do not assume trigger defaults match the application's authorization or queue po
 
 ## When one resource's action should make another react
 
-Ash 3.36 signals let a resource announce what happened without knowing who
+Ash signals (introduced in 3.36) let a resource announce what happened without knowing who
 listens. Choose by what the reaction needs:
 
 | The reaction | Use |
@@ -38,15 +38,13 @@ listens. Choose by what the reaction needs:
 
 An inline listener holds the emitter's connection and row locks until the emitter
 commits, so it may only do work whose size is fixed: reads of one row or one bounded
-page through an index, since a slow or growing scan there holds one of the pool's 5
-connections for its whole length. Deliver a listener as a job, with
+page through an index, since a growing scan holds a pooled connection throughout. Deliver a listener as a job, with
 `delivery: {AshOban.Signals, queue: ...}`, when it scans rows whose number grows with
 the site, takes a site-wide lock (`pg_advisory_xact_lock` on a constant) or waits on
 anything slow. AshOban inserts that job in the emitter's transaction, so a rollback
 still does nothing (`Notes.Decision` `:request_label`).
 
-Adopting signals in a site, the template's signals and listeners, and the rules for
-writing one are in [ash-signals](../../ash-signals/SKILL.md).
+For signal declarations, policies and delivery see [ash-signals](../../ash-signals/SKILL.md).
 
 ## Authentication: AshAuthentication / AshAuthenticationPhoenix
 

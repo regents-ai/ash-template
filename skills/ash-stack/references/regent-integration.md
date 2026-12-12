@@ -1,24 +1,26 @@
 # Regent integration
 
-`regent-workflow` sets scope, authority and acceptance. This file adds only what the
-Ash skills need to know about Regent's shape.
+Ash Template is a standalone public starter. Its schema is `ash_template_app`.
+Use the application's own code and dependency pins for integration decisions.
 
 ## Product boundaries
 
-Regents, Techtree, Patchbay, Autolaunch and Keyfleet are separate Phoenix/Ash apps with
-separate deployments on **one physical PostgreSQL database**. Each product owns its
-schema and migration ledger through its own Repo; the Regents-owned `identity/` package
-owns the shared identity schema (`agent-docs/product-boundaries.md` in the workspace).
+The Regents web products share one Phoenix application and one `Regents.Repo`.
+Core Regents, Cloak, Patchbay, Techtree, Autolaunch and Keyfleet live in the
+Regents repository. Shared platform work belongs there. Use `regent_ui` for
+presentation primitives and `elixir-utils` for equivalent library consumers.
 
-- Presentation primitives come from `design-system/regent_ui`; shared infrastructure
-  from `elixir-utils`. Extract only code with real, equivalent consumers.
-- Components own no product workflow, authorization, wallet state or database access.
-  Named actions and persistence stay in each product.
+- `Regents.Products.migration_areas/0` identifies product schemas and migration
+  ledgers. Use explicit product prefixes for resources, Repo queries and SQL.
+  One Oban instance and ErrorTracker share `regents_app`. Check the configured
+  pool budget before changing concurrency.
+- Components own no authorization, wallet state or database access. Keep business
+  operations in product actions and expose them consistently through the
+  [shared agent surfaces](../../ash-webmcp/references/regents.md).
 
 ## Wallet actions
 
-The rules are regent-workflow's "Wallets and transactions"; the button pattern is
-`onchain-buttons`. What they mean for engineering patterns:
+See [onchain-buttons](../../onchain-buttons/SKILL.md) for the button pattern.
 
 - Generic outbox, idempotency, locking, retry and duplicate-operation guidance never
   authorises admission state for a user-signed transaction. Nothing blocks, defers,
@@ -35,9 +37,8 @@ The rules are regent-workflow's "Wallets and transactions"; the button pattern i
 Historical regent.eth claims must survive in Fly Postgres through Ash before their sole
 source or its dependencies retire. Preserve every source column, including fields an
 old resource never mapped; compare actual row identities and values, never an old
-approximate count. Keep related credit and allowance evidence until it is accounted
-for. Accounts and Formation may retire once the retained features are decoupled. This is
-preservation and display of existing claims, not authority for new claims or payments.
+approximate count. Keep related allowance evidence until reconciled. Preservation does not
+authorize new claims, payments or retirement of a source.
 Keep raw user data out of reports and evaluation fixtures.
 
 ## Verification

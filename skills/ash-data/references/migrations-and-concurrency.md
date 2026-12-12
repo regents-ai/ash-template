@@ -47,8 +47,6 @@ drops a column the old code still declares makes every read on the old machines 
 2. Release 2, once release 1 is the only code running: the migration that drops the
    column.
 
-Autolaunch's move from its own runner to Oban (da6cbf58, then d5e7a4c5) did it this way.
-
 ### An index on a busy table
 
 Every filter or sort that runs on a growing table has an index declared in
@@ -87,85 +85,54 @@ its writes. Build the index concurrently:
    a transaction, and Ecto's migration lock would hold one open. Add nothing else to
    that file. The template's is `20261019044403_unread_and_linked_account_indexes.exs`.
 4. **If the build fails** (a unique index meeting a duplicate, a cancelled release) it
-   leaves an invalid index that is kept up on every write but never read. Find it with
-   `SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid`, remove it with
-   `DROP INDEX CONCURRENTLY`, fix the cause and release again.
+   can leave an invalid index that is kept up on every write but never read. Find it with
+   `SELECT indexrelid::regclass FROM pg_index WHERE NOT indisvalid`, verify the cause
+   and ownership, and plan any authorized `DROP INDEX CONCURRENTLY` before retrying.
 
 A concurrent build lets reads and writes carry on, but reads the table twice and waits
 for older transactions: first those open on the table, then every transaction anywhere
-in the database with an older snapshot, whatever table it uses. On the shared database
-that includes the other sites' transactions, so another site's long transaction holds
-up this release command, and a large table makes it longer still.
+in the database with an older snapshot, whatever table it uses. Unrelated long
+transactions can delay a build on a shared database.
 
-Only the owner of a schema adds an index to it. A site's own schema (`ash_template_app`,
-`regents_app`, `autolaunch_app`, ...) belongs to that site's migrations. The shared
-schemas (`regent_identity`, `regent_agents`, `regent_points`, `regent_payments`) belong
-to their library in elixir-utils: an index there is a library migration, built there
-first and applied once for every site by `/app/bin/migrate-shared` after Sean's go
-(`AshTemplate.Release.migrate_shared/0`). `regent_names.platform_human_users` belongs to
-Regents. A site never indexes another site's schema or a shared table from its own
-migrations.
+Use the owning migration ledger. Ash Template uses `ash_template_app`.
+For Regents, product indexes follow the owning product schema. Oban and
+ErrorTracker share `regents_app`. Library-owned schemas such as
+`regent_identity`, `regent_agents`, `regent_points` and `regent_payments`
+use the owning library's migrations, applied once per database by the
+authorized operator. See `AshTemplate.Release.migrate_shared/0`.
 
 Constraint validation has its own steps: `NOT VALID`, then `VALIDATE CONSTRAINT`
 (above).
 
 ## Raw SQL names its schema
 
-Each site keeps its tables in its own schema (the template's is `ash_template_app`,
-`Repo.default_prefix/0`), and the release runs migrations with that prefix. `table/2`
-and `index/2` pick it up; raw SQL in `execute/1` does not, so a bare `UPDATE assist_runs`
-fails in the release command (Patchbay, 2026-09-28) even when it worked locally. Qualify
-every table in raw SQL with the repo's schema:
-`execute("UPDATE \"#{MyApp.Repo.default_prefix()}\".assist_runs SET ...")`. `prefix()`
-inside a migration is `nil` under a plain `mix ecto.migrate`, so it is not a substitute.
+Use the schema the release actually migrates. Ash Template uses
+`AshTemplate.Repo.default_prefix/0`. Ecto's `table/2` and `index/2` pick up the
+migration prefix, but raw SQL in `execute/1` needs qualified names.
+For example, `execute("UPDATE \"#{MyApp.Repo.default_prefix()}\".assist_runs SET ...")`
+uses a trusted application prefix. A plain `mix ecto.migrate` can leave
+`prefix()` nil. In apps with multiple schemas, use the owning schema explicitly.
 
-`mix ash.codegen` can write `prefix: "public"` into a new table's `references(...)`. That
-points the foreign key at the public schema, where the site's tables are not, so the
-release migration fails (Patchbay, 2026-09-30). Delete those `prefix:` options from every
-generated migration before committing; references then follow the schema the release
-migrates into.
+Inspect generated `references(...)` for an unintended `prefix: "public"`.
+If the target belongs to the migration's own schema let it inherit the prefix.
+Retain intentional cross-schema references.
 
 ## Extensions on the shared database
 
-An extension belongs to the whole database, so every site shares one copy, in `public`
-(as `public.ash_required` does). Installing one on production is the founder's decision
-(pg_trgm, 12 November 2026, was already there: version 1.6 in `public`, read on 13
-November); one that is missing, the host switches on from its dashboard before the release
-that needs it. The site's migration still says it, from `installed_extensions`, as
-`CREATE EXTENSION IF NOT EXISTS "<name>" WITH SCHEMA public`: where the extension is
-already there it changes nothing, whatever the login's rights. Where it is not, the release
-login needs `CREATE` on the database (pg_trgm is a trusted extension), and without it the
-release command fails before any later migration runs. Without `WITH SCHEMA` the
-extension lands in the first schema of the login's search path, which is the login's own
-schema when one exists. Name the extension's objects with their schema
-(`public.gin_trgm_ops`), since a site's search path need not include `public`.
+Check the extension's real schema, database permissions and availability before
+the dependent migration. Ash Template declares `pg_trgm` in
+`installed_extensions` and uses `public.gin_trgm_ops` because the release
+login's search path may omit `public`. A database-wide extension is installed
+once. `CREATE EXTENSION IF NOT EXISTS` still needs appropriate privileges if
+the extension is missing. Installing one in production requires explicit authority.
 
 ## Protected production tables
 
-Since 28 September 2026 the shared production database keeps a founder list of
-protected tables: accounts and identity, money, what people wrote or uploaded, and
-records that stop a bot sending twice. The list includes the shared
-`regent_identity.profiles` and `regent_names.platform_human_users`, which the template
-and the sites read. The list lives in the database as `regent_guard.protected_tables`.
-Since 13 November 2026 every `regent_points` table but its migration ledger is on the
-list, none of them allowing row deletes.
-On a listed table:
-
-- `TRUNCATE` is refused;
-- `DELETE` is refused, except on the few tables where a person removing their own row
-  is a site feature (`rows_deletable`);
-- a plain `DROP TABLE` fails, because a guard view depends on the table.
-
-Adding or dropping columns still works. A migration or release step that empties,
-deletes from or drops a listed table fails in production even when it ran locally.
-Plan it as a new table or column, not a rewrite through a delete, and ask the founder
-first. Only Sean can lift the lock.
-
-The command guard on the founder's machines refuses the same thing before it reaches any
-database. A command that names `DELETE FROM`, `TRUNCATE` or `DROP TABLE` with a listed
-table is refused even against a local database. Reset local data with a fresh
-database, never by emptying a listed table. Agents do not edit the
-guard's settings or ask it to allow a command.
+Production changes require explicit authority. Preserve identity, financial,
+user content and deduplication records. Where `regent_guard.protected_tables`
+is in use, protected tables reject truncation and drops and restrict row deletes.
+Prefer additive migrations. Never disable protections, alter the guard or use
+production to rehearse. Use a fresh isolated database for local verification.
 
 ## Connections to a shared PostgreSQL database
 
@@ -195,18 +162,10 @@ once, briefly doubling connections per app.
   long as the command runs (`Ecto.Migrator.with_repo/2`).
 - Oban's notices go over Erlang (`Oban.Notifiers.PG`), so Oban needs no listening
   connection of its own.
-- `keyfleet-code` runs the Twigpine git node (Rust, sqlx), not an Ash site. It holds at
-  most 10 connections (since its v5, c9a59ea) on the direct address: it takes session
-  advisory locks and keeps sqlx's named statement cache.
-- A release's switch to its new image runs migrations on the release login and then a
-  second machine with its own connections until the first stops, so at most two
-  switches run at once across all sites (12 Nov). The image build takes no shared
-  lock; the switch takes `/tmp/regent-shared-db-release.lock` if it is free, otherwise
-  `/tmp/regent-shared-db-release-2.lock` (regent-workflow's release checklist, step 3).
-  The places are files on the founder's Mac, so they do not hold back a deploy started
-  anywhere else or a restart from a secret set without `--stage`: production releases
-  start from that Mac, and secrets are staged.
-- More connections for one site, or a larger database plan, is the founder's decision.
+- Ash Template's serving configuration reads `DATABASE_POOLED_URL` with
+  `DATABASE_URL` as fallback. Its default pool size is five. Release commands
+  use `DATABASE_DIRECT_URL` with `DATABASE_URL` as fallback. Inspect the target
+  application's database configuration before applying these defaults elsewhere.
 
 ## Snapshots are generator state
 
@@ -235,7 +194,7 @@ update or ordinary transaction is not by itself proof of this invariant.
 **A limit or once-only rule on an update goes in the SQL as an atomic validation**,
 never as `change filter(expr(...))`. Ash 3.33.11 drops that filter when a single
 record's update runs atomically (`UPDATE ... WHERE id = $1`, reproduced 2026-09-27;
-fixed on Ash main, not yet released), so a stale second call still writes. Write a
+check the SQL generated by the installed version), so a stale second call still writes. Write a
 validation whose `atomic/3` returns the failing condition and its error:
 
 ```elixir

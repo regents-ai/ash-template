@@ -104,9 +104,8 @@ Pages take part through markup, never through their own motion code:
   `role="switch"` button with `phx-hook="ThemeSwitch"`: a row of the account menu
   signed in, the bottom bar signed out, and the public footer. A press, Space or Enter
   turns it; keys turn it at once. The kit's press squish leaves `[role=switch]` alone.
-- `/animations` is the lab: public once the site opens, linked from nowhere. A site
-  changes a standard version by comparing there first, then changing `motion.ex`, the
-  kit and every site together.
+- Use the starter’s `/animations` lab to compare shared motion where available.
+  Verify changes in the host’s actual components, including interrupted transitions.
 
 Start every move that hands its element back to the stylesheet with `play()` from
 `shared.ts`, never `animate(..., {onComplete: utils.cleanInlineStyles})`. Anime.js's

@@ -1,81 +1,76 @@
 ---
 name: animejs
-description: Motion on Regent's Phoenix LiveView and Ash sites with Anime.js 5 (npm animejs) and the shared motion kit, written as TypeScript hook islands. Use for any animation, transition or motion work on a Regent site (entrances, presses, drawers, lists, counts, celebrations after an action) and whenever code uses animejs — animate, timelines, timers, stagger, easings and springs, splitText, SVG morph/draw/motion path, draggable, animatable, onScroll, auto layout, Scope, engine, utils, WAAPI or the three.js adapter — or a LiveView hook animates server-rendered DOM. Also for choosing between CSS, LiveView JS commands and Anime.js, and for motion that does not play.
+description: Design, implement or debug Anime.js 5 motion in Phoenix LiveView, including hook lifecycles, transitions, gestures, SVG, timelines and animations interrupted by patches.
 ---
 
 # Anime.js
 
-**Load `ash-stack` and `ash-frontend` first.** The island is presentation only; the Ash
-action and the LiveView own state, markup, authorization and outcomes. Their rules win
-wherever they touch this skill.
+Decide what the viewer should follow from one state to the next. A drawer should
+stay attached to its edge, a count should land on the latest value, and a press
+should feel immediate even when the server is slow. Ash owns the outcome and
+LiveView owns the markup. Motion presents a change without delaying the action.
 
-Target version: **animejs 5.0.0**, pinned exactly (`"animejs": "5.0.0"`); the template's
-`platform/package.json` is on it. A site still pinned to 4.5.0 moves first, following
-[moving to 5](references/moving-to-5.md). v3 code (`anime({...})`, `easing: 'easeOutQuad'`,
-`direction: 'alternate'`, `anime.timeline`) and v4-only code (assigned durations, the old
-`onScroll` `sync` scale, a stagger range with `start`) are rewritten to the 5 API in
-[animation](references/animation.md), never mixed in.
+## Choose the smallest fit
 
-## Start here
+For existing interactions, check `platform/assets/js/hooks/motion/`, `motion.ts`
+and the examples at `/animations`. The [motion kit](references/liveview-islands.md)
+often only needs markup such as `data-panel`, `data-cascade` or `phx-hook="MotionCount"`.
+Use CSS or LiveView JS commands for simple transitions, and a scoped TypeScript hook
+when the interaction needs coordination, interruption or continuous input.
+[Choosing and troubleshooting](references/choosing-and-troubleshooting.md) covers
+costs, WAAPI and motion that fails to play.
 
-1. Read [LiveView islands](references/liveview-islands.md) before writing a hook. It holds
-   the standard motion kit every Regent site shares, the canonical hook, the rules for
-   what survives a LiveView patch, the lifecycle map and Regent's motion rules. Its claims
-   were reproduced in a browser. Reach for the kit first: most pages only need its markup.
-2. Open the reference for the API you need (below). Each section names its docs path.
-3. When exact wording, an edge case or a docs example matters, read the live page (run
-   from this skill's folder):
+- Keep server content visible before JavaScript. Introduce newly arrived content
+  without hiding and replaying HTML the reader has seen.
+- For Regent interface transitions use transform and opacity, the existing layer
+  and timing tokens, and no idle loops. Keep keyboard activation still. Honor
+  reduced motion from either the OS or the page (`still(el)`) and preserve focus,
+  readable costs, errors and outcomes.
+- Animate the label (`<span data-press-label>`) inside a wallet button. Keep the
+  hit area fixed and send every press independently, including rapid repeats.
 
-   ```bash
-   uv run scripts/animejs_docs.py --list layout
-   uv run scripts/animejs_docs.py layout/layout-methods/record
-   ```
+## LiveView hooks
 
-   `--list [filter]` prints every docs page path; pass one or more paths (or full URLs) to
-   print them as Markdown with the JavaScript example; add `--html` for the example markup.
-4. When types matter, the installed declarations are authoritative:
-   `platform/node_modules/animejs/dist/modules/**/*.d.ts`.
+Use one `createScope({root: this.el})` per Anime.js hook. Create animations in the
+scope constructor or its methods and call `scope.revert()` in `destroyed`. For moves
+that return control to CSS, the kit's `play()` restores styles even on interruption.
 
-## References
+Read `data-*` changes in `updated` or send a targeted `push_event` to `handleEvent`
+and a scope method. Include the component DOM id and match it in the hook because
+all listening hooks hear that event. Show success only after the action succeeds.
 
-| File | Covers |
-| --- | --- |
-| [liveview-islands.md](references/liveview-islands.md) | The motion kit, hooks, Scope per island, when hooks mount, patch survival, Layout on server lists, Ash results, wallet rule, design rules, checks |
-| [choosing-and-troubleshooting.md](references/choosing-and-troubleshooting.md) | CSS, JS commands, the kit, WAAPI or Anime.js; what each import costs; when nothing moves |
-| [animation.md](references/animation.md) | Install, imports, `animate()`: targets, properties, values, tween params, keyframes, playback, callbacks, methods; easings and springs |
-| [timer-timeline.md](references/timer-timeline.md) | `createTimer`, `createTimeline`, time positions, labels, sync |
-| [interaction.md](references/interaction.md) | `createAnimatable`, `createDraggable`, `onScroll` / ScrollObserver |
-| [scope-engine-utils.md](references/scope-engine-utils.md) | `createScope`, `engine`, every `utils` helper including `stagger` |
-| [svg-text-layout.md](references/svg-text-layout.md) | `svg.morphTo` / `createDrawable` / `createMotionPath`, `splitText`, `createLayout` |
-| [waapi-adapters.md](references/waapi-adapters.md) | `waapi.animate()` and when to prefer it; the three.js adapter |
-| [moving-to-5.md](references/moving-to-5.md) | Every 4.5.0 to 5.0.0 change, what to write instead, and the checks after a move |
+Patches can replace inline styles, split spans and layout IDs. Prefer a natural
+resting state and server-rendered `data-layout-id`. Rebuild temporary DOM around
+the patch or isolate browser-owned parts with `phx-update="ignore"` or
+`JS.ignore_attributes`. Keep accessible text when splitting words.
 
-## Rules that always apply
+## Version details
 
-- One `createScope({root: this.el})` per hook; create every Anime.js object inside its
-  constructor or a Scope method; `scope.revert()` in `destroyed`.
-- Server moments reach the island by `push_event` → `handleEvent` → Scope method, or by
-  `data-*` attributes read in `updated`. Celebrate only after the Ash action succeeded.
-  Every hook on the page hears a `push_event`, so its payload names the target's DOM id.
-- Entrances are for content that arrives after the page connected. A hook mounted on the
-  first page load sits on HTML the reader has already seen, so it does not hide it again.
-- Anything Anime.js writes into server-rendered DOM (inline styles, `data-layout-id`,
-  split spans, added nodes) is wiped by the next patch of that element. Design for it:
-  end on the natural state, render layout ids from the server, revert-and-redo around
-  patches, or isolate with `phx-update="ignore"` / `JS.ignore_attributes`.
-- A move that hands its element back to the stylesheet starts with the kit's `play()`,
-  so a move begun over another still ends at rest.
-- An ease with arguments is an imported function (`cubicBezier(...)`, `steps(4)`), never a
-  string: such a string silently plays linear. In a `createLayout` state, name the ease
-  (`"outQuint"`).
-- The newest animation on a property wins outright, even over an older animation's child
-  still in its delay; a reused object needs no cancel. Only `.restart()`, `.play()` or
-  `.seek()` on the replaced animation takes the property back.
-- A child of a looping timeline gets its `onUpdate` called with its start value when the
-  loop turns.
-- Durations are read-only; change one with `.stretch(ms)`.
-- On-chain buttons are never gated, delayed or deduplicated by motion. Every press
-  reaches the wallet.
-- Transform and opacity only, no idle loops, reduced motion wins, content visible
-  without JavaScript, keyboard-triggered UI does not animate.
-- Prove motion in a browser, then run `npm run typecheck` in `platform/`.
+The template pins `animejs` to `5.0.0`. Check the app's pin and installed types
+(`platform/node_modules/animejs/dist/modules/**/*.d.ts`). For an upgrade from 4.5,
+use [moving to 5](references/moving-to-5.md), especially scroll sync and stagger
+ranges. Some behavior changes compile cleanly.
+
+- Pass `cubicBezier(...)` or `steps(4)` as imported functions. A string with
+  arguments silently plays linear. In `createLayout` states use a name like
+  `"outQuint"`. Change duration with `.stretch(ms)`.
+- The newest animation on a property supersedes even a delayed child. Replaying,
+  restarting or seeking the older animation can take it back. Loop boundaries
+  also call child `onUpdate` with the start value.
+
+Use the focused notes for [animation and easing](references/animation.md),
+[timers and timelines](references/timer-timeline.md),
+[dragging, animatables and scroll](references/interaction.md),
+[scope, engine and stagger](references/scope-engine-utils.md),
+[SVG, text and layout](references/svg-text-layout.md) or
+[WAAPI and three.js](references/waapi-adapters.md). For exact docs, run
+`uv run scripts/animejs_docs.py --list layout` in this skill and pass a matching
+path such as `layout/layout-methods/record` instead of `--list layout`.
+
+## Verify the interaction
+
+Watch the rendered transition at normal speed, including the frames between
+states. Interrupt it with another press, a reversal or a server patch. Check for
+jumps, stale values, lost focus or residual styles after teardown. Verify the same
+outcome with reduced motion and keyboard input. Run `npm run typecheck` in
+`platform/` for TypeScript changes.

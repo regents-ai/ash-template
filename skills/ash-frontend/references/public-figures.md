@@ -4,8 +4,7 @@ A crowd on one page must cost about what one visitor costs. It does when a figur
 that is the same for everyone is read once and handed to every open page, and it
 does not when each page rereads it on every notice. This page says which figures
 may be shared, the two ways to share one, and what each open page may cost in
-memory. Founder target, 13 October 2026: 1,000 to 2,000 visitors online at once
-on Autolaunch, Patchbay and Keyfleet, with as many agents.
+memory.
 
 ## Three kinds of thing on a page
 
@@ -140,8 +139,8 @@ October 2026) are the worked example:
 ## A shared reading: `AshTemplate.SharedReading`
 
 `platform/lib/ash_template/shared_reading.ex` is the whole of it, and
-`/showcase/figures` with `AshTemplate.ChainHead` is the worked example. A site
-copies the module as it stands and adds its own kinds.
+`/showcase/figures` with `AshTemplate.ChainHead` is the worked example. Reuse the existing
+reader and add only the kinds the application needs.
 
 ```elixir
 def mount(_params, _session, socket) do
@@ -320,8 +319,7 @@ rehearsal server, let them settle, and read the machine's total memory
 rest. Then sum memory by process kind to see where it sits. Read it again after
 a minute of live updates, since a page that grows with each update is a leak.
 
-What Autolaunch's practice site showed with 50 auction pages open (its chief's
-measurement, 13 October 2026), 2.94 MB a page in all:
+An October 2026 measurement with 50 auction pages found 2.94 MB per page.
 
 | Part of one open page | Memory |
 | --- | --- |
@@ -333,8 +331,8 @@ measurement, 13 October 2026), 2.94 MB a page in all:
 So the page's own data was not where the memory was, and a guess would have
 trimmed the wrong thing.
 
-**Every site's LiveView websocket sets `fullsweep_after: 0`**, as the template's
-endpoint does:
+Ash Template sets `fullsweep_after: 0` on its LiveView websocket.
+Measure memory and CPU on the target deployment before adopting the setting.
 
 ```elixir
 socket "/live", Phoenix.LiveView.Socket,
@@ -348,17 +346,10 @@ setting it is swept each time. In the same trial the connection process went fro
 cost that could be told from noise. It is Phoenix's own documented setting
 (`Phoenix.Endpoint.socket/3`).
 
-Not all of a page's memory sits in its processes. With 2,000 idle Patchbay forum
-pages (the siwa chief's measurement, 14 October 2026), the setting took a page
-from 0.44 MB to 0.37 MB, and 0.34 MB of what was left was a buffer the network
-driver holds for each open connection, outside every process, which no process
-setting reaches. That figure was taken on a Mac. On Fly (2,000 open pages of a
-copy of Autolaunch through Fly's edge, performance-2x, the siwa chief, 14
-October 2026) the same buffer was about 0.13 MB a connection: about 0.05 MB in
-the engine's binary memory and about 0.08 MB outside the engine's own count. So
-a Mac overstates each page by about 0.2 MB, and capacity is worked out from
-the Fly figure. It belongs to the engine's network driver, so it should be the
-same on every site, though only Autolaunch has been measured.
+Network buffers also count toward memory. In a trial with 2,000 idle forum
+pages, each Mac connection used about 0.34 MB in network buffers. A separate
+Fly trial measured about 0.13 MB per connection. Measure the actual deployment
+before estimating capacity.
 
 The page process itself needs no setting: LiveView compacts a page's memory
 once it has been idle for 15 seconds (`hibernate_after` under the endpoint's
@@ -395,9 +386,8 @@ producer that rereads on a row's notice must hear that notice on every machine,
 and the minute's heal reaches the other machines the same way (unjoined, their
 keys go late and `health.shared_reading.late.keys` says so),
 and a public row's publication must reach every machine's pages, so a site joins
-its machines into one cluster before it runs a second one. No Regent site runs a
-second machine today; adding one is a release condition to check against this
-section, not a setting to flip.
+its machines into one cluster before it runs a second one. Verify cross-node
+delivery and recovery before relying on it.
 
 ## Where the template stands
 

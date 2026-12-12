@@ -1,111 +1,85 @@
 ---
 name: chain-events
-description: Watching a chain for contract events on Regent's Phoenix and Ash sites, saving each one to the database once, and showing the saved rows on LiveView pages as they arrive. Use when adding or changing an event watcher, its cursor, the tables it fills, how a reorg or disagreement is handled, how pages hear about new rows, the "catching up" notice, or chain reads the server makes at the latest block.
+description: Index contract logs with Oban and Ash, handle chain reorganizations and concurrent cursors, and keep LiveView figures current without reading the chain per page.
 ---
 
 # Chain events
 
-**Load `ash-stack` first, then `ash-data` for the tables and `ash-frontend` for the page.**
-Buttons that send transactions are `onchain-buttons`. Autolaunch's covered-call reader
-(`platform/lib/autolaunch/covered_calls/sales.ex`) and Patchbay's offer reader
-(`platform/lib/patchbay/offers/scanner.ex`) are the models for keeping the first
-saved row (rule 6), and Keyfleet's reader (`platform/lib/keyfleet/chain/`) for the
-reading job and its watch; [sites-today.md](references/sites-today.md)
-says where each still differs.
+Preserve the first observation of each transaction, advance only through blocks
+that were fully read and show readers when data is behind. This is Regent's
+historical record. A later chain read can disagree with it. Keep any separate
+settlement rules that require `safe` or `finalized`.
 
-## Rules
+## Read and commit
 
-1. **Read at `latest`** (founder decision, 2026-09-22). Base makes five blocks a second;
-   nothing here waits for `safe`, `finalized` or a confirmation count. A reorg that
-   changes recorded history leaves the saved rows as they are (rule 6).
-2. **One reading job per contract per chain**, an Oban job unique by its contract that
-   runs a pass, then snoozes five minutes and runs again, and runs early when asked
-   (rule 12). A node that does not answer is one warning line and a minute's wait
-   (`{:snooze, 60}`), never an error, so a provider blip is never saved as a crash; any
-   other failed pass is retried a minute later, never fatal. A watch on the Oban cron
-   every five minutes makes sure each contract has its job.
-3. **A cursor row per chain and contract** holds the first block not read yet, and the
-   head last seen and when.
-4. **Each pass** reads the head, then reads up to it in stretches of at most 10,000
-   blocks, each search starting at the newest recorded blocks (on Base the last 300, one
-   minute; rule 13) so they are read again, halving a stretch the node refuses down to
-   one block. When it ends, the pass reports `[:<site>, :indexer, :lag]`
-   with `blocks`, the head less the last block it has now read, for the reader's fixed
-   `indexer` name and `chain_id`. The site's telemetry turns that into Sentinel's
-   `health_indexer_lag_blocks` and `health_indexer_passes_total`, as ash-template's
-   `AshTemplateWeb.Telemetry` does.
-5. **Rows and the cursor move in one transaction.** The cursor moves only if it still
-   stands where the pass found it, so a second machine's pass is never undone.
-6. **A row is written once and kept as first saved** (founder, 16 Nov 2026). Identity
-   `[:chain_id, :transaction_hash, :log_index]`, upsert with no fields to change, and no
-   action that changes or removes a row. A transaction's rows are saved by the first
-   pass that reads it. Read again, its logs are compared with its saved rows; when they
-   no longer match (moved to another block, in a block whose hash changed, changed, or
-   gone), the saved rows stay, nothing more of that transaction is saved wherever the
-   chain puts it, and the pass carries on. That is one warning naming the contract and
-   the transaction, given by the pass that reads its block for the last time. A log of
-   a transaction not saved yet is new history and is saved.
-   - Nothing is passed over. A log of an event the reader records that does not decode,
-     or one block the node keeps refusing, ends the pass before its stretch is saved,
-     and the job reads it again. That needs a fix to the code or the node; it is never
-     fixed by changing saved rows.
-7. **Store what the chain said**: amounts in raw token units as `:decimal`, addresses and
-   hashes as lowercase `0x` strings checked by pattern, block number and hash on every row.
-   Formatting belongs to the page (`RegentFormat.short_address/1`, `short_hash/1`).
-8. **Pages hear after commit.** The event resource publishes through `Ash.Notifier.PubSub`.
-   Inside a transaction, create with `return_notifications?: true` and call
-   `Ash.Notifier.notify/1` after it commits. The notice only says "read again".
-9. **Pages read through code interfaces with the viewer as actor**, subscribe only when
-   connected, and re-read at most once a second however many notices arrive. A figure
-   every visitor sees alike (the newest block, a market's latest trades) is not reread
-   by each page: one producer rereads it and every page shares the copy, by
-   `ash-frontend` [public figures](../ash-frontend/references/public-figures.md).
-10. **Say when the record is behind.** Show a "catching up" notice while the head was read
-    more than 420 seconds ago (one five-minute turn and two retries a minute apart) or the
-    record is more than ten minutes behind it (on Base 3,000 blocks; rule 13).
-11. **Every site shares one production database.** A new table or column needs the
-    founder's approval before it reaches production.
-12. **Read the chain on a slow clock** (founder, 23 Oct 2026: "every 5 minutes, with
-    caching ... But any onchain user action must refresh the cache"). A node is paid for
-    every call, so the server reads a chain figure (events, balances, a staking snapshot,
-    a market) every five minutes, or every hour where nothing on the site depends on it
-    (ash-template), keeps what it read in its own rows or `SharedReading`, and never
-    rereads per open page. It reads again early when the site's `ChainRefresh.request/1`
-    asks: after a person's confirmed on-chain press (`OnchainSteps.checked/3`) and on a
-    press of the page's read-again icon. Each reader keeps at least ten seconds between
-    two early reads, so a crowd pressing costs one read. A page that shows such a figure
-    shows when it was read and the icon, with `Regent.Primitives.last_read`. A one-off
-    Oban reading queues one unique job (`states: [:available, :scheduled]`, so an ask
-    while a pass runs still gets one more); a long-lived reading job has its next run
-    brought forward to ten seconds away, and never put back, with `Oban.update_job/2`
-    ([watcher.md](references/watcher.md)), so presses that keep coming cannot keep
-    pushing the read off; a supervised reader wakes on a
-    `Phoenix.PubSub` topic on every machine (`AshTemplate.ChainHead`).
-13. **Count blocks per chain, from the time they stand for.** Base makes five blocks a
-    second, each 200 ms after its parent (Denim, 5 November 2026 18:00 UTC; Base Sepolia
-    since 21 October), and a block's `timestamp` is still whole seconds, so up to five
-    blocks share one. Every allowance counted in blocks names its chain and the time it
-    keeps: on Base the one-minute re-read is 300 blocks and the ten-minute "catching up"
-    allowance 3,000; a chain that did not change keeps its own counts. Never turn blocks
-    into time, or time into blocks, at two seconds a block.
-    - Order rows by chain position: `block_number`, then `log_index`. A log's index counts
-      across its whole block, so it already follows transaction order. Never order by a
-      block's timestamp.
-    - Show when something happened from the block's `timestamp` in seconds. Base's
-      `timestampMs` and `blockTimestampMs` are missing on older and pruned blocks, so
-      nothing depends on them.
-    - A read that settles at `safe` or `finalized` keeps doing so: more blocks do not
-      reach Ethereum any sooner.
-    - Keep each log search to a bounded stretch. A day of Base is 432,000 blocks.
-    - Base's gas limit per block is about 40M, so a step near that size is checked again.
+The [watcher example](references/watcher.md) covers the Req client, Ash resources,
+cursor, scanner and Oban worker. Each chain and contract has its own cursor.
 
-## References
+1. Check the node's chain ID before reading. Cancel a mismatched job. Read the
+   head at `latest` without waiting for confirmations. Store the first unread
+   block, observed head and observation time on the cursor.
+2. Read bounded ranges up to that head, at most 10,000 blocks at a time.
+   Overlap recent history by one minute. Halve a refused range down to a
+   single block. If a block remains unreadable or a tracked event cannot be
+   decoded, stop before committing that range. Retry it without skipping logs.
+3. Compare by transaction across the overlap and all previously saved rows for
+   returned transactions. Save every tracked log of a new transaction together.
+   For a known transaction, keep its original rows even if it moved, vanished,
+   changed block hash or returned different logs. Never append replacement logs,
+   edit or delete those rows. Warn once with contract and transaction after the
+   commit that moves the original block out of the overlap.
+4. In one transaction, insert new events and advance only if the cursor still
+   matches the starting position. A competing advance rolls back this range.
+   Publish nothing on rollback. Keep RPC calls outside the transaction.
 
-| File | Covers |
-| --- | --- |
-| [watcher.md](references/watcher.md) | Client, cursor, event row, one pass (comparing a stretch with the saved rows, committing it), the reading job and its watch, the page |
-| [sites-today.md](references/sites-today.md) | How each site watches the chain now and where it differs |
+Use a database identity on `[:chain_id, :transaction_hash, :log_index]` with a
+no-op upsert. Store raw token amounts as `:decimal`, pattern-checked lowercase
+`0x` addresses and hashes, and block number and hash on every row. Order by
+`block_number` then `log_index`. Display time from the block's second-resolution
+`timestamp`. It can repeat and millisecond fields can be missing. Format on the
+page with `RegentFormat.short_address/1` and `short_hash/1`.
 
-How Ash rows reach a page in general (actors, re-reading after a broadcast, streams) is in
-`ash-frontend` [Forms and LiveView](../ash-frontend/references/forms-and-liveview.md#useful-liveview-design-choices)
-and `ash-backend`; this skill adds only what chain events need.
+Size block windows from the chain's measured cadence. Regent's Base settings
+use 200 ms per block, giving 300 blocks per minute, 3,000 in ten minutes and
+432,000 per day. Check current chain limits for steps near the block gas limit.
+Regent production schema changes require explicit founder approval.
+
+## Schedule shared reads
+
+Use one unique Oban job per chain and contract on the chain queue. Snooze for
+300 seconds after a pass. A provider outage gets one warning and `{:snooze, 60}`.
+Retry other transient failures after a minute. A five-minute Oban cron watch
+ensures each contract has its job.
+
+Cache figures such as balances and market snapshots in rows or `SharedReading`.
+Read every five minutes, or hourly for a figure no feature depends on. Use
+`Regent.Primitives.last_read` for the timestamp and refresh control. A manual
+refresh or confirmed press (`OnchainSteps.checked/3`) calls `ChainRefresh.request/1`.
+Space early reads at least ten seconds apart, never postponing an earlier read.
+
+- For a recurring job bring the next run forward with `Oban.update_job/2`.
+- For one-off reads use uniqueness in `[:available, :scheduled]` so a request
+  during execution can schedule one follow-up.
+- For a supervised head reader like `AshTemplate.ChainHead`, wake each machine
+  through `Phoenix.PubSub`. Refreshes may coalesce. [Wallet presses](../onchain-buttons/SKILL.md)
+  always remain independent.
+
+## Verify what readers see
+
+Collect `Ash.Notifier.PubSub` notices with `return_notifications?: true` and
+call `Ash.Notifier.notify/1` after commit. Subscribe only on
+[connected pages](../ash-frontend/references/forms-and-liveview.md#useful-liveview-design-choices).
+A notice prompts a reread with the viewer as actor, at most once per second.
+Use one producer for [public figures](../ash-frontend/references/public-figures.md).
+Show “Catching up” if the last head read is over 420 seconds old or lag exceeds
+ten minutes. Emit `[:<site>, :indexer, :lag]` with `blocks` (head minus last
+read block), fixed `indexer` and `chain_id` for `health_indexer_lag_blocks`
+and `health_indexer_passes_total`.
+
+Exercise a duplicate range, changed transaction, failed block and competing
+cursor. Check that no rows are lost or doubled, warnings follow commit, the
+cursor resumes at the gap and open pages converge without extra RPC calls.
+For examples in Regents see `platform/lib/regents/` under
+`autolaunch/covered_calls/sales.ex`, `patchbay/offers/scanner.ex` and
+`keyfleet/chain/`. The [historical reader notes](references/sites-today.md)
+describe older layouts.

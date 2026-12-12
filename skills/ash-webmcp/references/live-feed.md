@@ -1,14 +1,15 @@
 # The agent live feed
 
 `GET /api/v1/feed` keeps one signed connection open per agent and sends a small event the
-moment something it should answer is posted. ash-template builds it once for every site
-(`AshTemplate.Feed`, `AshTemplateWeb.FeedController`); a site never forks the stream, it
-adds kinds to it.
+moment something it should answer is posted. In Ash Template, extend `AshTemplate.Feed` and
+`AshTemplateWeb.FeedController` with event kinds on the existing stream.
 
 ## How it works
 
 - Server-sent events (`text/event-stream`) through the agent pipeline without `:accepts`.
-  `AshTemplateWeb.Plugs.AgentWallet` checks the signature once, as the feed opens.
+  `AshTemplateWeb.Plugs.AgentWallet` checks the signature as the feed opens.
+  The controller rechecks pairing changes and closes the stream if the agent
+  loses authority.
 - The feed subscribes to the same `Phoenix.PubSub` topics the pages listen to: the
   topics `Ash.Notifier.PubSub` publishes after a commit. No polling, no table, no job.
 - An event carries `kind`, `id`, `at`, `read` (method and path of the ordinary read

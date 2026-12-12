@@ -1,24 +1,16 @@
 # Operator actions
 
-An operator is someone who changes live data outside a customer's own journey:
-binding a deployment, hiding a reported post. No site has an
-admin dashboard in production, and the template has no staff page. This is the pattern
-for adding one operator action when a product needs it. Staff lists stay per site
-(founder decision, 2026-09-28).
+An operator changes data outside a customer's own journey. Use the application's
+authorized operator identity for a specific task. A release command or staff page
+does not grant permission to act on production.
 
-## Who is an operator
+## Staff access
 
-- **By default, whoever can run the deployment's release commands.** That is the only
-  operator most sites need.
-- **A staff web page exists only when a product needs one.** It is open to an allowlist
-  of wallets. The wallet is the signed-in account's verified wallet, read from the
-  session, never from the request (patchbay@ad343c6
-  `platform/lib/patchbay_web/plugs/current_profile.ex:30-37`).
-- The allowlist is parsed once in `config/runtime.exs`, from one setting, and read with
-  `Application.fetch_env!/2`. Never read the environment on every call, and never merge
-  two sources.
-- Everyone else gets 404, so the page's existence is not revealed (patchbay@ad343c6
-  `platform/lib/patchbay_web/plugs/require_moderator.ex:18-26`).
+Ash Template protects `/admin/errors` and `/admin/messages` with
+`RegentPrivy.Owners` and `AshTemplateWeb.ErrorsAdmin`. The allowlist comes from
+the application's `:admins` setting. Resolve the account from its verified
+session. Return the ordinary not-found page for other visitors. Check the
+session again on navigation, events, messages and background results.
 
 ## Authority lives on the resource
 
@@ -29,9 +21,8 @@ for adding one operator action when a product needs it. Staff lists stay per sit
   role for a staff page.
 - The plug in front of a staff page only decides who sees it. It is never the only
   place authority lives.
-- Never `authorize?: false`, for staff or for commands (ash-stack, "Never loosen to
-  pass"). Patchbay's
-  moderation and Techtree's catalog commands still skip policies; do not copy them.
+- Use `RegentAgents.Checks.Admin` for the template's staff actor and a
+  narrowly scoped policy for system commands. Keep authorization enabled.
 
 ## Release commands
 
@@ -60,14 +51,11 @@ actions only the system actor may run (`AshTemplate.Rooms.Moderation`).
   ```
 
 - It prints what it changed, in words, and changes nothing when it has nothing to do.
-- The operator runs it on the deployment: `fly ssh console --app <app> -C
-  "/app/bin/remove-room-message <id> <reason>"`.
 
 ## A record of what was done
 
 - An operator change that matters writes one row in the same transaction as the
-  change, naming who, what and why (patchbay@ad343c6
-  `platform/lib/patchbay/forum.ex:174-197`, `forum/moderation_action.ex:22-55`).
+  change, naming who, what and why.
 - The row holds ids and the reason, never a copy of the content it acted on.
 - Rows are never updated or deleted: the resource has create and read actions only.
 - Staff read them through a staff-only read action, not a policy bypass.

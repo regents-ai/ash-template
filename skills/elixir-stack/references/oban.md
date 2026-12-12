@@ -1,17 +1,16 @@
 # Oban recipes
 
-Versions current in Regent: `oban` 2.24, `ash_oban` 0.10 (with Ash 3.36: it
-understands Oban 2.24's top-level `cron:`, `pruner:` and `lifeline:` keys, and adds
-`AshOban.Signals`, which runs a signal's listener in a job). Check the site's lockfile
-and read the installed version's docs before relying on an option.
+Ash Template uses Oban 2.24.2, AshOban 0.10.3 and Ash 3.38.1. Check
+the target project's lockfile before using version-specific options.
 
 ## Add Oban to a site
 
 1. Add `{:oban, "~> 2.24"}`, and `{:ash_oban, "~> 0.10"}` when Ash resources will
    own jobs. The `oban.install` and `ash_oban.install` Igniter tasks set up the same
    pieces when the site uses Igniter.
-2. Migration, in the site's own schema (Autolaunch:
-   `priv/repo/migrations/20260924081420_add_oban.exs`):
+2. Match the migration prefix to the Oban instance. Ash Template uses
+   `ash_template_app`. The Regents web application shares one Oban instance in
+   `regents_app` across its products. Use the existing queues when appropriate.
 
    ```elixir
    def up, do: Oban.Migrations.up(prefix: "mysite_app")
@@ -31,7 +30,7 @@ and read the installed version's docs before relying on an option.
      pruner: [max_age: {7, :days}],
      lifeline: [rescue_after: {10, :minutes}]
 
-   # config/runtime.exs, when the site's schema is set at runtime (Patchbay)
+   # config/runtime.exs, when the site's schema is set at runtime
    config :my_app, Oban, prefix: database_schema
    ```
 
@@ -46,7 +45,7 @@ and read the installed version's docs before relying on an option.
    three off, on a machine that serves the site. A developer's machine on the remote
    database is the one exception: `queues: false, plugins: false` (config/runtime.exs),
    so the serving machines alone run the jobs, with AshOban's `require?: false`
-   (`AshTemplate.Application.oban/1`). The baseline every site keeps:
+   (`AshTemplate.Application.oban/1`). Ash Template uses these settings.
 
    - `pruner: [max_age: {7, :days}]`. The pruner deletes completed, cancelled and
      discarded jobs older than that, up to 10,000 every 30 seconds, from the leader.
@@ -54,7 +53,7 @@ and read the installed version's docs before relying on an option.
      that is unique with `states: :all` is unique only until it is pruned.
    - `lifeline: [rescue_after: {10, :minutes}]`, longer than the slowest single run of
      any job, or Lifeline takes a job still running for one whose machine stopped and
-     runs it again (Autolaunch keeps 20 minutes, above its 15-minute volume reads).
+     runs it again.
    - `cron: [crontab: [...]]`, even empty, with AshOban.
 
 4. Supervision, after the repo. With AshOban, wrap the config so triggers and
@@ -86,7 +85,7 @@ only the jobs that wait on it, never a person's other work:
   other chain reads. Otherwise kinds share their class's queue.
 - Choose the limit by what the job waits on. A database job holds a connection for
   most of its run, so the database queues' limits together stay below the Repo's pool
-  (5 on the shared database; ash-data, "Connections"), with room left for page
+  (five by default in Ash Template), with room left for page
   requests and Oban's own reads: the template's `default` 1 and `points` 2 take 3 of
   the 5, and a full `default` and `points` still leave 2 for pages. An
   outside-call job holds no connection during the call (next point), so its limit is
@@ -98,7 +97,7 @@ only the jobs that wait on it, never a person's other work:
   call. A streamed answer is sent to pages with `Phoenix.PubSub` as it arrives and
   written to the database once at the start and once at the end, by each attempt to
   the answer the first attempt started (`Chat.Message.Changes.Respond`). Never one
-  write per chunk: each write is a commit, and every site shares one write-ahead log.
+  write per chunk. Each write would add a commit to PostgreSQL's write-ahead log.
 - Raise a limit when `[:ash_template, :jobs, :oldest_unfinished]` stays high for that
   queue: it is the age of the oldest job not yet finished, running ones included, so
   read it with the queue's run times before deciding its jobs are waiting. Lower it
@@ -140,10 +139,9 @@ Uniqueness stops a duplicate job, not a repeated effect: a job can still run twi
 (a retry, or Lifeline rescuing it from a stopped machine). Give each effect a stable
 operation key, the same args the uniqueness names, and let the receiver ignore a
 repeat of it: the event id in ordered delivery (below), a note webhook's `note_id` and
-`revision`. A request from outside does the same with a key the caller chooses:
-Patchbay's `client_request_id` on `post_reply` returns the first reply for a repeat and
-refuses the same key with different words (`Patchbay.Forum.Reply`, unique on the
-session and the key, with a digest of the body).
+`revision`. For an external request, bind the caller's key to the caller and
+a digest of the body. Return the first result for a repeat and reject a reused
+key with different input.
 
 ## A plain worker
 
@@ -229,7 +227,6 @@ Name the worker and scheduler modules so renaming the trigger does not orphan
 queued jobs. `max_attempts` defaults to 1. After the last failed attempt, the
 `on_error` update action runs with the error as its `error` argument; make it
 change the record so `where` stops matching, or the scheduler keeps re-queuing it.
-Autolaunch's `AuctionFinish` and Patchbay's `EventSubscription` are working examples.
 
 - The trigger's action must be an update (or destroy) for `on_error` to run; a
   generic action trigger never calls it.
@@ -250,8 +247,7 @@ Autolaunch's `AuctionFinish` and Patchbay's `EventSubscription` are working exam
 
 A process that wakes on a timer to call another service for each waiting row (a
 chain read, a model call) becomes an AshOban trigger whose `where` matches those rows
-and whose `scheduler_cron` is the old interval. Patchbay's escrow Base reads and its
-agent repairs are worked examples.
+and whose `scheduler_cron` matches the required interval.
 
 - When the next sweep is the retry, set `max_attempts 1` and let the sweep offer the
   row again, rather than Oban's backoff. Give it no `on_error` that moves the row out
@@ -338,4 +334,4 @@ two lightweight Postgres/Oban safeguards (`AshTemplate.WebhookQuarantine`,
 
 Oban emits `:telemetry` events for job start, stop and exception; attach them to
 the site's metrics (queue depth, failures, run time). Oban Web is a dashboard of
-queued, retrying and failed jobs; mount it behind founder-only access.
+queued, retrying and failed jobs. Restrict it to explicitly authorized operators.

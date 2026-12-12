@@ -1,15 +1,14 @@
 # Taking the island into another Phoenix site
 
-The splat island lives in ash-template, the baseline every site matches (regent-workflow, The baseline is ash-template). A site takes
-it as it is on ash-template's `origin/main`, file by file with `git show origin/main:<path>`, and never keeps a second version of
-its own: a change the site needs is made in ash-template first and taken again (regent-workflow, Shared changes). Never paste the
-files into a skill or a handoff. references/files.md says what each one owns.
+Ash Template is a reference implementation. Inspect the host’s existing renderer,
+controller and dependency pins before adopting pieces. Use one shared implementation
+per app. [File ownership](files.md) describes the components.
 
 ## 1. The files
 
 | Part | Take from ash-template | Notes |
 | --- | --- | --- |
-| Controller | `platform/assets/js/canvas_island.ts` | Every site has one for its GPU pictures (vgpu-island); bring it level with the template's first |
+| Controller | `platform/assets/js/canvas_island.ts` | Reuse the host’s existing GPU controller when compatible |
 | Hooks | `platform/assets/js/hooks/splat_island.ts`, `platform/assets/js/hooks/splat_gif.ts` | `still` comes from `platform/assets/js/hooks/motion/shared.ts` |
 | Drawing | Every file in `platform/assets/js/splats/` (the renderer, painter, reader, camera, motion, order, GIF and stills step), and `platform/assets/js/splats/studio/FORMAT.md` | The rest of `studio/` is the template's own baker and scene sources; a site's scenes are baked with the sibling skill's kit |
 | Types | The `gifenc` declaration in `platform/assets/js/types.d.ts` | |
@@ -42,9 +41,9 @@ files into a skill or a handoff. references/files.md says what each one owns.
 7. **Own page** (only with it): the esbuild profile `scene_page` in `platform/config/config.exs`, `esbuild scene_page` in
    `assets.build` and `esbuild scene_page --minify` in `assets.deploy` in `platform/mix.exs`, the `:scene_page` and `:scene_traits`
    pipelines and the two `/scenes` scopes in the router, and `ContentSecurityPolicy.scene/0`.
-8. **Words.** The site keeps the template's words for the controls (Zoom out, Zoom in, Reset view, Download GIF, Making, the failed
-   line) and the box's `@moving` sentence; titles and labels follow regent-workflow's Words on screen.
+8. **Controls.** Preserve accessible zoom, reset and download labels, progress,
+   failure feedback and the description for motion. Follow the host’s language.
 
 ## 3. Proof
 
-Run every check in references/checks.md on the site, and note the change in its changelog as regent-workflow says.
+Verify the integrated scene with the [rendering checks](checks.md) and follow the host’s release process.

@@ -1,65 +1,46 @@
 ---
 name: ash-frontend
-description: AshPhoenix forms and LiveView pages on Regent's sites - form validation and submission, nested forms, page reads through the template's Read, figures shared by every open page, loading, empty, stale and error states, and Regent's UI conventions (icons, dialogs, addresses, CTAs, the product shell). Use when building or changing a LiveView, form, component or page read, reviewing a page's states or accessibility, or debugging a form that loses input or a page that shows stale data.
+description: Build or review AshPhoenix forms and LiveView pages. Use for validation, nested forms, reconnects, stale reads, shared figures, UI states and accessibility.
 ---
 
 # Ash frontend
 
-Load `ash-stack` first. Domain behaviour stays in the action; presentation in the
-component or LiveView. Action-bound AshPhoenix forms are the boundary: no Ecto
-changeset pipeline around them, and generated helper signatures are checked against
-the installed version.
+Keep the page accurate for the current viewer, including after navigation,
+reconnect or a failed request. Components present data. Ash actions enforce
+business rules and authorization.
 
-## References
+## Forms and reads
 
-- [Forms and LiveView](references/forms-and-liveview.md): validation and submission,
-  nested forms, omitted inputs, async results, reconnect.
-- [Async state](references/async-state.md): reads owned by an account, wallet or
-  route; late answers dropped; loading, ready, empty, stale and error kept apart.
-  Every page read goes through the template's `Read`; never stop one with
-  `cancel_async`, which takes the read's database connection down with it.
-- [Public figures](references/public-figures.md): a figure every visitor sees alike is
-  read once and shared by every open page, through the row's own publication or
-  `AshTemplate.SharedReading`; quiet pages; memory for each open page.
-- [UI review](references/ui-review.md): accessibility, responsive states, hooks.
-- [Guided tour](references/guided-tour.md): a page's tour and how to write its
-  step list.
+- Bind [AshPhoenix forms](references/forms-and-liveview.md) to resource actions.
+  Check generated signatures against the installed dependency. Keep the returned
+  form on failure so input, nested edits and field errors survive.
+- Scope every read by its account, wallet or route. In Ash Template use
+  `AshTemplateWeb.Read.now/4` for fast local reads and `Read.start/4` for slow
+  ones. Clear on owner change and discard late generations in `Read.settle/3`.
+  Killing a query with `cancel_async` can drop its database connection.
+- Distinguish loading, ready, empty and failed. A failed refresh can keep the
+  same owner's last good value marked stale with its timestamp. Never present
+  failure as zero. See [async state](references/async-state.md).
+- For [public figures](references/public-figures.md), publish the row's public
+  fields or share a bounded reading with `AshTemplate.SharedReading`. Keep
+  private data scoped. Stream growing lists and retain the cursor.
 
-## Regent UI conventions (Sean, 19 Oct)
+## Ash Template UI
 
-`STYLE.md` in design-system holds the detail for each.
+Use the app's shell and shared components. In Ash Template, account-menu pages
+use `ShellLive` in `live_session :product_shell`. `AshTemplateWeb.Components.Reading`
+renders the same authored documents served to machine readers.
 
-- **Icons** come from Lucide through `Regent.Icons.icon`, at the library's one line
-  weight (5 Nov). Never draw an icon by hand in a site; logos and artwork are not
-  icons. Look at a new icon zoomed 3-6x beside its neighbours for weight, height,
-  baseline and colour: width checks do not catch this.
-- **Contract addresses and transaction hashes** show the short form, then a copy icon
-  and a diagonal arrow (up and to the right) that opens Basescan in a new tab, the three
-  tight together, from the one shared component ("Addresses and transaction hashes").
-- **Corners are rounded, from the one radius scale** (founder, 30 Nov 2026): no cut
-  corners, corner marks or square boxes. Raised things take a hairline and a soft shadow;
-  nothing sits flush against its own edge or the screen's ("Shape and spacing").
-- **Dialogs** use the shared window shell: the largest radius, a hairline edge and the
-  large shadow. Never a hand-built or square dialog ("Dialogs").
-- **Primary CTAs** are a solid fill in the site's primary colour, one per view. Two
-  buttons side by side in a header never look the same: one primary, one secondary
-  ("Shape and spacing").
-- **On-chain buttons**: signed out, the first press opens Privy's sign-in. Approve and
-  the button it unlocks are the same size; once the approval succeeds, Approve turns
-  grey with a green border and stays pressable. A second press reaches the wallet
-  while the first is pending ([onchain-buttons](../onchain-buttons/SKILL.md)).
-- **Words**: no W-word openings, and titles of one or two words (regent-workflow,
-  "Words on screen").
-- **The product shell.** Every page with the account menu is a `ShellLive` action in
-  `live_session :product_shell`. A page never draws the shell itself, or its account
-  menu has no agents when signed in.
-- **Reading pages.** Every page a person can reach from the site's own links opens
-  inside the site's shell; reading pages (about, docs, changelog, agent guide, privacy,
-  terms) use the shared reading view, never a separate bare layout. Machine reads at the
-  same address (Markdown, JSON) are answers, not pages. The template's view is
-  `AshTemplateWeb.Components.Reading`, a `ShellLive` action per address drawn from the
-  committed Markdown its twin serves (founder, 12 Nov 2026).
-- Reuse Regent UI primitives and keep each product's theme, navigation and layout.
-  Components own no authentication, database or wallet admission decisions.
-- Keep the returned error form after a failed submission.
-- Check behaviour that depends on JavaScript or layout in a browser.
+- Follow Regent UI's `STYLE.md` layer and radius tokens, shared window shell,
+  `Regent.Icons.icon` and address primitives. Keep the full address copyable
+  and link to the correct chain explorer. Give the primary action visual priority.
+- For [wallet buttons](../onchain-buttons/SKILL.md), signed-out presses open
+  sign-in. Keep approval and its follow-up the same size. Every distinct
+  press reaches the wallet, including while a previous request is pending.
+- See [UI review](references/ui-review.md) for focus, navigation and responsive
+  layout, and [guided tour](references/guided-tour.md) for tour steps.
+
+Try the main interaction on phone and desktop widths with keyboard and pointer.
+Submit invalid input, recover, and check the saved result after reconnecting.
+For slow reads, switch owners before completion and confirm no stale data crosses
+the boundary.

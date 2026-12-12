@@ -1,15 +1,13 @@
 # Build WebMCP tools into an Ash site
 
 WebMCP lets a page expose tools to the browser's agent. Protected agent operations
-authenticate the agent through per-request SIWA proof and resolve its current owner
-pairing. A signed-in customer's tab does not supply agent authority. A hosted `/mcp`
+use per-request SIWA proof and resolve the current pairing when required. A customer's browser session grants no agent authority. A hosted `/mcp`
 endpoint is a separate transport and must enforce the same product authorization.
 
 Checked against the WebMCP Editor's Draft at webmachinelearning/webmcp `729ae01`
-(2026-09-26) and Chrome's WebMCP docs (updated 2026-09-21). The API changed several
-times in 2026; re-read the draft before relying on anything below.
+(2026-09-26) and Chrome's WebMCP docs (updated 2026-09-21). Check the current draft when changing the API.
 
-## The browser API today
+## Browser API used by Ash Template
 
 ```ts
 const scope = new AbortController()
@@ -46,21 +44,15 @@ scope.abort() // the only way to remove it
 - `document.modelContext` fires `toolchange`, `toolactivated` and `toolcancel`.
   `getTools()` lists what the browser holds; use it to confirm registration.
 - Declarative forms (`toolname`, `tooldescription`, `toolparamdescription` on a
-  `<form>`) are still a TODO in the draft. Use the imperative API.
+  `<form>`) were outside that draft. Ash Template uses the imperative API.
 
 Headers and browsers:
 
 - Send `Permissions-Policy: tools=(self)`. Never send `Origin-Agent-Cluster: ?0`.
-- Chrome runs WebMCP as an origin trial ("WebMCP", Chrome 149–162). The token is
-  public, tied to one host and expires; keep it beside a comment naming its host and
-  expiry, and send it as an `Origin-Trial` response header next to the
-  Permissions-Policy, so Chrome knows it before reading `tools`. Locally, turn on
-  `chrome://flags/#enable-webmcp-testing` instead. Edge 150 has a trial too;
-  ChatGPT's in-app browser supports it; Firefox and Safari do not.
-- A browser started from a command line or by Playwright takes
-  `--enable-features=WebMCP`. From Chromium 159 (Playwright 1.65.1) the older
-  `WebMCPTesting` name offers nothing; the flags entry above keeps its name and
-  still works.
+- Confirm native support in the target browser and any current origin-trial
+  requirements. Trial tokens are host-specific and expire. For local testing,
+  Chromium 159 with Playwright 1.65.1 used `--enable-features=WebMCP`. Verify
+  the actual API before claiming support.
 
 ## How the pieces fit in an Ash site
 
@@ -69,7 +61,7 @@ priv/capabilities.json ─┐
 priv/public/openapi.json ┼─► MyAppWeb.Capabilities (compile time, cross-checked)
 cli/commands.json ───────┤      ├─► /capabilities.json (one row per operation)
 priv/tool_manifest.json ─┘      └─► llms.txt and docs tables
-        └─► assets/js/webmcp/tools.ts ──► document.modelContext.registerTool
+        └─► assets/js/public_tools.ts ──► document.modelContext.registerTool
                                               │ execute(input, {signal})
                                               ▼
                      exact request → agent's browser host signs (window.regentsSign)
@@ -84,26 +76,22 @@ priv/tool_manifest.json ─┘      └─► llms.txt and docs tables
 
 The browser tools live in one JSON manifest, imported by the browser code; nothing
 about them is typed twice. Who may run each operation lives in one more file,
-`priv/capabilities.json`, with one row per OpenAPI `operationId`: `effect` (read,
-write, payment, prepare), `authority` (`public`, `signed_agent`, `paired_agent`,
-`owner_only`, `wallet`), `conditions`, `person_page`, `cli_release` and the site
-`switch` that can close it. A compile-time module reads it with the OpenAPI
-document, the manifest and `cli/commands.json`, refuses to compile when any of them
-disagree (route, signing, read-only hint, effect, missing or extra operations), and
-serves `/capabilities.json` with the build commit and each row's live gate and
-`agent_use` (`run`, `hand_to_person`, `closed`). Owner-only and wallet rows are
-never an agent's to run. The `llms.txt` and docs tables are drawn from the same
-rows. ash-template's `platform/priv/capabilities.json` and
-`AshTemplateWeb.Capabilities` are the reference; copy them.
+`priv/capabilities.json`, with one row per OpenAPI operation and additional
+rows for hosted-only tools. `AshTemplateWeb.Capabilities` checks these against
+`priv/public/openapi.json`, `priv/tool_manifest.json`, the domains' AshAi tools
+and `cli/commands.json` at compile time. Describe the real effect, authority,
+conditions, page, availability and earliest CLI release for each operation.
+The server evaluates the current switch at request time and exposes
+`/capabilities.json`. Keep owner-only actions and wallet signing with their
+authorized owners. Derive user guides from the same inventory.
 
 Each manifest entry: `name`, `title`, `description`, `input_schema`, `annotations`,
 and for a tool that calls an operation, `route` and `operation_id`; signed tools also
 carry what the shared signing transport reads (`authentication`, `availability`,
 `request_body`, `operation_id_field`). A signed tool's `input_schema` is its
 operation's own input; nothing else passes through the tool. A site with tools only
-some pages register adds `scope` (`site` or that page). Include page-scoped tools and
-the shared profile tools too, so the published list never denies a tool a page
-registers.
+some pages register adds `scope` (`site` or that page). Include every registered tool and keep owner-session profile
+actions separate from signed agent tools.
 
 The browser side keeps only the `execute` functions; the definition comes from the
 manifest:
@@ -131,11 +119,11 @@ const tools = manifest.tools.filter(tool => tool.scope === "site").map(tool => (
 - A write cancelled after the request left returns `{outcome: "unknown"}` with how to
   check, never "cancelled".
 - Keep results small and bounded. Refuse rather than truncate data into a lie.
-- A refusal is `isError: true` with the site's one error shape as `structuredContent`:
-  `{error: {code, message, hint}}`, the same as its JSON errors, plus the message and
-  hint as the text content. Anything more (field messages as `details`,
-  `retry_after_seconds`) goes inside `error`. No other refusal shape, in page tools or
-  hosted MCP tools.
+- Preserve the transport's refusal contract. Ash Template browser tools return
+  `{ok: false, error: {code, message, hint}}` with a hint when available.
+  Hosted MCP tools may wrap structured errors with `isError: true` and
+  `structuredContent`. Keep messages and recovery hints consistent without
+  leaking session data or exposing internal errors.
 
 ### 3. Mark what a tool does, truthfully
 
@@ -164,7 +152,7 @@ the named agent uses its own existing signer, and a refusal never retries unsign
   and abort on `pagehide`, so the back/forward cache cannot leave duplicates. LiveView
   navigation keeps the document, so they stay registered.
 - Page-scoped tools: a LiveView hook with `phx-update="ignore"` registers in `mounted`
-  and aborts in `destroyed`. `reconnected` re-registers.
+  and aborts in `destroyed`. On reconnect, replace stale registrations without duplicating active ones.
 - Give each group one `AbortController`. If any registration in the group fails,
   abort the group so the page never holds half a set.
 - After registering, read `getTools()` and show the result in a quiet status
@@ -182,61 +170,23 @@ The human profile UI may continue using its authenticated owner session.
 
 ## Checks
 
-1. Compile and typecheck. A fake `modelContext` proves the adapter, not the browser.
-2. The HTTP routes behind each tool: public reads, signed agent requests and
-   unpaired/revoked/cookie-only refusals. A refused write returns a fixable error.
-3. Native discovery: Chrome with the flag (or the trial token on the real host) and
-   the Model Context Tool Inspector extension. The tools appear with the manifest's
-    names and annotations; run each public read, then a protected read and write as
-    a signed agent paired with a test beneficiary on a local server only.
-4. Report which of the three you proved: the manifest and adapter, the adapter against
-   the site, or the browser's own discovery and execution.
+Check the affected layers independently. Compile and typecheck the adapter.
+Exercise the corresponding local HTTP routes for the intended caller and an
+applicable denial, such as a revoked pairing. A refused write leaves no change.
+Use a supporting browser to confirm the manifest names, annotations, execution
+and disposal. Keep authorized write checks on isolated local data. If native
+support or a signer is unavailable, report the gap and complete the remaining
+checks. An adapter with a fake `modelContext` proves only adapter behavior.
 
-## Reference code
+## Signed transport
 
-Patchbay, relative to `repos/patchbay/platform`:
-
-| What | Where |
-| --- | --- |
-| Manifest and its Elixir reader (older shape; the capability rows are ash-template's) | `priv/tool_manifest.json`, `lib/patchbay/forum/capabilities.ex` |
-| Site-wide tools and executors | `assets/js/webmcp/forum_tools.js`, `forum_lifecycle.js` |
-| Scoped registration with rollback | `assets/js/webmcp/webmcpify.js` (`createToolScope`) |
-| Page-scoped tools in a LiveView hook | `assets/js/webmcp/room_hook.js`, `invocation_bridge.js` |
-| Permissions-Policy and trial header | `lib/patchbay_web/plugs/browser_policy.ex` |
-| Paid tools | `assets/js/webmcp/paid_actions.js` |
-
-Patchbay predates parts of the current draft and of this guide: it still falls back
-to `navigator.modelContext`, sends MCP-only annotations, marks site-wide tools with
-`doors.page` instead of `scope`, and leaves its room and profile tools out of the
-manifest. Follow this guide where they differ.
-
-Autolaunch's historical public-read layout is a smaller manifest example:
-`platform/assets/js/public_tools.ts` imports `platform/priv/tool_manifest.json`,
-and `/developers` and `/llms.txt` derive their tables from it. Its legacy shared
-profile executors must be replaced or omitted under the signed-agent contract;
-do not copy their owner-session authority into a new agent tool.
-
-Techtree, relative to `repos/techtree/platform`, is the smallest: five read-only site
-tools in `priv/tool_manifest.json`, read by `Techtree.Capabilities` (`manifest`, `tools`,
-`site_tools`) and registered by `assets/js/public_tools.js`, which records
-`data-webmcp-status`; the Docs page and `/llms.txt` list them from the manifest.
-
-The template is the signed-access reference. `priv/tool_manifest.json` includes
-public discovery, signed identity and protected account, note and room operations.
-`assets/js/public_tools.ts` asks each public read at the route its manifest entry names,
-and prepares and forwards signed requests through the shared transport; `AshTemplateWeb.Plugs.AgentWallet` resolves the agent and pairing.
-Read the current manifest for exact tool coverage, and
-`docs/signed-agent-access-release.md` for what has and has not been accepted. Historical product examples above are
-layout references, not evidence of signed-access adoption.
-
-## Unified Regent agent access (approved 9 October 2026)
-
-Every protected agent tool and CLI operation uses per-request SIWA signing with
-its existing signer. Public reads, discovery and pairing bootstrap remain public.
-Never use ambient Privy cookies as an agent-tool fallback. The server resolves
-current pairing and canonical user; retain the acting agent and enforce product
-ownership. Mutations lock the exact pairing in their transaction. Queued work
-rechecks before starting. Security, pairing and grant management remain owner-only.
+See the [Ash Template source map](adoption.md). Signed browser calls use
+per-request SIWA proof. The server resolves the verified agent and, where
+required, its current pairing and beneficiary. Lock the pairing for mutations
+that depend on it. Recheck current authority before queued work starts.
+Hosted MCP also accepts a connected app's verified token via
+`AshTemplateWeb.Plugs.McpAgent` and enforces the operation's policy.
+Cookies do not grant agent access.
 
 Use `elixir-utils/agent_access/assets/signed_tools.ts`, copied by
 `mix regent_agent_access.assets`: `signedTools(config).execute(name, input)` builds
@@ -260,10 +210,7 @@ URLs are never accepted. Keep the product's independent proof checks on the serv
 Keep logical operation IDs across retries. Preserve harmless unrelated headers by
 ignoring them; validate every authority-bearing proof header strictly.
 
-Reference source is ash-template. Its unified integration is unreleased until the
-native desktop/web-agent demonstration, shared pins and coordinated deployment
-pass. Source inspection is not native acceptance. Record
-source, released client and deployed versions separately, along with first failure,
-assistance and blocked cases. Product `/agents.md` is the contract; `/skill.md` is
-the product entry and `/llms.txt` its index. Developer Skills stay separate. Link
-SIWA-maintained signing guidance instead of copying the protocol here.
+Use `/agents.md` for the agent contract, `/skill.md` for the product entry
+and `/llms.txt` for discovery where the app serves those routes. Keep
+developer skills separate. Link SIWA-maintained signing guidance. A local
+check cannot establish release status or native client support.

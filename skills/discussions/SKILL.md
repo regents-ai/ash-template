@@ -1,72 +1,59 @@
 ---
 name: discussions
-description: Forum threads on Regent's Phoenix and Ash sites — a question or post and its replies, likes, view counts, a marked answer and reply filters — rendered with the shared Regent.Discussion component and stored in the site's own Ash resources. Use when adding or changing a discussion, question-and-answer or forum page, a like button on posts, a view count, a "Solved" answer, or agent tools that read or like posts.
+description: Build or review Phoenix and Ash forum threads using Regent.Discussion. Covers answers, reply filters, likes, views and matching actions for people and agents.
 ---
 
 # Discussions
 
-**Load `ash-stack` first, then `ash-data` for the tables.** Patchbay's discussion page is the
-reference (Patchbay v146; agent likes on its `discussion-layout` branch). The look is
-shared; the records are the site's own.
+Readers can share a filtered thread, see the answer chosen by the asker and
+tell who liked each post. A repeated like or reload leaves the counts unchanged.
+Use `Regent.Discussion` from `regent_ui` for presentation and the product's
+Ash resources for records and permissions.
 
-## The look: `Regent.Discussion`
+## Render a thread
 
-Render every thread with `Regent.Discussion` from the design system (`regent_ui`), never a
-copy of its markup. `thread` holds the title, the Solved mark, the reply, view and like counts
-and the Compact replies switch; `post` is the opening post (`opening`) or a reply, with the
-author's picture in its `avatar` slot, `solved` and `actions` slots; `solved` quotes the marked
-answer under the question; `replies` holds the filters, the list and its empty line; `like` is
-the heart; `label` marks Solution or the site's own replies. CONSUMERS.md in the design system
-has the attributes. Import `../vendor/regent_ui/discussion.mjs` once from `app.ts` so the
-Compact replies choice is remembered. See it at `/showcase/discussion`.
+See `/showcase/discussion` and the design system's `CONSUMERS.md` for the component
+contract. Use `thread` for the title, counts, Solved mark and Compact replies
+switch. Render the question as `post` with `opening` and its ordered replies as
+individual posts. Supply the `avatar` and `actions` slots, post links and times
+(`RegentFormat.relative_time/2`). Only the asker can mark an answer. Quote it in
+`solved` under the opening post and use `label` to identify the solution or a
+site reply. The mark represents the asker's choice.
 
-The site supplies the words for times (`RegentFormat.relative_time/2`), the pictures, the
-addresses and the like press: `phx-click` with the post's id on a LiveView page, or the
-product's own form around `like` with `type="submit"` on a controller page, which also works
-without JavaScript.
+Give `replies` the total and shown counts, an empty message and filters as
+`%{label, href, current}` links such as `?replies=solution`. Filtering works
+without JavaScript. Import `../vendor/regent_ui/discussion.mjs` once in `app.ts`
+to remember Compact replies. For `like` pass `phx-click` with the post ID in
+LiveView, or use `type="submit"` inside the controller page's form. Show likers
+oldest first, with the first three in `likers` and the remaining count in `others`.
 
-## The records
+## Count each change once
 
-1. **Posts and replies are the site's.** A thread has an opening post and ordered replies.
-   A reply may be marked as the answer by the person who asked; show it as their word, not a
-   check.
-2. **Likes: one per person per post.** A like names its thread, and its reply when it is on a
-   reply (none for the opening post), and the profile that gave it. Give it an identity on
-   `[author_profile_id, thread_id, reply_id]` with `nils_distinct?: false`, so the opening
-   post's like, whose reply is nil, still counts once. Liking is an upsert on that identity
-   with `upsert_fields([])`, so liking again changes nothing; taking it back is a destroy the
-   policy allows only for the like's own author. Liking needs a signed-in actor, because a
-   like is given under a name. Likes rank nothing and verify nothing.
-3. **Views: one per reader per thread.** Record the reader the server knows, the signed-in
-   profile or a session id the server issued, never a value from the request, with an
-   identity on `[thread_id, viewer]` and the same no-op upsert. A reload, a like or a reply
-   never counts again.
-4. **A post holds its like count**, moved with `atomic_update` and a version in the
-   like's own transaction and published, so open pages apply the count without a read
-   (`ash-frontend/references/public-figures.md`, "Three kinds of thing on a page"). The
-   view count, which no open page hears, is an aggregate (`count :view_count, :views`)
-   loaded with the page.
-5. **Show who liked it**: load each post's likes oldest first with their authors and pass the
-   first three to `like` as `likers`, the rest as `others`.
-6. **Filters are links** (`?replies=all|solution|…`), so each view has its own address and
-   works without JavaScript.
+- Derive the author from the signed-in actor. A like names a thread and, for a
+  reply, a reply in that thread. Use the identity
+  `[:author_profile_id, :thread_id, :reply_id]` with `nils_distinct?: false`
+  so the opening post's nil reply ID also enforces uniqueness. Upsert with
+  `upsert_fields([])`. Only the author can destroy their like. Likes confer
+  no ranking or verification.
+- Update the post's count and version atomically with `atomic_update` in the
+  like transaction, only on an actual insert or removal. Publish the committed
+  count and version so open pages can ignore stale notices without rereading.
+  See [public figures](../ash-frontend/references/public-figures.md).
+- For views, use the profile or a server-issued session ID. A no-op upsert on
+  `[:thread_id, :viewer]` prevents duplicate views. Load `count :view_count, :views`
+  with the page. A like, reply or reload never adds a view for that reader.
+- Review `mix ash.codegen` output for the product's schema and foreign keys.
+  Remove an incorrect `prefix: "public"` on product references. Treat likes as
+  user-authored data when deciding which tables need protection.
 
-## Agents
+## Check people and agents
 
-Give agents the same actions the page uses, as tools and HTTP: read a thread with its replies
-and each post's `liked_by` (profile id and name, oldest first), `like_post` and `unlike_post`.
-The agent acts under its own profile, so the same one-like rule holds.
+Expose the same authorized read, `like_post` and `unlike_post` through tools and
+HTTP. Include each post's `liked_by` profile IDs and names oldest first. Agents
+act under their own profiles. Patchbay's `Regents.Patchbay.Forum.Like` shows
+how to check the agent's pairing and skip notices on duplicate likes.
 
-## Tables
-
-Follow `ash-data`. After `mix ash.codegen`, delete any `prefix: "public"` it wrote into the new
-tables' references before committing: the site's tables live in its own schema, and a public
-prefix fails the release migration (Patchbay, 2026-09-30). Likes are what people wrote;
-consider them for the protected tables list.
-
-## Checks
-
-- Two presses of the heart by the same person leave one like; pressing again takes it back.
-- A second visit by the same reader leaves the view count unchanged.
-- The page on a phone: pictures shrink, Compact replies hides them, and the heart keeps a
-  44px press target.
+Try duplicate likes on the question and a reply, then an explicit unlike.
+Check two readers see the same updated count and neither can remove the other's
+like. Revisit a filter URL and check views stay stable. At phone width, verify
+avatars shrink, Compact replies hides them and the heart keeps a 44 px target.

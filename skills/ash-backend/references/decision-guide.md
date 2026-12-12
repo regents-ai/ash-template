@@ -42,16 +42,15 @@ partial failure. Define whether the product expects all-or-nothing or best-effor
 **Better:** one action enforces the transition and records required durable work;
 the UI renders the resulting state. Keep presentation-specific flash text in the UI.
 
-## Patterns the sites already use
+## Transaction and pagination patterns
 
 **Notify after the commit.** Inside a transaction, run each action with
 `return_notifications?: true`, hand the notifications out of the transaction with its
 result, and call `Ash.Notifier.notify/1` only once it has committed. A page that rereads
-on the notification then finds the new row, and a rollback sends nothing
-(autolaunch@3f4fbb0 `platform/lib/autolaunch/wallet_attempts.ex:48-60`):
+on the notification then finds the new row, and a rollback sends nothing.
 
 ```elixir
-with {:ok, {response, notifications}} <- transact(lease, &verify_locked(&1, attempt)) do
+with {:ok, {response, notifications}} <- save_in_transaction(input, scope) do
   Ash.Notifier.notify(notifications)
   {:ok, response}
 end
@@ -61,11 +60,10 @@ end
 upsert on its identity that updates nothing: `upsert? true`, `upsert_identity`,
 `upsert_fields []`, `upsert_condition expr(false)` and `return_skipped_upsert? true`.
 A second write of the same row returns the one already there, with no read before the
-write (keyfleet@4993c64 `platform/lib/keyfleet/keys/key_attachment.ex:137-141`).
+write.
 
 **Keyset pages.** A list that can grow is read a bounded page at a time, by keyset,
-with the page required so no caller reads it all (regents@140eea2c
-`platform/lib/ash_platform/names/claim.ex:71-76`):
+with the page required so no caller reads it all.
 
 ```elixir
 read :mine do
