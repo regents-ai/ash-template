@@ -10,8 +10,9 @@ kill_timeout = "60s"
 [build]
   dockerfile = "Dockerfile"
 
-[deploy]
-  release_command = "/app/bin/migrate"
+# Migrations run via ephemeral one-shot machines on the dedicated zero-machine
+# `template-migrator` app (scripts/deploy.sh) so the runtime web app never
+# carries schema_admin database credentials.
 
 [env]
   PORT = "4000"

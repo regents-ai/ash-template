@@ -74,6 +74,21 @@ release() {
     --build-arg SOURCE_COMMIT="$commit" \
     --image-label "$label"
 
+  local migrator_app="${MIGRATOR_APP:-}"
+  if [[ -z $migrator_app && $app == "template-regents-sh" ]]; then
+    migrator_app="template-migrator"
+  fi
+  if [[ -n $migrator_app ]]; then
+    echo "==> Running migrations on $migrator_app using $image"
+    run fly machine run "$image" \
+      --app "$migrator_app" \
+      --region iad \
+      --vm-memory 512 \
+      --restart no \
+      --rm \
+      -- /app/bin/migrate
+  fi
+
   switch_to "$image" platform/fly.toml
 }
 
