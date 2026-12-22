@@ -170,7 +170,12 @@ defmodule AshTemplateWeb.DmsLive do
               <.conversation_link conversation={conversation} open={@conversation} />
             </li>
           </ul>
-          <details :if={@actor && @blocked.value not in [nil, []]} class="dms-blocked">
+          <details
+            :if={@actor && @blocked.value not in [nil, []]}
+            id="dms-blocked"
+            class="dms-blocked"
+            phx-mounted={Phoenix.LiveView.JS.ignore_attributes(["open"])}
+          >
             <summary>Blocked ({length(@blocked.value)})</summary>
             <ul class="shell-sidebar__list dms-list">
               <li :for={conversation <- @blocked.value}>

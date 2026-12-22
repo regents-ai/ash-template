@@ -30,6 +30,7 @@ defmodule AshTemplateWeb.PollsLive do
   alias Regent.Primitives
 
   @minutes [1, 5, 15, 30, 60]
+  @close_retry_delays_ms [1_000, 2_000, 5_000, 15_000]
 
   @impl true
   def mount(socket) do
@@ -46,7 +47,8 @@ defmodule AshTemplateWeb.PollsLive do
        form: nil,
        notice: nil,
        vote_error: nil,
-       clock: nil
+       clock: nil,
+       close_retries: 0
      )}
   end
 
@@ -98,14 +100,14 @@ defmodule AshTemplateWeb.PollsLive do
       shown_actor == actor ->
         {:ok,
          socket
-         |> assign(shown: {actor, poll_id}, notice: nil, vote_error: nil)
+         |> assign(shown: {actor, poll_id}, notice: nil, vote_error: nil, close_retries: 0)
          |> load_poll()
          |> clock()}
 
       true ->
         {:ok,
          socket
-         |> assign(shown: {actor, poll_id}, notice: nil, vote_error: nil)
+         |> assign(shown: {actor, poll_id}, notice: nil, vote_error: nil, close_retries: 0)
          |> load_polls()
          |> new_form()
          |> load_poll()
@@ -300,7 +302,7 @@ defmodule AshTemplateWeb.PollsLive do
         id="poll"
         class="account-panel polls-poll"
         aria-labelledby="page-title"
-        data-open={to_string(@poll.value.open)}
+        data-open={to_string(Polls.open?(@poll.value, @now))}
       >
         <p
           id="poll-meta"
@@ -314,13 +316,16 @@ defmodule AshTemplateWeb.PollsLive do
         </p>
 
         <AshTemplateWeb.LiveConnection.offline
-          :if={@poll.value.open && @actor && (is_nil(@poll.value.my_choice) or @poll.value.mine)}
+          :if={
+            Polls.open?(@poll.value, @now) && @actor &&
+              (is_nil(@poll.value.my_choice) or @poll.value.mine)
+          }
           id="poll-offline"
           controls="#poll-vote-actions, #poll-end-actions"
         />
 
         <.form
-          :if={@poll.value.open && @actor && is_nil(@poll.value.my_choice)}
+          :if={Polls.open?(@poll.value, @now) && @actor && is_nil(@poll.value.my_choice)}
           for={%{}}
           id="poll-vote-form"
           class="polls-vote"
@@ -346,7 +351,7 @@ defmodule AshTemplateWeb.PollsLive do
         <ul
           :if={
             is_nil(@poll.value.totals) &&
-              !(@poll.value.open && @actor && is_nil(@poll.value.my_choice))
+              !(Polls.open?(@poll.value, @now) && @actor && is_nil(@poll.value.my_choice))
           }
           class="polls-choices"
         >
@@ -374,15 +379,17 @@ defmodule AshTemplateWeb.PollsLive do
         <p :if={@poll.value.my_choice} id="poll-my-vote" class="polls-poll__mine">
           You voted for “{@poll.value.my_choice}”.
         </p>
-        <p :if={@poll.value.open && is_nil(@actor)} class="rg-muted">Sign in to vote.</p>
-        <p :if={@poll.value.open && is_nil(@poll.value.totals)} class="rg-muted">
+        <p :if={Polls.open?(@poll.value, @now) && is_nil(@actor)} class="rg-muted">
+          Sign in to vote.
+        </p>
+        <p :if={Polls.open?(@poll.value, @now) && is_nil(@poll.value.totals)} class="rg-muted">
           The counts show when the poll closes.
         </p>
 
         <Primitives.notice :if={@notice} tone="warning">{@notice}</Primitives.notice>
 
         <fieldset
-          :if={@poll.value.open && @poll.value.mine}
+          :if={Polls.open?(@poll.value, @now) && @poll.value.mine}
           id="poll-end-actions"
           class="polls-poll__actions"
         >
@@ -427,22 +434,22 @@ defmodule AshTemplateWeb.PollsLive do
   attr :poll, Poll, required: true
   attr :now, DateTime, required: true
 
-  defp time_state(%{poll: %{open: false, ended_at: nil}} = assigns), do: ~H"Closed"
-  defp time_state(%{poll: %{open: false}} = assigns), do: ~H"Ended early"
+  defp time_state(%{poll: %{ended_at: %DateTime{}}} = assigns), do: ~H"Ended early"
 
   defp time_state(assigns) do
-    assigns =
-      assign(
-        assigns,
-        :minutes,
-        div(DateTime.diff(assigns.poll.closes_at, assigns.now, :second) + 59, 60)
-      )
+    open? = Polls.open?(assigns.poll, assigns.now)
+    seconds = DateTime.diff(assigns.poll.closes_at, assigns.now, :second)
+    minutes = div(max(seconds, 0) + 59, 60)
+    assigns = assign(assigns, open?: open?, minutes: minutes)
 
     ~H"""
-    <%= if @minutes <= 1 do %>
-      Closes within a minute
-    <% else %>
-      Closes in <Primitives.figure value={Integer.to_string(@minutes)} /> minutes
+    <%= cond do %>
+      <% not @open? -> %>
+        Closed
+      <% @minutes <= 1 -> %>
+        Closes within a minute
+      <% true -> %>
+        Closes in <Primitives.figure value={Integer.to_string(@minutes)} /> minutes
     <% end %>
     """
   end
@@ -510,9 +517,16 @@ defmodule AshTemplateWeb.PollsLive do
 
   defp ended(socket, _listed), do: socket
 
-  # The poll on the page has run its course: read once, for its counts.
-  defp closed(%{assigns: %{poll: %Read{value: %Poll{open: true} = poll}}} = socket),
-    do: if(Polls.open?(poll), do: socket, else: load_poll(socket))
+  # The poll on the page has run its course: read once for its counts, with bounded
+  # retries if the DB clock briefly lags or the read fails.
+  defp closed(%{assigns: %{poll: %Read{value: %Poll{open: true} = poll}}} = socket) do
+    if Polls.open?(poll) do
+      socket
+    else
+      retries = socket.assigns.close_retries + 1
+      socket |> load_poll() |> assign(:close_retries, retries)
+    end
+  end
 
   defp closed(socket), do: socket
 
@@ -523,35 +537,46 @@ defmodule AshTemplateWeb.PollsLive do
     socket = stop_clock(socket)
     now = DateTime.utc_now()
 
-    case next_change(socket.assigns, now) do
+    case next_wait_ms(socket.assigns, now) do
       nil ->
         socket
 
-      at ->
-        wait = max(DateTime.diff(at, now, :millisecond), 0) + 1_000
+      wait ->
         tick = [id: socket.assigns.id, tick: true]
         assign(socket, :clock, send_update_after(self(), __MODULE__, tick, wait))
     end
   end
 
-  defp next_change(%{polls: polls, poll: poll}, now) do
+  defp next_wait_ms(%{polls: polls, poll: poll, close_retries: retries}, now) do
     closes = for listed <- List.wrap(polls.value), Polls.open?(listed, now), do: listed.closes_at
+    {shown_at, retry_ms} = shown_poll_wait(poll.value, retries, now)
 
-    shown =
-      case poll.value do
-        %Poll{open: true} = shown -> [next_minute(shown, now)]
-        _none -> []
+    scheduled_ms =
+      case Enum.min(closes ++ shown_at, DateTime, fn -> nil end) do
+        nil -> nil
+        at -> max(DateTime.diff(at, now, :millisecond), 0) + 1_000
       end
 
-    Enum.min(closes ++ shown, DateTime, fn -> nil end)
+    pick_soonest_ms(scheduled_ms, retry_ms)
   end
 
-  # When "Closes in N minutes" next changes, or the close itself; a poll the
-  # database still reads as open past its close is read again a second later.
+  defp shown_poll_wait(%Poll{open: true} = shown, retries, now) do
+    if Polls.open?(shown, now),
+      do: {[next_minute(shown, now)], nil},
+      else: {[], Enum.at(@close_retry_delays_ms, retries)}
+  end
+
+  defp shown_poll_wait(_other, _retries, _now), do: {[], nil}
+
+  defp pick_soonest_ms(nil, ms), do: ms
+  defp pick_soonest_ms(ms, nil), do: ms
+  defp pick_soonest_ms(a, b), do: min(a, b)
+
+  # When "Closes in N minutes" next changes, or the close itself.
   defp next_minute(poll, now) do
     case div(DateTime.diff(poll.closes_at, now, :second) + 59, 60) do
       minutes when minutes > 1 -> DateTime.add(poll.closes_at, -(minutes - 1) * 60, :second)
-      _last -> Enum.max([poll.closes_at, now], DateTime)
+      _last -> poll.closes_at
     end
   end
 

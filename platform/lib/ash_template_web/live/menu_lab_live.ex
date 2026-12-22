@@ -39,7 +39,12 @@ defmodule AshTemplateWeb.MenuLabLive do
         <p class="motion-lab__lede">Each menu grows from its button.</p>
       </header>
       <div class="menu-lab">
-        <details :for={menu <- @menus} id={menu.id} class="rg-pill-select menu-lab__menu">
+        <details
+          :for={menu <- @menus}
+          id={menu.id}
+          class="rg-pill-select menu-lab__menu"
+          phx-mounted={JS.ignore_attributes(["open"])}
+        >
           <summary>{menu.label}</summary>
           <div class={"menu-lab__items menu-lab__items--#{menu.side}"} data-panel="menu">
             <button

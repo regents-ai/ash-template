@@ -176,7 +176,7 @@ defmodule AshTemplateWeb.Telemetry do
       age_ms =
         case signed_at do
           nil -> 0
-          signed_at -> DateTime.diff(now, signed_at, :millisecond)
+          signed_at -> max(DateTime.diff(now, signed_at, :millisecond), 0)
         end
 
       :telemetry.execute([:ash_template, :wallet, :unconfirmed_oldest], %{age_ms: age_ms}, %{

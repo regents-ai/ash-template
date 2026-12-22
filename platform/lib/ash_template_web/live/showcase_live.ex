@@ -1082,7 +1082,7 @@ defmodule AshTemplateWeb.ShowcaseLive do
 
   defp api(assigns) do
     ~H"""
-    <details class="sc-api-note">
+    <details class="sc-api-note" phx-mounted={JS.ignore_attributes(["open"])}>
       <summary>Code <span aria-hidden="true">›</span></summary>
       <code>{@module}.{@function}/1</code>
     </details>

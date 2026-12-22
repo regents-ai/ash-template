@@ -318,7 +318,11 @@ defmodule AshTemplateWeb.GrammarShowcaseLive do
                   >
                     Window
                   </P.button>
-                  <details class="grammar-menu">
+                  <details
+                    id="grammar-verb-menu"
+                    class="grammar-menu"
+                    phx-mounted={Phoenix.LiveView.JS.ignore_attributes(["open"])}
+                  >
                     <summary>Menu</summary>
                     <div class="grammar-menu__items" data-panel="menu">
                       <a href="#grammar-open">Rename</a>

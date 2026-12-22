@@ -12,13 +12,17 @@ defmodule AshTemplate.Actors.Human do
     :acting_agent_id,
     :pairing_id,
     wallet_addresses: [],
+    admin?: false,
     role: :human
   ]
 
   def for_account(account) do
+    admins = Application.get_env(:ash_template, :admins, [])
+
     %__MODULE__{
       human_account_id: account.id,
       person: AshTemplate.PublicIdentity.person(account),
+      admin?: is_binary(account.privy_user_id) and account.privy_user_id in admins,
       wallet_addresses:
         [account.wallet_address | List.wrap(account.wallet_addresses)]
         |> Enum.filter(&is_binary/1)

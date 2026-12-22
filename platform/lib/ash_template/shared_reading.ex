@@ -219,7 +219,7 @@ defmodule AshTemplate.SharedReading do
     # Every kind each tick, so a kind whose keys are all gone reads 0.
     for {kind, %{within: within}} <- @kinds do
       ats = Map.get(held, kind, [])
-      read = for %DateTime{} = at <- ats, do: DateTime.diff(now, at, :millisecond)
+      read = for %DateTime{} = at <- ats, do: max(DateTime.diff(now, at, :millisecond), 0)
 
       :telemetry.execute(
         [:ash_template, :shared_reading, :kind],

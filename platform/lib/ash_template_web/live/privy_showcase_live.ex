@@ -132,7 +132,10 @@ defmodule AshTemplateWeb.PrivyShowcaseLive do
               and <code>mix phx.server</code>, then open this page.
             </li>
           </ol>
-          <details>
+          <details
+            id="privy-showcase-parts"
+            phx-mounted={Phoenix.LiveView.JS.ignore_attributes(["open"])}
+          >
             <summary>Parts</summary>
             <ul>
               <li :for={part <- @parts}>{part}</li>
