@@ -148,8 +148,7 @@ defmodule AshTemplateWeb.SplatsLabLive do
           Small worlds, turning slowly. Drag one to turn it, or to look from above or below.
           Pinch, or use the buttons in its corner, to look closer.
           The numbered ones each list the traits they were dealt;
-          <.link navigate={~p"/animations/scenes"}>Scenes</.link>
-          shows them side by side.
+          <.link navigate={~p"/animations/scenes"}>Scenes</.link> shows them side by side.
         </p>
       </header>
       <%!-- More tabs than the shared tabs take: they wrap on a wide screen, and on a

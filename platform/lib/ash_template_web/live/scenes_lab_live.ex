@@ -81,8 +81,7 @@ defmodule AshTemplateWeb.ScenesLabLive do
         <p class="motion-lab__kicker">
           <a href={~p"/"}>Ash Template</a>
           / <a href={~p"/animations"}>Motion lab</a>
-          / <.link navigate={~p"/animations/splats"}>Splats</.link>
-          / Scenes
+          / <.link navigate={~p"/animations/splats"}>Splats</.link> / Scenes
         </p>
         <h1>Scenes</h1>
         <p class="motion-lab__lede">
